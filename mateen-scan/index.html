@@ -177,7 +177,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
   <div class="band"><div class="brow"><img class="logo" src="app-logo-128.png" alt=""><span class="bt"><b>MATEEN SCAN</b><small id="cyc">MATEEN FACTORY · Cycles NOV.08 · NOV.09</small></span><button type="button" class="abtn" id="admb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Admin</button></div><div class="bnum"><b id="cnt">0</b><small>DONE TODAY</small></div></div>
   <div class="tiles">
     <button type="button" class="tile on" id="scan"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V6a3 3 0 0 1 3-3h2M16 3h2a3 3 0 0 1 3 3v2M21 16v2a3 3 0 0 1-3 3h-2M8 21H6a3 3 0 0 1-3-3v-2M3 12h18"/></svg></span><span class="tt"><b>Scan operations</b><em class="ar">مسح العمليات</em></span><span class="tgo">→</span></button>
-    <div class="tile off" id="awb" aria-disabled="true"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke-width="2" d="M3 8V6a3 3 0 0 1 3-3h2M16 3h2a3 3 0 0 1 3 3v2M21 16v2a3 3 0 0 1-3 3h-2M8 21H6a3 3 0 0 1-3-3v-2"/><g stroke-linecap="butt"><path stroke-width="1.7" d="M7.2 7.5v9M12 7.5v9M16.8 7.5v9"/><path stroke-width="1" d="M9.5 7.5v9M14.4 7.5v9"/></g></svg></span><span class="tt"><b>Scan BOLISA</b><em class="ar">مسح البوليصات</em></span><span class="soon">SOON · <span class="ar">قريباً</span></span></div>
+    <button type="button" class="tile on" id="awb"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke-width="2" d="M3 8V6a3 3 0 0 1 3-3h2M16 3h2a3 3 0 0 1 3 3v2M21 16v2a3 3 0 0 1-3 3h-2M8 21H6a3 3 0 0 1-3-3v-2"/><g stroke-linecap="butt"><path stroke-width="1.7" d="M7.2 7.5v9M12 7.5v9M16.8 7.5v9"/><path stroke-width="1" d="M9.5 7.5v9M14.4 7.5v9"/></g></svg></span><span class="tt"><b>Scan BOLISA</b><em class="ar">مسح البوليصات</em></span><span class="tgo">→</span></button>
   </div>
   <button id="inst" type="button" hidden>📲 ثبّت تطبيق MATEEN SCAN على الجوال</button>
   <div id="ios" hidden>📲 عشان تثبّته كتطبيق: اضغط زر المشاركة <b>⎋</b> تحت، بعدها <b>«إضافة إلى الشاشة الرئيسية»</b></div>
@@ -187,7 +187,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 </div>
 </div>
 <section id="cam" class="full" hidden><video id="v" playsinline muted></video><canvas id="ov"></canvas>
-  <div class="camh"><button id="close" type="button" aria-label="Back">←</button><span>Scan operations · <span class="ar">مسح العمليات</span></span></div>
+  <div class="camh"><button id="close" type="button" aria-label="Back">←</button><span>Scan · <span class="ar" id="camsec">مسح العمليات</span></span></div>
   <div class="camb"><div class="tip" id="tip"></div><div class="lastc" id="lastc2"></div></div>
 </section>
 <section id="adm" class="full" hidden></section>
@@ -287,8 +287,17 @@ function note(k,h,p,msg,ic){scr(k,h,p,msg,{ic:ic,btns:[['next','pri','⌖ Scan a
 /* DONE screen with the MISTAKE button (stays 6 s), then the scanner opens again */
 function showDone(p,msg,h,k){shown=p.code;scr(k||'ok',h||'Task done',p,msg,{prog:true,ic:'✓',btns:[['undo','out','✕ Mistake · Undo (6)',p.code],['next','pri','⌖ Scan next']]});
   cdN=6;(function tick(){cd=setTimeout(function(){var b=$('undo');if($('res').hidden||!b)return;cdN--;if(cdN<=0){again();return}b.textContent='✕ Mistake · Undo ('+cdN+')';tick()},1000)})()}
+/* one scan in «Scan BOLISA»: only an Aramex waybill number of a running cycle is accepted.
+   One waybill covers all the order's boxes, so every scan marks the next box (W1, W2 …) until all are scanned (owner 29/11/2026). */
+function handleAwb(raw){var t=String(raw||'').trim().replace(/\s+/g,'');
+  if(!/^\d{10,12}$/.test(t)){beep(false);note('bad','Not a BOLISA barcode',null,parse(t)?'هذا باركود مرحلة · امسحه من «مسح العمليات».':'هذا مو باركود بوليصة أرامكس.');return}
+  var a=AWB[t];if(!a){beep(false);note('bad','BOLISA not found',null,'رقم البوليصة '+t+' مو موجود في الدورات الشغّالة.');return}
+  var no=a[0],n=a[1],L=slog(),d=(DONE&&DONE.d&&DONE.d[no])||{},k;
+  for(k=1;k<=n;k++){if(!d['W'+k]&&active(L,no+'.W'+k)<0)break}
+  if(k>n){beep(false);note('warn','All boxes scanned',parse(no+'.W'+n),'كل طرود البوليصة '+t+' انمسحت ('+n+' من '+n+').');return}
+  handle(no+'.W'+k)}
 /* one scan in «Scan operations»: only task codes ORDER.STAGE are accepted */
-function handle(raw){var p=parse(raw);if(!p){beep(false);note('bad','Not a task code',null,'BOLISA is scanned from «Scan BOLISA».');return}
+function handle(raw){var p=parse(raw);if(!p){beep(false);note('bad','Not a task code',null,/^\d{10,12}$/.test(String(raw||'').trim())?'هذا باركود بوليصة · امسحه من «مسح البوليصات».':'BOLISA is scanned from «Scan BOLISA».');return}
   var L=slog(),i=active(L,p.code);
   if(testMode()){
     if(i>=0){beep(false);note('warn','Already done',p,'Test mode · scanned before on this phone.');return}
@@ -344,20 +353,26 @@ function flush(){var q=queue();if(!q.length||testMode()||flush.on)return;flush.o
     var L=slog();for(var k=0;k<L.length;k++)if(L[k].c===code&&L[k].s===(u?'undoq':'queued')){L[k].s=u?'undone':'ok';setLog(L);break}
     flush.on=0;flush()}).catch(function(){flush.on=0})}
 function stop(){sid++;clearInterval(timer);timer=null;clearTimeout(idleT);if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}$('cam').hidden=true;busy=false;picking=false;seen={}}
-function hit(t){if(busy)return;busy=true;stop();fromCam=true;handle(t)}
+function hit(t){if(busy)return;busy=true;stop();fromCam=true;route(t)}
+function route(t){if(SEC==='awb')handleAwb(t);else handle(t)}
 /* decoders: the phone's own BarcodeDetector (Android Chrome) + zxing-cpp (wasm) for iPhone and as a second try; jsQR (plain JS) if the wasm reader cannot load.
    Every reader returns a list of {t:text, p:[4 corners]} in the pixels of the picture it was given, so a tap can be matched to one code. */
+/* owner 29/11/2026: each section reads only its own barcode · «Scan operations» = our QR task codes (ORDER.STAGE) · «Scan BOLISA» = the Aramex waybill barcode (Code 128) */
+var SEC='ops';
+/* waybill number → [order, pieces, cycle] · from the cycle's Aramex waybill file (NOV.08 · 34 waybills) */
+var AWB={"55099850610":["300714423",2,"NOV.08"],"55099853174":["300869179",3,"NOV.08"],"55099853104":["300980093",2,"NOV.08"],"55099853034":["300981931",3,"NOV.08"],"55099852496":["301044060",2,"NOV.08"],"55099852544":["301060355",2,"NOV.08"],"55099852780":["301116455",3,"NOV.08"],"55099852953":["301174574",2,"NOV.08"],"55099853023":["301187178",3,"NOV.08"],"55100066626":["301266425",2,"NOV.08"],"55100066254":["301287151",3,"NOV.08"],"55100066571":["301304333",2,"NOV.08"],"55100066033":["301337790",3,"NOV.08"],"55100066523":["301356248",2,"NOV.08"],"55100065904":["301373581",3,"NOV.08"],"55100065753":["301376022",4,"NOV.08"],"55100018934":["301398151",1,"NOV.08"],"55100797205":["11860595871",2,"NOV.08"],"55100786856":["11859022396",1,"NOV.08"],"55100793661":["11858911377",2,"NOV.08"],"55100786871":["11858069409",1,"NOV.08"],"55100786882":["11856512704",1,"NOV.08"],"55100786904":["11844182016",1,"NOV.08"],"55100793506":["11865044539",2,"NOV.08"],"55100793521":["11864668381",2,"NOV.08"],"55100786742":["11864575691",1,"NOV.08"],"55100786753":["11864399798",1,"NOV.08"],"55100793613":["11864075840",2,"NOV.08"],"55100786775":["11864063419",1,"NOV.08"],"55100786786":["11863974283",1,"NOV.08"],"55100786790":["11863680172",1,"NOV.08"],"55100786801":["11862941590",1,"NOV.08"],"55100786812":["11861649084",1,"NOV.08"],"55100793650":["11861575071",2,"NOV.08"]};
 var OPTM={formats:['QRCode'],tryHarder:true,maxNumberOfSymbols:24},zwBad=false;
+function setSec(x){SEC=x;OPTM.formats=x==='awb'?['Code128']:['QRCode'];var h=document.getElementById('camsec');if(h)h.textContent=x==='awb'?'مسح البوليصات · BOLISA':'مسح العمليات'}
 function zw(){return !!(window.ZXingWASM&&ZXingWASM.readBarcodes)}
-function mkBD(){try{return 'BarcodeDetector' in window?new BarcodeDetector({formats:['qr_code']}):null}catch(e){return null}}
-function hasSoft(){return (zw()&&!zwBad)||!!window.jsQR}
+function mkBD(){try{return 'BarcodeDetector' in window?new BarcodeDetector({formats:SEC==='awb'?['code_128']:['qr_code']}):null}catch(e){return null}}
+function hasSoft(){return (zw()&&!zwBad)||(!!window.jsQR&&SEC!=='awb')}
 /* a piece of the picture (sx,sy,sw,sh) drawn at scale k */
 function frame(src,sx,sy,sw,sh,k){var c=document.createElement('canvas'),x;c.width=Math.max(1,Math.round(sw*k));c.height=Math.max(1,Math.round(sh*k));
   x=c.getContext('2d',{willReadFrequently:true});x.drawImage(src,sx,sy,sw,sh,0,0,c.width,c.height);return {c:c,x:x,k:k,x0:sx,y0:sy}}
 function back4(g,P){return P.map(function(q){return g?[q.x/g.k+g.x0,q.y/g.k+g.y0]:[q.x,q.y]})}
 function box4(b){return b?[{x:b.x,y:b.y},{x:b.x+b.width,y:b.y},{x:b.x+b.width,y:b.y+b.height},{x:b.x,y:b.y+b.height}]:null}
 function bdList(bd,src,g){return bd.detect(src).then(function(r){return (r||[]).filter(function(x){return x.rawValue}).map(function(x){var cp=x.cornerPoints&&x.cornerPoints.length===4?x.cornerPoints:box4(x.boundingBox);return {t:x.rawValue,p:cp?back4(g,cp):null}})})}
-function jqList(g,d){try{if(window.jsQR){var r=jsQR(d.data,d.width,d.height,{inversionAttempts:'dontInvert'}),l=r&&r.location;if(r&&r.data)return [{t:r.data,p:l?back4(g,[l.topLeftCorner,l.topRightCorner,l.bottomRightCorner,l.bottomLeftCorner]):null}]}}catch(e){}return []}
+function jqList(g,d){try{if(window.jsQR&&SEC!=='awb'){var r=jsQR(d.data,d.width,d.height,{inversionAttempts:'dontInvert'}),l=r&&r.location;if(r&&r.data)return [{t:r.data,p:l?back4(g,[l.topLeftCorner,l.topRightCorner,l.bottomRightCorner,l.bottomLeftCorner]):null}]}}catch(e){}return []}
 function softList(g){var d;try{d=g.x.getImageData(0,0,g.c.width,g.c.height)}catch(e){return Promise.resolve([])}
   if(zw()&&!zwBad){try{return ZXingWASM.readBarcodes(d,OPTM).then(function(r){return (r||[]).filter(function(x){return x.text}).map(function(x){var q=x.position;return {t:x.text,p:q&&q.topLeft?back4(g,[q.topLeft,q.topRight,q.bottomRight,q.bottomLeft]):null}})},function(){zwBad=true;return jqList(g,d)})}catch(e){zwBad=true}}
   return Promise.resolve(jqList(g,d))}
@@ -430,7 +445,7 @@ function readPic(f){return loadImg(f).then(function(img){var W=img.width,H=img.h
     return a.then(function(L){return mid(L)||softList(g).then(mid)}).then(function(t){return t||next()},function(){return next()})}
   return next()})}
 $('pic').addEventListener('change',function(){var f=this.files&&this.files[0];if(!f)return;scr('wait','Reading…',null,'');
-  readPic(f).then(function(t){handle(t)},function(){beep(false);scr('bad','No code',null,'Could not read the QR. Take the photo closer, flat and sharp.',{btns:[['usepic','pri','Take photo'],['gohome','sec','Back']]})})});
+  readPic(f).then(function(t){route(t)},function(){beep(false);scr('bad','No code',null,SEC==='awb'?'ما انقرا باركود بوليصة أرامكس. صوّره أقرب وواضح · باركود المراحل (QR) ينمسح من «مسح العمليات».':'Could not read the QR. Take the photo closer, flat and sharp. · باركود البوليصة ينمسح من «مسح البوليصات».',{btns:[['usepic','pri','Take photo'],['gohome','sec','Back']]})})});
 /* ===== admin · the owner page behind a password (owner 25/11/2026) =====
    All NOV.08 orders with what is done on the sheet (all phones) · any task can be marked done or undone by hand · all records · the password can be changed on this phone.
    Marks and undos go through the same bridge as the scans, with the device written as «ADMIN». Only a salted hash of the password is kept (never the password). */
@@ -520,7 +535,8 @@ $('adm').addEventListener('click',function(ev){var t=ev.target&&ev.target.closes
   if(a==='un'){admDo(v,true);return}});
 $('adm').addEventListener('input',function(ev){if(ev.target&&ev.target.id==='aq'){AD.q=ev.target.value;admFill()}});
 $('adm').addEventListener('submit',function(ev){ev.preventDefault();var id=ev.target&&ev.target.id;if(id==='lockf')unlock();else if(id==='pwf'&&AD.on)savePw()});
-$('scan').addEventListener('click',function(){start()});
+$('scan').addEventListener('click',function(){setSec('ops');start()});
+$('awb').addEventListener('click',function(){setSec('awb');start()});
 $('close').addEventListener('click',function(){fromCam=false;stop()});
 $('logc').addEventListener('click',function(ev){var t=ev.target&&ev.target.closest?ev.target.closest('button.ub'):null;if(t)askUndo(t.getAttribute('data-c'))});
 $('res').addEventListener('click',function(ev){var t=ev.target&&ev.target.closest?ev.target.closest('button'):null,id=t&&t.id;
