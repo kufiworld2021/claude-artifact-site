@@ -410,15 +410,25 @@ function vmap(v){var vw=v.videoWidth||1,vh=v.videoHeight||1,cw=v.clientWidth,ch=
 function fresh(ms){var now=Date.now(),A=[];Object.keys(seen).forEach(function(t){if(now-seen[t].at<=ms)A.push({t:t,p:seen[t].p})});return A}
 function setTip(){var t=$('tip'),n=+($('cam').getAttribute('data-n')||0),a=el('span','ar');t.textContent='';
   if(tipMsg){t.className='tip no';t.appendChild(document.createTextNode(tipMsg[0]+' · '));a.textContent=tipMsg[1]}
-  else{t.className='tip';t.appendChild(document.createTextNode('Point the camera at the code · '));a.textContent='وجّه الكاميرا على الباركود'}
+  else if(SEC==='wood'){t.className='tip';t.appendChild(document.createTextNode('Code inside the square · '));a.textContent='حط الباركود داخل المربع'}else{t.className='tip';t.appendChild(document.createTextNode('Point the camera at the code · '));a.textContent='وجّه الكاميرا على الباركود'}
   t.appendChild(a)}
 /* a white box on every code the camera can read right now */
 function paint(){var c=$('ov'),v=$('v'),m=vmap(v),r=Math.min(2,window.devicePixelRatio||1),A=fresh(700),x;
   if(c.width!==Math.round(m.cw*r)||c.height!==Math.round(m.ch*r)){c.width=Math.round(m.cw*r);c.height=Math.round(m.ch*r)}
   x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,m.cw,m.ch);x.lineJoin='round';
+  /* owner 02/12/2026: wood check = fast scan · no boxes on every code, only one aim square in the middle; the code inside it is read at once */
+  if(SEC==='wood'){var q=aimPx(m),X0=(m.cw-q)/2,Y0=(m.ch-q)/2,L=q*.22;
+    x.fillStyle='rgba(0,0,0,.45)';x.fillRect(0,0,m.cw,Y0);x.fillRect(0,Y0+q,m.cw,m.ch-Y0-q);x.fillRect(0,Y0,X0,q);x.fillRect(X0+q,Y0,m.cw-X0-q,q);
+    x.lineCap='round';x.beginPath();
+    [[X0,Y0,1,1],[X0+q,Y0,-1,1],[X0,Y0+q,1,-1],[X0+q,Y0+q,-1,-1]].forEach(function(k){x.moveTo(k[0]+k[2]*L,k[1]);x.lineTo(k[0],k[1]);x.lineTo(k[0],k[1]+k[3]*L)});
+    x.lineWidth=9;x.strokeStyle='rgba(0,0,0,.6)';x.stroke();x.lineWidth=5;x.strokeStyle='#fff';x.stroke();
+    $('cam').setAttribute('data-n',0);setTip();return}
   A.forEach(function(a){x.beginPath();a.p.forEach(function(q,i){var X=q[0]*m.s+m.ox,Y=q[1]*m.s+m.oy;if(i)x.lineTo(X,Y);else x.moveTo(X,Y)});x.closePath();
     x.fillStyle='rgba(255,255,255,.18)';x.fill();x.lineWidth=6;x.strokeStyle='rgba(0,0,0,.45)';x.stroke();x.lineWidth=3;x.strokeStyle='#fff';x.stroke()});
   $('cam').setAttribute('data-n',A.length);setTip()}
+/* the aim square on the screen (px) and the same square in the video's pixels */
+function aimPx(m){return Math.round(Math.min(m.cw,m.ch)*.62)}
+function aimFrame(v){var m=vmap(v),S=Math.min(v.videoWidth,v.videoHeight,Math.round(aimPx(m)/m.s)),x0=Math.round((v.videoWidth-S)/2),y0=Math.round((v.videoHeight-S)/2);return frame(v,x0,y0,S,S,Math.min(2,Math.max(1,700/S)))}
 function cen(p){var x=0,y=0;p.forEach(function(q){x+=q[0];y+=q[1]});return [x/p.length,y/p.length]}
 function rad(p){var c=cen(p),r=0;p.forEach(function(q){r=Math.max(r,Math.sqrt((q[0]-c[0])*(q[0]-c[0])+(q[1]-c[1])*(q[1]-c[1])))});return r}
 function inPoly(P,p){var i,j,a,b,inside=false;for(i=0,j=p.length-1;i<p.length;j=i++){a=p[i];b=p[j];if((a[1]>P[1])!==(b[1]>P[1])&&P[0]<(b[0]-a[0])*(P[1]-a[1])/(b[1]-a[1])+a[0])inside=!inside}return inside}
@@ -457,7 +467,7 @@ function start(){home();if(stream)stop();busy=false;fromCam=true;
     return v.play()}).then(function(){if(my!==sid)return;var n=0,fly=false;BD=mkBD();
     if(!BD&&!hasSoft()){liveFail=true;stop();askPhoto({name:'NoScanner'});return}
     timer=setInterval(function(){if(busy||!stream||!v.videoWidth||fly)return;fly=true;n++;var job;
-      try{job=BD&&(!hasSoft()||n%3)?bdList(BD,v,null):softList(frame(v,0,0,v.videoWidth,v.videoHeight,Math.min(1,(zw()&&!zwBad?1920:1280)/Math.max(v.videoWidth,v.videoHeight))))}catch(e){fly=false;return}
+      try{if(SEC==='wood'){var g=aimFrame(v);job=BD&&(!hasSoft()||n%3)?bdList(BD,g.c,g):softList(g)}else job=BD&&(!hasSoft()||n%3)?bdList(BD,v,null):softList(frame(v,0,0,v.videoWidth,v.videoHeight,Math.min(1,(zw()&&!zwBad?1920:1280)/Math.max(v.videoWidth,v.videoHeight))))}catch(e){fly=false;return}
       job.then(function(L){fly=false;if(my!==sid||!stream||busy)return;var now=Date.now();L.forEach(function(a){if(a.p)seen[a.t]={p:a.p,at:now}});paint();
         var t=auto(L,v,now);if(t){lastHit={t:t,at:now};hit(t)}},function(){fly=false})},120)
   }).catch(function(e){if((e&&e.name==='Cancelled')||my!==sid)return;liveFail=true;stop();askPhoto(e)})}
