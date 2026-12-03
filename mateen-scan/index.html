@@ -234,6 +234,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .btn.pri{background:var(--walnut)}.tabs button.on,.chips button.on{background:var(--walnut);border-color:var(--walnut)}
 .ah{background:var(--ivory);color:var(--ink)}.ah .ic{background:#fff;border:1px solid var(--line);color:var(--walnut)}.at small{color:var(--mute)}
 .chips.cyc{margin-bottom:6px}.chips.cyc button{font-weight:800}.chips.cyc button.on{background:var(--copper);border-color:var(--copper);color:#fff}
+.chips.stgf{padding-top:0}.chips.stgf button{font-weight:700;min-height:34px;padding:0 12px}.chips.stgf button.on{background:var(--olive,#75734B);border-color:var(--olive,#75734B);color:#fff}
 </style>
 </head>
 <body>
@@ -616,7 +617,7 @@ $('pic').addEventListener('change',function(){var f=this.files&&this.files[0];if
 /* ===== admin · the owner page behind a password (owner 25/11/2026) =====
    All NOV.08 orders with what is done on the sheet (all phones) · any task can be marked done or undone by hand · all records · the password can be changed on this phone.
    Marks and undos go through the same bridge as the scans, with the device written as «ADMIN». Only a salted hash of the password is kept (never the password). */
-var ADM={"s":"7deb27eab4caa8db865a3afe4ed4ed01","h":"332c3150a7d864f418a9fc7332728a22ed208274cd22de1956b7355a663ad02a","n":150000},AD={on:false,tab:'orders',f:'all',q:'',open:null,rows:[],map:{},busy:{},at:0,fail:0,until:0,loading:false},hidAt=0,
+var ADM={"s":"7deb27eab4caa8db865a3afe4ed4ed01","h":"332c3150a7d864f418a9fc7332728a22ed208274cd22de1956b7355a663ad02a","n":150000},AD={on:false,tab:'orders',f:'all',sg:'all',sf:'todo',q:'',open:null,rows:[],map:{},busy:{},at:0,fail:0,until:0,loading:false},hidAt=0,
   LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
   KEY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l3 3M13.5 9.5l2 2"/></svg>';
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -651,6 +652,10 @@ function admLoad(){if(testMode()||gas()){toast('The owner page needs the app lin
   return fetch(API+'?rows=1').then(function(r){return r.json()}).then(function(j){AD.loading=false;if(!j||!j.ok||!j.rows){toast('Could not load the orders');return}
     var M={},D={};AD.rows=j.rows;AD.at=at;j.rows.forEach(function(r){if(r.status==='done'){(M[r.order]=M[r.order]||{})[r.stage]=Date.parse(r.t)||1;(D[r.order]=D[r.order]||{})[r.stage]=1}});
     AD.map=M;DONE={at:at,d:D};ls('done',JSON.stringify(DONE));pulled=at;admFill()},function(){AD.loading=false;toast('No internet · could not load');admFill()})}
+/* stage filter helpers · a stage counts as scanned when every one of its codes in the order is done (AWB = all pieces) */
+function skKey(k){for(var i=0;i<SK.length;i++)if(SK[i][0]===k)return SK[i];return null}
+function sgHas(o,k){return k[1].some(function(c){return o.ap.indexOf(c)>=0})}
+function sgDone(o,k,D){return k[1].every(function(c){return o.ap.indexOf(c)<0||!!D[c]})}
 function kindOf(o,D){var d=0;o.ap.forEach(function(s){if(D[s])d++});return d>=o.ap.length?'ready':d?'run':'idle'}
 function ordCard(o,D,k){var d=0,nx=null,open=AD.open===o.no,h;o.ap.forEach(function(s){if(D[s])d++;else if(!nx)nx=s});
   h='<div class="ord"><button type="button" class="oh" data-a="open" data-v="'+esc(o.no)+'" aria-expanded="'+open+'"><span class="r1"><b>'+esc(o.no)+'</b><span class="tg '+k+'">'+(k==='ready'?'READY':k==='run'?'IN PROGRESS':'NOT STARTED')+'</span></span>'
@@ -679,14 +684,20 @@ function admFill(full){var b=$('abody'),s=$('asub');if(!b||!AD.on)return;
   if(s)s.textContent='Cycles NOV.08 · NOV.09 · NOV.10 · '+ORD.length+' orders'+(AD.at?' · updated '+hhmm(AD.at):AD.loading?' · loading…':'');
   if(AD.tab==='asg'){if(!AD.ag)AD.ag=asg();b.innerHTML=asgHTML();return}
   if(AD.tab!=='orders'){b.innerHTML='<div class="alist" id="alist">'+recList()+'</div>';return}
-  if(full||!$('aq'))b.innerHTML='<input id="aq" type="search" inputmode="numeric" autocomplete="off" placeholder="Search order number" aria-label="Search order number" value="'+esc(AD.q)+'"><div class="chips cyc" id="acyc"></div><div class="chips" id="achips"></div><div class="alist" id="alist"></div>';
+  if(full||!$('aq'))b.innerHTML='<input id="aq" type="search" inputmode="numeric" autocomplete="off" placeholder="Search order number" aria-label="Search order number" value="'+esc(AD.q)+'"><div class="chips cyc" id="acyc"></div><div class="chips stgf" id="astg"></div><div class="chips" id="achips"></div><div class="alist" id="alist"></div>';
   var CYS=[];ORD.forEach(function(o){if(CYS.indexOf(o.cy)<0)CYS.push(o.cy)});CYS.sort();if(!AD.cy||(AD.cy!=='all'&&CYS.indexOf(AD.cy)<0))AD.cy=CYS[CYS.length-1]||'all';
   var cc={all:ORD.length};CYS.forEach(function(c){cc[c]=0});ORD.forEach(function(o){cc[o.cy]++});
   $('acyc').innerHTML=CYS.slice().reverse().concat(['all']).map(function(c){return '<button type="button" data-a="cy" data-v="'+c+'"'+(AD.cy===c?' class="on"':'')+'>'+(c==='all'?'All cycles':c)+' '+cc[c]+'</button>'}).join('');
   var O=AD.cy==='all'?ORD:ORD.filter(function(o){return o.cy===AD.cy});
-  var q=AD.q.replace(/\s+/g,'').toUpperCase(),cnt={all:O.length,run:0,ready:0,idle:0},L=[];
+  var SG=SK.map(function(k){var n=0,l=0;O.forEach(function(o){var h=sgHas(o,k);if(h){n++;if(!sgDone(o,k,AD.map[o.no]||{}))l++}});return {k:k,n:n,l:l}}).filter(function(x){return x.n});
+  if(AD.sg!=='all'&&!SG.some(function(x){return x.k[0]===AD.sg}))AD.sg='all';
+  $('astg').innerHTML='<button type="button" data-a="sg" data-v="all"'+(AD.sg==='all'?' class="on"':'')+'>All stages</button>'+SG.map(function(x){return '<button type="button" data-a="sg" data-v="'+x.k[0]+'"'+(AD.sg===x.k[0]?' class="on"':'')+' title="'+esc(x.k[2]||'')+'">'+x.k[0]+' · '+(x.l?x.l+' left':'✓')+'</button>'}).join('');
+  var q=AD.q.replace(/\s+/g,'').toUpperCase(),L=[],K=AD.sg==='all'?null:skKey(AD.sg),cnt;
+  if(K){cnt={todo:0,done:0,all:0};O.forEach(function(o){if(!sgHas(o,K))return;var D=AD.map[o.no]||{},f=sgDone(o,K,D)?'done':'todo';cnt.all++;cnt[f]++;if((AD.sf==='all'||AD.sf===f)&&(!q||o.no.indexOf(q)>=0))L.push(ordCard(o,D,kindOf(o,D)))});
+    $('achips').innerHTML=[['todo','Not scanned'],['done','Scanned'],['all','All']].map(function(c){return '<button type="button" data-a="sf" data-v="'+c[0]+'"'+(AD.sf===c[0]?' class="on"':'')+'>'+K[0]+' '+c[1]+' '+cnt[c[0]]+'</button>'}).join('')}
+  else{cnt={all:O.length,run:0,ready:0,idle:0};
   O.forEach(function(o){var D=AD.map[o.no]||{},k=kindOf(o,D);cnt[k]++;if((AD.f==='all'||AD.f===k)&&(!q||o.no.indexOf(q)>=0))L.push(ordCard(o,D,k))});
-  $('achips').innerHTML=[['all','All'],['run','In progress'],['ready','Ready'],['idle','Not started']].map(function(c){return '<button type="button" data-a="f" data-v="'+c[0]+'"'+(AD.f===c[0]?' class="on"':'')+'>'+c[1]+' '+cnt[c[0]]+'</button>'}).join('');
+  $('achips').innerHTML=[['all','All'],['run','In progress'],['ready','Ready'],['idle','Not started']].map(function(c){return '<button type="button" data-a="f" data-v="'+c[0]+'"'+(AD.f===c[0]?' class="on"':'')+'>'+c[1]+' '+cnt[c[0]]+'</button>'}).join('')}
   $('alist').innerHTML=L.length?L.join(''):'<p class="meta" style="text-align:center;padding:20px 0">No orders here</p>'}
 /* show the change at once, then check with the sheet a moment later */
 function admApply(code,undo,dup){var p=parse(code),M=AD.map,R=AD.rows,i;
@@ -708,6 +719,8 @@ $('adm').addEventListener('click',function(ev){var t=ev.target&&ev.target.closes
   if(a==='bk'){admView();return}
   if(a==='tab'){AD.tab=v;AD.ag=null;admView();return}
   if(a==='cy'){AD.cy=v;admFill();return}
+  if(a==='sg'){AD.sg=v;AD.sf='todo';AD.open=null;admFill();return}
+  if(a==='sf'){AD.sf=v;admFill();return}
   if(a==='ag'){var q=String(v).split('|'),L=(AD.ag[q[0]]||[]).slice(),k=L.indexOf(q[1]);if(k>=0)L.splice(k,1);else L.push(q[1]);AD.ag[q[0]]=L;admFill();return}
   if(a==='agdef'){AD.ag=JSON.parse(JSON.stringify(ASG0));admFill();toast('Defaults loaded · tap Save');return}
   if(a==='agsave'){setAsg(AD.ag);AD.ag=asg();empBar();admFill();toast('✓ Saved');return}
