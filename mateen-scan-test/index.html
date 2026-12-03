@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#6E4B34">
+<title>TEST · MATEEN SCAN</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MATEEN SCAN">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<style>
+/* MATEEN SCAN · the look the owner approved on 25/11/2026 (walnut band with today's count, two wide buttons, green check).
+   No login. «Scan operations» works; «Scan BOLISA» is a separate scanner, not built yet (soon).
+   Numbers use the UI font (no dotted zero). Light only. */
+:root{--walnut:#6E4B34;--sand:#D8C7AE;--ivory:#F6F1E8;--ink:#2B2520;--mute:#7D7266;--line:#E6DED2;--ok:#0F7B3D;--warn:#B7801A;--bad:#A33D28;
+  --f:'Readex Pro','Noto Sans Arabic',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--ivory);color:var(--ink);font-family:var(--f);font-variant-numeric:tabular-nums;font-size:14px;line-height:1.45;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:2px solid var(--walnut);outline-offset:2px}
+[hidden]{display:none!important}
+.ar{direction:rtl;unicode-bidi:isolate}
+.app{height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;direction:ltr}
+.view{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column}
+/* home */
+.band{flex:none;color:#fff;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 62px;border-radius:0 0 30px 30px;background:radial-gradient(120% 100% at 15% 0%,rgba(255,255,255,.16),rgba(255,255,255,0) 62%),var(--walnut)}
+.brow{display:flex;align-items:center;gap:10px}
+.logo{display:block;width:40px;height:40px;border-radius:11px;flex:none}
+.bt b{display:block;font-size:17px;letter-spacing:.05em;line-height:1.2}
+.bt small{display:block;font-size:12px;color:var(--sand)}
+.bnum{text-align:center;margin-top:8px;line-height:1}
+.bnum b{display:block;font-size:56px}
+.bnum small{display:block;margin-top:7px;font-size:11px;font-weight:600;letter-spacing:.14em;color:var(--sand)}
+.tiles{position:relative;z-index:1;flex:1 0 auto;max-height:480px;margin-top:-46px;padding:0 14px 14px;display:grid;grid-template-columns:1fr;grid-template-rows:repeat(3,1fr);gap:12px}
+.tile{position:relative;display:flex;align-items:center;gap:12px;min-width:0;width:100%;min-height:132px;border:2px solid transparent;border-radius:24px;padding:14px;text-align:left;background:#fff}
+.tile.on{box-shadow:0 10px 26px rgba(43,37,32,.16)}
+.tile.on:active{transform:scale(.985)}
+.tile.off{border:2px dashed #E3A9A2;cursor:default}
+.ti{width:84px;height:84px;border-radius:24px;display:grid;place-items:center;flex:none}
+.ti svg{width:46px;height:46px}
+.tile.on .ti{background:var(--walnut);color:#fff}
+.tile.off .ti{background:#FBE9E7;color:#C62828}
+.tt{flex:1;min-width:0}
+.tt b{display:block;font-size:20px;line-height:1.15}
+.tt em{display:block;font-style:normal;font-size:17px;font-weight:600;margin-top:3px;color:var(--walnut);text-align:left}
+.tile.off .tt b{color:#C62828}
+.tile.off .tt em{color:var(--mute)}
+.tgo{width:46px;height:46px;border-radius:50%;background:var(--walnut);color:#fff;display:grid;place-items:center;font-size:22px;flex:none}
+.soon{position:absolute;top:12px;right:12px;background:var(--sand);color:var(--walnut);border-radius:99px;padding:4px 10px;font-size:11px;font-weight:700;white-space:nowrap}
+#inst{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;margin:0 14px 12px;min-height:50px;padding:10px 14px;border-radius:16px;background:var(--sand);color:var(--walnut);font-size:15px;font-weight:700}
+#ios{flex:none;margin:0 14px 12px;padding:12px 14px;border-radius:16px;background:#fff;border:1px solid var(--line);color:var(--walnut);font-size:13.5px;line-height:1.6;text-align:center;direction:rtl}
+#mode{flex:none;align-self:center;margin:0 14px 10px;font-size:11px;font-weight:700;letter-spacing:.06em;background:#F2C14E;color:#3B2719;border-radius:8px;padding:3px 10px}
+#queue{flex:none;margin:0 14px;font-size:13px;font-weight:600;color:var(--warn);text-align:center}
+#queue:not(:empty){margin-bottom:10px}
+/* last scan card (home + scanner) */
+.lastc{flex:none;background:#fff;color:var(--ink);border-radius:18px;padding:12px 14px}
+.home .lastc{margin:auto 14px calc(16px + env(safe-area-inset-bottom,0px));border:1px solid var(--line)}
+.lastc small{font-size:10.5px;color:var(--mute);font-weight:700;letter-spacing:.04em}
+.lrow{display:flex;align-items:center;gap:10px;margin-top:6px}
+.lrow b{display:block}
+.meta{color:var(--mute);font-size:12px}
+/* records on the home (owner 25/11/2026: «للعمال كمان… يقدر يلغي التحضير… وتحت سجلات كلها»): every scan of this phone, newest first, each with its own undo */
+.logc{flex:none;margin:auto 14px calc(16px + env(safe-area-inset-bottom,0px));background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px 14px 6px}
+.logc>small{display:block;font-size:10.5px;color:var(--mute);font-weight:700;letter-spacing:.04em;margin-bottom:2px}
+.logc .lrow{margin:0;padding:8px 0;border-top:1px solid var(--line)}
+.logc small+.lrow{border-top:0}
+.logc .lw{flex:1;min-width:0}
+.logc .lw b{overflow-wrap:anywhere}
+.logc .off .lw{opacity:.55}
+.logc .off b{text-decoration:line-through}
+.chk.x{background:var(--mute);box-shadow:none}
+.ub{flex:none;min-height:40px;padding:6px 12px;border:1px solid var(--line);border-radius:99px;background:#fff;color:var(--bad);font-size:12.5px;font-weight:700;white-space:nowrap}
+/* the approved check: green disc · white ring · white tick */
+.chk{border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+.chk.s{width:28px;height:28px;font-size:13px;box-shadow:inset 0 0 0 2px var(--ok),inset 0 0 0 3.5px #fff}
+.chk.b{width:96px;height:96px;font-size:48px;box-shadow:inset 0 0 0 7px var(--ok),inset 0 0 0 11px #fff}
+/* scanner: the camera fills the screen · every code it can read gets a box · the worker taps the one he wants */
+.full{position:fixed;inset:0;z-index:5}
+#cam{background:#000;color:#fff;overflow:hidden;touch-action:manipulation;direction:ltr}
+#cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.camh{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 28px;font-weight:700;font-size:15px;background:linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,0));pointer-events:none}
+#close{pointer-events:auto;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;font-size:22px;flex:none}
+.camb{position:absolute;left:0;right:0;bottom:0;padding:44px 12px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.66));pointer-events:none}
+.tip{text-align:center;font-size:15px;font-weight:600;margin-bottom:10px;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.tip.no{color:#FFD9A0}
+#cam .lastc{margin:0}
+.ring{position:absolute;width:68px;height:68px;margin:-34px 0 0 -34px;border:3px solid #fff;border-radius:50%;pointer-events:none;animation:ring .5s ease-out forwards}
+@keyframes ring{from{transform:scale(1.4);opacity:1}to{transform:scale(.7);opacity:0}}
+/* result screens */
+#res{display:flex;flex-direction:column;background:var(--ivory);color:var(--ink);direction:ltr}
+.resb{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:calc(20px + env(safe-area-inset-top,0px)) 20px 20px;text-align:center}
+#res h2{margin:0;font-size:22px;color:var(--ok)}
+#res.warn h2{color:var(--warn)}
+#res.bad h2{color:var(--bad)}
+#res.wait h2{color:var(--walnut)}
+.rc{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;width:100%;max-width:420px}
+.rc .no{font-size:21px;font-weight:700;overflow-wrap:anywhere}
+.rc .en{color:var(--mute)}
+.rc .arn{color:var(--walnut);font-weight:700}
+.bar{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--ok);border-radius:6px}
+.nx{font-size:11.5px;margin-top:6px;color:var(--mute)}
+.msg{margin:0;color:var(--mute);max-width:340px}
+.acts{flex:none;width:100%;max-width:480px;margin:0 auto;padding:0 14px calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;border-radius:99px;font-weight:700;font-size:15px;padding:0 14px}
+.btn.pri{background:var(--walnut);color:#fff}
+.btn.out{background:#fff;border:1px solid var(--line);color:var(--bad)}
+.btn.sec{background:#fff;border:1px solid var(--line);color:var(--walnut)}
+.big{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;font-size:46px;font-weight:700;color:#fff}
+.big.warn{background:var(--warn)}
+.big.bad{background:var(--bad)}
+.big.wait{background:var(--walnut)}
+.chk.x{background:var(--mute);box-shadow:none}
+.chk.e{background:#fff;box-shadow:inset 0 0 0 2px var(--line)}
+/* admin button on the home + the owner page behind the lock (owner 25/11/2026): all orders like the noon orders page, mark a task done or undo it, all records, change the password */
+.bt{flex:1;min-width:0}
+.abtn{flex:none;display:flex;align-items:center;gap:6px;min-height:40px;padding:0 13px;border-radius:99px;background:rgba(255,255,255,.18);color:#fff;font-size:13px;font-weight:700}
+.abtn svg{width:16px;height:16px}
+#adm{background:var(--ivory);color:var(--ink);direction:ltr;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.adm{max-width:520px;margin:0 auto;padding:0 12px calc(70px + env(safe-area-inset-bottom,0px))}
+.ah{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;margin:0 -12px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;background:var(--walnut);color:#fff}
+.ah .ic{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.18);font-size:20px;flex:none;display:grid;place-items:center}
+.ah .ic svg{width:20px;height:20px}
+.at{flex:1;min-width:0}
+.at b{display:block;font-size:16px;line-height:1.25}
+.at small{display:block;font-size:11.5px;color:var(--sand)}
+.tabs{display:flex;gap:6px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:4px;margin:12px 0 10px}
+.tabs button{flex:1;min-height:40px;border-radius:99px;font-weight:700;font-size:13.5px;color:var(--mute)}
+.tabs button.on{background:var(--walnut);color:#fff}
+#aq{display:block;width:100%;min-height:46px;border:1px solid var(--line);border-radius:99px;background:#fff;padding:0 18px;font:inherit;font-size:16px;color:var(--ink)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:99px;background:#fff;font-size:12.5px;font-weight:700;white-space:nowrap}
+.chips button.on{background:var(--walnut);border-color:var(--walnut);color:#fff}
+.ord{background:#fff;border:1px solid var(--line);border-radius:18px;margin-bottom:10px;overflow:hidden}
+.oh{display:block;width:100%;text-align:left;padding:12px 14px}
+.oh .r1{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.oh .r1 b{font-size:16px}
+.oh .meta,.oh .nx,.oh .bar{display:block}
+.tg{font-size:10.5px;font-weight:700;letter-spacing:.04em;color:var(--mute);white-space:nowrap}
+.tg.run{color:var(--warn)}
+.tg.ready{color:var(--ok)}
+.tasks{border-top:1px solid var(--line);padding:2px 14px 6px}
+.tk{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.tasks .tk:first-child{border-top:0}
+.tn{flex:1;min-width:0}
+.tn b{display:block;font-size:13.5px;overflow-wrap:anywhere}
+.tn small{display:block;font-size:12px;color:var(--mute)}
+.mb{flex:none;min-height:40px;padding:6px 12px;border-radius:99px;background:var(--walnut);color:#fff;font-size:12.5px;font-weight:700;white-space:nowrap}
+.mb:disabled,.ub:disabled{opacity:.5}
+.alist>.tk{background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin-bottom:8px}
+.alist>.tk.off .tn{opacity:.55}
+.alist>.tk.off b{text-decoration:line-through}
+.flash{position:absolute;left:12px;right:12px;top:calc(64px + env(safe-area-inset-top,0px));z-index:6;border-radius:16px;padding:14px 16px;color:#fff;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.35);pointer-events:none}
+.flash b{display:block;font-size:22px;font-weight:800;letter-spacing:.2px;direction:ltr}
+.flash span{display:block;font-size:15px;font-weight:600;margin-top:4px}
+.flash.ok{background:rgba(22,128,61,.94)}.flash.warn{background:rgba(196,120,0,.95)}.flash.bad{background:rgba(190,30,30,.95)}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9;max-width:88%;background:var(--ink);color:#fff;border-radius:99px;padding:10px 18px;font-size:13px;font-weight:600;text-align:center}
+.lock{min-height:100%;max-width:420px;margin:0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px 20px;text-align:center}
+.lock h2{margin:0;font-size:22px;color:var(--walnut)}
+.lock form{width:100%;display:flex;flex-direction:column;gap:10px}
+.lock input{width:100%;min-height:52px;border:1px solid var(--line);border-radius:99px;background:#fff;padding:0 20px;font:inherit;font-size:16px;color:var(--ink);text-align:center}
+.lock .err{margin:0;min-height:20px;color:var(--bad);font-weight:600}
+.lock .big svg{width:44px;height:44px}
+@media (prefers-reduced-motion:no-preference){.chk.b{animation:pop .35s ease}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+.empb{display:flex;align-items:center;gap:8px;width:100%;margin-top:12px;min-height:40px;padding:6px 14px;border-radius:14px;background:rgba(255,255,255,.14);color:#fff;font:inherit;font-weight:700;font-size:15px;border:1.5px dashed rgba(255,255,255,.55);text-align:start}
+.empb.on{background:#fff;color:var(--walnut);border:0}.empb .et{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.empb .ex{font-size:12.5px;padding:4px 10px;border-radius:999px;background:var(--walnut);color:#fff}
+.asgw{padding:12px 14px 30px;display:flex;flex-direction:column;gap:10px}.asgr{background:#fff;border:1px solid #e6dccc;border-radius:14px;padding:10px 12px}.asgr.none{border-color:#c0392b;background:#fdf0ec}
+.asgh{display:flex;align-items:center;gap:8px;margin-bottom:8px}.asgh b{font-size:15px}.asgh i{font-style:normal;font-weight:800;background:#2c2118;color:#fff;border-radius:8px;padding:2px 8px;font-size:13px}.asgh small{color:#8c7c6c;font-size:12px;margin-inline-start:auto}
+.asgc{display:flex;flex-wrap:wrap;gap:6px}.asgc button{height:34px;padding:0 12px;border-radius:999px;border:1px solid #e6dccc;background:#f6f1e8;font:inherit;font-size:14px;font-weight:600;color:#5b4b3e}.asgc button.on{background:#6e4b34;border-color:#6e4b34;color:#fff}
+.asgb{position:sticky;bottom:0;display:grid;grid-template-columns:2fr 1fr;gap:8px;padding:10px 0;background:linear-gradient(transparent,#f6f1e8 30%)}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<div class="view home" id="home">
+  <div class="band"><div class="brow"><img class="logo" src="app-logo-128.png" alt=""><span class="bt"><b>MATEEN SCAN · TEST</b><small id="cyc">MATEEN FACTORY · Cycles NOV.08 · NOV.09 · NOV.10</small></span><button type="button" class="abtn" id="admb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Admin</button></div><div class="bnum"><b id="cnt">0</b><small>DONE TODAY</small></div><button type="button" class="empb" id="empb"></button></div>
+  <div class="tiles">
+    <button type="button" class="tile on" id="scan"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V6a3 3 0 0 1 3-3h2M16 3h2a3 3 0 0 1 3 3v2M21 16v2a3 3 0 0 1-3 3h-2M8 21H6a3 3 0 0 1-3-3v-2M3 12h18"/></svg></span><span class="tt"><b>Scan operations</b><em class="ar">مسح العمليات</em></span><span class="tgo">→</span></button>
+    <button type="button" class="tile on" id="awb"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke-width="2" d="M3 8V6a3 3 0 0 1 3-3h2M16 3h2a3 3 0 0 1 3 3v2M21 16v2a3 3 0 0 1-3 3h-2M8 21H6a3 3 0 0 1-3-3v-2"/><g stroke-linecap="butt"><path stroke-width="1.7" d="M7.2 7.5v9M12 7.5v9M16.8 7.5v9"/><path stroke-width="1" d="M9.5 7.5v9M14.4 7.5v9"/></g></svg></span><span class="tt"><b>Scan BOLISA</b><em class="ar">مسح البوليصات</em></span><span class="tgo">→</span></button>
+    <button type="button" class="tile on" id="wood"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V6a3 3 0 0 1 3-3h2M16 3h2a3 3 0 0 1 3 3v2M21 16v2a3 3 0 0 1-3 3h-2M8 21H6a3 3 0 0 1-3-3v-2"/><rect x="7" y="7.5" width="10" height="3" rx=".6"/><rect x="7" y="13.5" width="10" height="3" rx=".6"/></svg></span><span class="tt"><b>Wood check</b><em class="ar">مطابقة الأخشاب</em></span><span class="tgo">→</span></button>
+  </div>
+  <button id="inst" type="button" hidden>📲 ثبّت تطبيق MATEEN SCAN على الجوال</button>
+  <div id="ios" hidden>📲 عشان تثبّته كتطبيق: اضغط زر المشاركة <b>⎋</b> تحت، بعدها <b>«إضافة إلى الشاشة الرئيسية»</b></div>
+  <div id="mode" hidden>TEST MODE · saved on this phone only</div>
+  <div id="queue"></div>
+  <div class="logc" id="logc"></div>
+</div>
+</div>
+<section id="cam" class="full" hidden><video id="v" playsinline muted></video><canvas id="ov"></canvas>
+  <div class="camh"><button id="close" type="button" aria-label="Back">←</button><span>Scan · <span class="ar" id="camsec">مسح العمليات</span><span class="ar" id="camemp"></span></span></div>
+  <div class="camb"><div class="tip" id="tip"></div><div class="lastc" id="lastc2"></div></div>
+</section>
+<section id="adm" class="full" hidden></section>
+<section id="res" class="full" hidden></section>
+<input type="file" id="pic" accept="image/*" capture="environment" hidden>
+<script src="https://cdn.jsdelivr.net/npm/zxing-wasm@3.1.5/dist/iife/reader/index.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script>
+(function(){
+/* the Apps Script web-app URL of the sheet «Mateen Scans · مسح المهام» */
+var API='';/* TEST COPY · no saving to the sheet */
+/* stage names: English · Arabic (as on the operations board) */
+var STG={P1:['Tab cutting','قص السطح'],P2:['Body cutting','قص الهيكل'],P3:['Back & decor','الظهر والديكور'],P4:['Drilling','الحفر'],P5:['Tab balancing','موازنة السطح'],P9:['Base balancing','موازنة القاعدة'],P8:['Body balancing','موازنة الهيكل'],
+  P6:['Tab edge banding','شريط السطح'],PA:['Base edge banding','شريط القاعدة'],P7:['Body edge banding','شريط الهيكل'],CL:['Long cladding','التكسيات الطويلة'],IK:['IKEA design','تصميم إيكيا'],LD:['LED in top','تركيب LED'],AC:['Accessories','تعبئة الإكسسوارات'],
+  K1:['Tab wrapping','تغليف السطح'],K2:['Body filling','تعبئة الهيكل'],KF:['Body box wrapping','تغليف كرتون الهيكل'],K3:['PKG wrapping','تغليف البكج'],W1:['AWB piece 1','البوليصة · قطعة 1'],W2:['AWB piece 2','البوليصة · قطعة 2'],W3:['AWB piece 3','البوليصة · قطعة 3'],W4:['AWB piece 4','البوليصة · قطعة 4'],W5:['AWB piece 5','البوليصة · قطعة 5'],W6:['AWB piece 6','البوليصة · قطعة 6'],RC:['Wood received','وصل اللوح · مطابقة الأخشاب']};
+/* the NOV.08 + NOV.09 orders (both run together · owner 28/11/2026) with their task lists (same as the path sheets) · for the «3 / 18 tasks · Next» line on the done screen and for the owner page */
+var ORD=[{"no":"301337790","sku":"SKU110-PF","size":"160","body":"Black","city":"Jeddah","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","IK","LD","AC","K1","K2","KF","K3","W1","W2","W3"],"cy":"NOV.08"},{"no":"301356248","sku":"SKU123-160F","size":"160","body":"Black","city":"Yanbu","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","CL","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.08"},{"no":"301187178","sku":"SKU123-P","size":"220","body":"Black","city":"Jubail","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","CL","LD","AC","K1","K2","KF","K3","W1","W2","W3"],"cy":"NOV.08"},{"no":"301304333","sku":"SKU110","size":"140","body":"Brown","city":"Madinah","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","IK","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.08"},{"no":"11860595871","sku":"SKU110-140","size":"140","body":"Brown","city":"Safwa","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","IK","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.08"},{"no":"11844182016","sku":"SKU113","size":"100","body":"Brown","city":"Taif","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","IK","AC","K2","KF","W1"],"cy":"NOV.08"},{"no":"11856512704","sku":"SKU113","size":"100","body":"Brown","city":"Unayzah","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","IK","AC","K2","KF","W1"],"cy":"NOV.08"},{"no":"11858069409","sku":"SKU113","size":"100","body":"Brown","city":"Riyadh","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","IK","AC","K2","KF","W1"],"cy":"NOV.08"},{"no":"11862941590","sku":"SKU113","size":"100","body":"Brown","city":"Riyadh","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","IK","AC","K2","KF","W1"],"cy":"NOV.08"},{"no":"11864063419","sku":"SKU113","size":"100","body":"Brown","city":"Jeddah","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","IK","AC","K2","KF","W1"],"cy":"NOV.08"},{"no":"11864399798","sku":"SKU113","size":"100","body":"Brown","city":"Abha","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","IK","AC","K2","KF","W1"],"cy":"NOV.08"},{"no":"11864575691","sku":"SKU113","size":"100","body":"Brown","city":"Riyadh","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","IK","AC","K2","KF","W1"],"cy":"NOV.08"},{"no":"301266425","sku":"SKU123-160","size":"160","body":"Brown","city":"Unayzah","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","CL","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.08"},{"no":"300869179","sku":"SKU123-P","size":"200","body":"Brown","city":"Buqayq","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","CL","LD","AC","K1","K2","KF","K3","W1","W2","W3"],"cy":"NOV.08"},{"no":"300714423","sku":"SKU175","size":"100","body":"Brown","city":"Riyadh","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.08"},{"no":"301044060","sku":"SKU175","size":"140","body":"Brown","city":"Al Oyun","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.08"},{"no":"11864668381","sku":"SKU175-110","size":"110","body":"Brown","city":"Dammam","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.08"},{"no":"11858911377","sku":"SKU175-140","size":"140","body":"Brown","city":"Abha","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.08"},{"no":"11864075840","sku":"SKU175-140","size":"140","body":"Brown","city":"Riyadh","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.08"},{"no":"300981931","sku":"SKU175-P","size":"120","body":"Brown","city":"Riyadh","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","LD","AC","K1","K2","KF","K3","W1","W2","W3"],"cy":"NOV.08"},{"no":"301376022","sku":"SKU201-P","size":"240","body":"Brown","city":"Riyadh","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","LD","AC","K1","K2","KF","K3","W1","W2","W3","W4"],"cy":"NOV.08"},{"no":"11859022396","sku":"SKU113","size":"100","body":"Caramel","city":"Khamis Mushait","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","IK","AC","K2","KF","W1"],"cy":"NOV.08"},{"no":"11861649084","sku":"SKU113","size":"100","body":"Caramel","city":"Riyadh","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","IK","AC","K2","KF","W1"],"cy":"NOV.08"},{"no":"11863680172","sku":"SKU113","size":"100","body":"Caramel","city":"Makkah","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","IK","AC","K2","KF","W1"],"cy":"NOV.08"},{"no":"301398151","sku":"SKU113","size":"100","body":"Caramel","city":"Hillat Abu Al Hussain","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","IK","AC","K2","KF","W1"],"cy":"NOV.08"},{"no":"300980093","sku":"SKU175","size":"110","body":"Caramel","city":"Taif","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.08"},{"no":"11863974283","sku":"SKU113","size":"100","body":"Grey","city":"Al Hassa","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","IK","AC","K2","KF","W1"],"cy":"NOV.08"},{"no":"301287151","sku":"SKU123-P","size":"160","body":"Grey","city":"Riyadh","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","CL","LD","AC","K1","K2","KF","K3","W1","W2","W3"],"cy":"NOV.08"},{"no":"11865044539","sku":"SKU175-140","size":"140","body":"Grey","city":"Al Asyah","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.08"},{"no":"301373581","sku":"SKU175-P","size":"120","body":"Grey","city":"Riyadh","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","LD","AC","K1","K2","KF","K3","W1","W2","W3"],"cy":"NOV.08"},{"no":"301174574","sku":"SKU175","size":"140","body":"TAJCO 273","city":"Riyadh","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.08"},{"no":"301060355","sku":"SKU110","size":"140","body":"White","city":"Madinah","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","IK","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.08"},{"no":"301116455","sku":"SKU123-P","size":"160","body":"White","city":"Riyadh","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","CL","LD","AC","K1","K2","KF","K3","W1","W2","W3"],"cy":"NOV.08"},{"no":"NSAIB0016768531","sku":"SKU175","size":"120","body":"White","city":"—","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.08"},{"no":"11861575071","sku":"SKU175-100","size":"100","body":"White","city":"Taif","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.08"},{"no":"301493612","sku":"SKU123-160-P","size":"160","body":"Brown","city":"Al Kharabah (Jizan)","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","CL","LD","AC","K1","K2","KF","K3","W1","W2","W3"],"cy":"NOV.09"},{"no":"301515522","sku":"SKU123-PF","size":"180","body":"Brown","city":"Nayd Al Haqu","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","CL","LD","AC","K1","K2","KF","K3","W1","W2","W3"],"cy":"NOV.09"},{"no":"301530142","sku":"SKU123-160-P","size":"160","body":"White","city":"Jeddah","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","CL","LD","AC","K1","K2","KF","K3","W1","W2","W3"],"cy":"NOV.09"},{"no":"301531640","sku":"SKU123-P","size":"220","body":"Brown","city":"Jizan","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","CL","LD","AC","K1","K2","KF","K3","W1","W2","W3"],"cy":"NOV.09"},{"no":"301518552","sku":"SKU175-P","size":"140","body":"Brown","city":"As Sulayyil","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","LD","AC","K1","K2","KF","K3","W1","W2","W3"],"cy":"NOV.09"},{"no":"301763732","sku":"SKU113","size":"100","body":"Black","city":"Riyadh","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","IK","AC","K2","KF","W1"],"cy":"NOV.09"},{"no":"301172736","sku":"SKU210","size":"160","body":"TAJCO 467","city":"Shaqra","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","IK","LD","AC","K1","K2","KF","K3","W1","W2","W3"],"cy":"NOV.09"},{"no":"301628518","sku":"SKU110-P","size":"160","body":"Black","city":"Buraydah","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","IK","LD","AC","K1","K2","KF","K3","W1","W2","W3"],"cy":"NOV.09"},{"no":"301811054","sku":"SKU110-PF","size":"140","body":"Brown","city":"Jeddah","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","IK","LD","AC","K1","K2","KF","K3","W1","W2","W3"],"cy":"NOV.09"},{"no":"301757963","sku":"SKU175-S","size":"140","body":"Brown","city":"Al Aydabi","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.09"},{"no":"301791417","sku":"SKU123-160PF","size":"160","body":"Brown","city":"Jeddah","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","CL","LD","AC","K1","K2","KF","K3","W1","W2","W3"],"cy":"NOV.09"},{"no":"301805796","sku":"SKU123-160PF","size":"160","body":"White","city":"Riyadh","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","CL","LD","AC","K1","K2","KF","K3","W1","W2","W3"],"cy":"NOV.09"},{"no":"301739519","sku":"SKU123-160-P","size":"160","body":"White","city":"Riyadh","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","CL","LD","AC","K1","K2","KF","K3","W1","W2","W3"],"cy":"NOV.09"},{"no":"301824363","sku":"SKU123-160-P","size":"160","body":"Wooden Beige","city":"Qatif","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","CL","LD","AC","K1","K2","KF","K3","W1","W2","W3"],"cy":"NOV.09"},{"no":"301628483","sku":"SKU123-160-P","size":"160","body":"Brown","city":"Riyadh","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","CL","LD","AC","K1","K2","KF","K3","W1","W2","W3"],"cy":"NOV.09"},{"no":"301602580","sku":"SKU175-P","size":"110","body":"White","city":"Riyadh","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","LD","AC","K1","K2","KF","K3","W1","W2","W3"],"cy":"NOV.09"},{"no":"301916046","sku":"SKU175-S","size":"100","body":"Caramel","city":"Buraydah","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.09"},{"no":"301895720","sku":"SKU110-P","size":"160","body":"Caramel","city":"Tabuk","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","IK","LD","AC","K1","K2","KF","K3","W1","W2","W3"],"cy":"NOV.09"},{"no":"302024676","sku":"SKU113","size":"100","body":"Caramel","city":"Riyadh","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","IK","AC","K2","KF","W1"],"cy":"NOV.09"},{"no":"302021949","sku":"SKU170-PF","size":"160","body":"Brown","city":"Yanbu","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","IK","LD","AC","K1","K2","KF","K3","W1","W2","W3","W4","W5"],"cy":"NOV.09"},{"no":"301997362","sku":"SKU123-P","size":"220","body":"Black","city":"Al Uyaynah","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","CL","LD","AC","K1","K2","KF","K3","W1","W2","W3"],"cy":"NOV.09"},{"no":"302050828","sku":"SKU123-P","size":"220","body":"Brown","city":"Jeddah","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","CL","LD","AC","K1","K2","KF","K3","W1","W2","W3"],"cy":"NOV.09"},{"no":"302062803","sku":"SKU175-S","size":"140","body":"Brown","city":"Al Muntazah","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.09"},{"no":"11865609027","sku":"SKU113","size":"100","body":"Caramel","city":"Dammam","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","IK","AC","K2","KF","W1"],"cy":"NOV.09"},{"no":"11865876739","sku":"SKU175-100","size":"100","body":"White","city":"Madinatal Umran","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.09"},{"no":"11866466959","sku":"SKU110-160","size":"160","body":"White","city":"Madinah","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","IK","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.09"},{"no":"11866782754","sku":"SKU175-100","size":"100","body":"White","city":"Makkah","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.09"},{"no":"11867593552","sku":"SKU113","size":"100","body":"Brown","city":"Jeddah","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","IK","AC","K2","KF","W1"],"cy":"NOV.09"},{"no":"11867799678","sku":"SKU113","size":"100","body":"Brown","city":"Madinah","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","IK","AC","K2","KF","W1"],"cy":"NOV.09"},{"no":"11868002931","sku":"SKU113","size":"100","body":"Brown","city":"Riyadh","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","IK","AC","K2","KF","W1"],"cy":"NOV.09"},{"no":"11868061573","sku":"SKU113","size":"100","body":"Brown","city":"Riyadh","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","IK","AC","K2","KF","W1"],"cy":"NOV.09"},{"no":"11868151235","sku":"SKU113","size":"100","body":"Brown","city":"Al Khobar","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","IK","AC","K2","KF","W1"],"cy":"NOV.09"},{"no":"11868249024","sku":"SKU175-140","size":"140","body":"Brown","city":"Al Hofuf","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.09"},{"no":"11869628999","sku":"SKU175-140","size":"140","body":"Brown","city":"Anak","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.09"},{"no":"11870079031","sku":"SKU113","size":"100","body":"Brown","city":"Yanbu","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","IK","AC","K2","KF","W1"],"cy":"NOV.09"},{"no":"11871877687","sku":"SKU175-140","size":"140","body":"Brown","city":"Al Khobar","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.09"},{"no":"302150390","sku":"SKU123-160-P","size":"160","body":"Brown","city":"Riyadh","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","CL","LD","AC","K1","K2","KF","K3","W1","W2","W3"],"cy":"NOV.10"},{"no":"302191714","sku":"SKU175","size":"140","body":"Brown","city":"Al Jumum","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.10"},{"no":"302241093","sku":"SKU123-P","size":"200","body":"Brown","city":"Bisha","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","CL","LD","AC","K1","K2","KF","K3","W1","W2","W3"],"cy":"NOV.10"},{"no":"302295376","sku":"SKU123-160-F","size":"160","body":"Brown","city":"Dhahran","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","CL","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.10"},{"no":"302316946","sku":"SKU175-P","size":"120","body":"Brown","city":"Riyadh","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","LD","AC","K1","K2","KF","K3","W1","W2","W3"],"cy":"NOV.10"},{"no":"302525618","sku":"SKU175-P","size":"140","body":"Brown","city":"Taif","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","LD","AC","K1","K2","KF","K3","W1","W2","W3"],"cy":"NOV.10"},{"no":"302529164","sku":"SKU123-160-F","size":"160","body":"Caramel","city":"Riyadh","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","CL","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.10"},{"no":"302546364","sku":"SKU110-PF","size":"140","body":"Brown","city":"Dammam","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","IK","LD","AC","K1","K2","KF","K3","W1","W2","W3"],"cy":"NOV.10"},{"no":"302602936","sku":"SKU175-P","size":"120","body":"Brown","city":"Riyadh","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","LD","AC","K1","K2","KF","K3","W1","W2","W3"],"cy":"NOV.10"},{"no":"302604499","sku":"SKU123-PF","size":"180","body":"Brown","city":"Kharj","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","CL","LD","AC","K1","K2","KF","K3","W1","W2","W3"],"cy":"NOV.10"},{"no":"302617540","sku":"SKU123-P","size":"200","body":"Black","city":"Dammam","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","CL","LD","AC","K1","K2","KF","K3","W1","W2","W3"],"cy":"NOV.10"},{"no":"302619396","sku":"SKU292-P","size":"300","body":"Grey","city":"Riyadh","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","IK","LD","AC","K1","K2","KF","K3","W1","W2","W3","W4","W5","W6"],"cy":"NOV.10"},{"no":"302662056","sku":"SKU175","size":"140","body":"Brown","city":"Riyadh","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.10"},{"no":"302691751","sku":"SKU123-160-P","size":"160","body":"Grey","city":"Bisha","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","CL","LD","AC","K1","K2","KF","K3","W1","W2","W3"],"cy":"NOV.10"},{"no":"302706721","sku":"SKU110-P","size":"160","body":"Brown","city":"Riyadh","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","IK","LD","AC","K1","K2","KF","K3","W1","W2","W3"],"cy":"NOV.10"},{"no":"302759586","sku":"SKU123-160-P","size":"160","body":"White","city":"Riyadh","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","CL","LD","AC","K1","K2","KF","K3","W1","W2","W3"],"cy":"NOV.10"},{"no":"302770351","sku":"SKU123-P","size":"220","body":"Brown","city":"Ras Tanura","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","CL","LD","AC","K1","K2","KF","K3","W1","W2","W3"],"cy":"NOV.10"},{"no":"302814735","sku":"SKU123-P","size":"180","body":"Brown","city":"Arar","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","CL","LD","AC","K1","K2","KF","K3","W1","W2","W3"],"cy":"NOV.10"},{"no":"302846642","sku":"SKU175","size":"110","body":"Caramel","city":"Makkah","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.10"},{"no":"302863577","sku":"SKU280-P","size":"90x90","body":"Caramel","city":"Jeddah","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","CL","LD","AC","K1","K2","KF","K3","W1","W2","W3"],"cy":"NOV.10"},{"no":"302923100","sku":"SKU175-P","size":"140","body":"Brown","city":"Al Burud","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","LD","AC","K1","K2","KF","K3","W1","W2","W3"],"cy":"NOV.10"},{"no":"302937237","sku":"SKU201-PF","size":"240","body":"Brown","city":"Khobar","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","LD","AC","K1","K2","KF","K3","W1","W2","W3","W4"],"cy":"NOV.10"},{"no":"302944446","sku":"SKU123-PF","size":"200","body":"Caramel","city":"Al Khatwa","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","CL","LD","AC","K1","K2","KF","K3","W1","W2","W3"],"cy":"NOV.10"},{"no":"303040705","sku":"SKU123-P","size":"180","body":"Brown","city":"Hofuf","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","CL","LD","AC","K1","K2","KF","K3","W1","W2","W3"],"cy":"NOV.10"},{"no":"11872347685","sku":"SKU175-140","size":"140","body":"Brown","city":"Makkah","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.10"},{"no":"11872356703","sku":"SKU110-160-F","size":"160","body":"Grey","city":"Yanbu","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","IK","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.10"},{"no":"11873515305","sku":"SKU110-160-P","size":"160","body":"Brown","city":"Taif","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","IK","LD","AC","K1","K2","KF","K3","W1","W2","W3"],"cy":"NOV.10"},{"no":"11873803473","sku":"SKU175-120","size":"120","body":"White","city":"Riyadh","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.10"},{"no":"11873987378","sku":"SKU175-110","size":"110","body":"Black","city":"Al Hassa","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.10"},{"no":"11874443345","sku":"SKU175-110","size":"110","body":"Wooden Beige","city":"Riyadh","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.10"},{"no":"11875064733","sku":"SKU175-140","size":"140","body":"Brown","city":"Riyadh","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.10"},{"no":"11875512140","sku":"SKU175-140","size":"140","body":"Brown","city":"Jeddah","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.10"},{"no":"11876335073","sku":"SKU175-140","size":"140","body":"Brown","city":"Riyadh","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.10"},{"no":"11876946725","sku":"SKU175-120","size":"120","body":"White","city":"Jeddah","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.10"},{"no":"11876956256","sku":"SKU175-140","size":"140","body":"Brown","city":"Al Hofuf","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.10"},{"no":"11878079150","sku":"SKU110-160","size":"160","body":"White","city":"Dammam","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","IK","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.10"},{"no":"11879084661","sku":"SKU175-140","size":"140","body":"Grey","city":"Bahrah","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.10"},{"no":"11880527803","sku":"SKU175-140","size":"140","body":"Brown","city":"Taif","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.10"},{"no":"11880612696","sku":"SKU175-140","size":"140","body":"Grey","city":"Riyadh","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.10"},{"no":"11881173882","sku":"SKU175-140","size":"140","body":"Brown","city":"Madinah","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.10"},{"no":"11882003143","sku":"SKU175-140","size":"140","body":"Brown","city":"Makkah","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.10"},{"no":"11882433606","sku":"SKU110-140","size":"140","body":"Brown","city":"Riyadh","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","IK","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.10"},{"no":"11883828817","sku":"SKU175-140","size":"140","body":"Brown","city":"Jeddah","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.10"},{"no":"11884600951","sku":"SKU110-140","size":"140","body":"Brown","city":"Makkah","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","IK","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.10"},{"no":"11884842035","sku":"SKU175-110","size":"110","body":"Brown","city":"Taif","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.10"},{"no":"11885102460","sku":"SKU175-140","size":"140","body":"Brown","city":"Makkah","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.10"},{"no":"11885190073","sku":"SKU175-140","size":"140","body":"Brown","city":"Al-Kharj","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.10"},{"no":"11885638838","sku":"SKU110-160-F","size":"160","body":"Brown","city":"Riyadh","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","IK","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.10"},{"no":"11885907501","sku":"SKU175-140","size":"140","body":"Brown","city":"Al Qatif","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.10"},{"no":"11887997135","sku":"SKU175-140","size":"140","body":"Brown","city":"Riyadh","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.10"},{"no":"11888279156","sku":"SKU175-140","size":"140","body":"Brown","city":"Riyadh","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.10"},{"no":"11888457277","sku":"SKU175-140","size":"140","body":"Grey","city":"Al Hofuf","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.10"},{"no":"11888837733","sku":"SKU175-140","size":"140","body":"Brown","city":"Dammam","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.10"},{"no":"11889253024","sku":"SKU175-140","size":"140","body":"Brown","city":"Riyadh","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.10"},{"no":"11889585811","sku":"SKU175-140","size":"140","body":"Brown","city":"Riyadh","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.10"},{"no":"11890088952","sku":"SKU175-140","size":"140","body":"Brown","city":"Jeddah","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.10"},{"no":"11890995210","sku":"SKU175-140","size":"140","body":"Brown","city":"Makkah","ap":["P1","P2","P3","P4","P5","P9","P8","P6","PA","P7","LD","AC","K1","K2","KF","W1","W2"],"cy":"NOV.10"}],AP={};ORD.forEach(function(o){AP[o.no]=o.ap});
+var $=function(id){return document.getElementById(id)},stream=null,timer=null,busy=false,back=null,cd=null,cdN=0,liveFail=false,fromCam=false,
+  sid=0,BD=null,seen={},picking=false,tipMsg=null,tipT=null,idleT=null,pulled=0;
+function el(t,c){var e=document.createElement(t);if(c)e.className=c;return e}
+/* opened from the Apps Script link: save through google.script.run (no API link needed) */
+function gas(){return !!(window.google&&google.script&&google.script.run)}
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+function today(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function count(add){var k='cnt.'+today(),n=Math.max(0,+(ls(k)||0)+(add||0));if(add)ls(k,String(n));$('cnt').textContent=n}
+function queue(){try{return JSON.parse(ls('queue')||'[]')}catch(e){return []}}
+function setQueue(q){ls('queue',JSON.stringify(q));$('queue').textContent=q.length?q.length+' update(s) saved on this phone · sending when online':''}
+function parse(t){t=String(t||'').trim().toUpperCase().replace(/\s+/g,'');var m=/^([A-Z0-9-]+)\.([A-Z0-9]{1,3})$/.exec(t);return m?{code:t,no:m[1],st:m[2]}:null}
+/* owner 03/12/2026: «بطاقة شخصية بالباركود لكل موظف» · a stage code is accepted only after the employee's card is scanned,
+   and only for the stages assigned to him («التخصيص» in Admin). Defaults: القص عمران · الحفر مهيم · الموازنة ضياء · الشريط سهيل */
+var EMP={'MT-EMP-01':['IMRAN','عمران'],'MT-EMP-02':['MUHEEM','مهيم'],'MT-EMP-03':['DIYAA','ضياء'],'MT-EMP-04':['SUHAIL','سهيل'],'MT-EMP-05':['ABU AL-BASHAR','أبو البشر'],
+  'MT-EMP-06':['FAHIM','فهيم'],'MT-EMP-07':['ARMAN','أرمان'],'MT-EMP-08':['MIZAN','ميزان'],'MT-EMP-09':['MUBTASIM','مبتسم']};
+var NC={P1:'C1',P2:'C2',P3:'C3',P4:'D1',P5:'B1',P9:'B2',P8:'B3',P6:'S1',PA:'S2',P7:'S3',CL:'BIT',IK:'IK',LD:'LD',AC:'ACC',K1:'K1',K2:'K2',KF:'K3',K3:'PKG',W1:'AWB1',W2:'AWB2',W3:'AWB3',W4:'AWB4',W5:'AWB5',W6:'AWB6'};
+var AORD=['P1','P2','P3','P4','P5','P9','P8','P6','PA','P7','CL','IK','LD','AC','K1','K2','KF','K3','W1','W2','W3','W4','W5','W6'];
+var ASG0={P1:['01'],P2:['01'],P3:['01'],P4:['02'],P5:['03'],P9:['03'],P8:['03'],P6:['04'],PA:['04'],P7:['04'],CL:['02','01'],IK:['05'],LD:['06','07'],AC:['04','02'],K1:['03','06'],K2:[],KF:[],K3:['08'],W1:[],W2:[],W3:[],W4:[],W5:[],W6:[]};
+function nc(s){return NC[s]||s}
+function isEmp(t){return /^MT-EMP-\d{2}$/.test(String(t||'').trim().toUpperCase().replace(/\s+/g,''))}
+function asg(){try{var a=JSON.parse(ls('asg')||'null');if(a&&a.v===1&&a.m)return a.m}catch(e){}return JSON.parse(JSON.stringify(ASG0))}
+function setAsg(m){ls('asg',JSON.stringify({v:1,m:m,at:Date.now()}))}
+function curEmp(){try{var e=JSON.parse(ls('emp')||'null');if(e&&e.d===today()&&EMP[e.c])return e.c}catch(x){}return null}
+function setEmp(c){ls('emp',c?JSON.stringify({c:c,d:today(),t:Date.now()}):'');empBar()}
+function empStages(c){var id=c.slice(-2),m=asg();return AORD.filter(function(s){return (m[s]||[]).indexOf(id)>=0})}
+function stageWho(s){return (asg()[s]||[]).map(function(id){var e=EMP['MT-EMP-'+id];return e?e[1]:id}).join(' أو ')}
+function empBar(){var b=$('empb');if(!b)return;var c=curEmp();b.className='empb'+(c?' on':'');b.textContent='';
+  var i=el('span','ei'),t=el('span','et');i.textContent=c?'👷':'🔒';
+  if(c){var st=empStages(c).map(nc);t.textContent=EMP[c][1]+' · '+(st.length?st.join(' '):'ما له مراحل');var x=el('span','ex');x.textContent='✕ إنهاء';b.appendChild(i);b.appendChild(t);b.appendChild(x)}
+  else{t.textContent='امسح بطاقة الموظف قبل المراحل';b.appendChild(i);b.appendChild(t)}
+  var h=$('camemp');if(h)h.textContent=c?' · 👷 '+EMP[c][1]:' · 🔒'}
+function handleEmp(raw){var c=String(raw||'').trim().toUpperCase().replace(/\s+/g,'');
+  if(!EMP[c]){beep(false);note('bad','Unknown card',null,'البطاقة '+c+' مو مسجلة في التطبيق.');return}
+  setEmp(c);var st=empStages(c).map(nc);beep(true);
+  if(!st.length){note('warn',EMP[c][0]+' · '+EMP[c][1],null,'ما فيه مراحل مخصصة له · خصّصها من الإدمن ← التخصيص.','👷');return}
+  note('ok',EMP[c][0]+' · '+EMP[c][1],null,'مراحله: '+st.join(' · ')+' — امسح باركود المرحلة','👷')}
+/* the lock: true = may save · otherwise shows why */
+function empOk(p){if(!p||p.st==='RC')return true;var c=curEmp();
+  if(!c){beep(false);note('bad','Scan your ID card first',p,'🔒 امسح بطاقة الموظف أول · بعدها امسح باركود المرحلة '+nc(p.st)+'.');return false}
+  var ids=asg()[p.st]||[];if(ids.indexOf(c.slice(-2))<0){var w=stageWho(p.st);beep(false);note('bad','Not your stage',p,'المرحلة '+nc(p.st)+' مخصصة لـ '+(w||'ما أحد — خصّصها من الإدمن ← التخصيص')+' · الموظف الحالي: '+EMP[c][1]+(w?' · امسح بطاقته.':'.'));return false}
+  return true}
+function en(s){return STG[s]?STG[s][0]:s}
+function ar(s){return STG[s]?STG[s][1]:''}
+function hhmm(t){var d=new Date(t);return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
+function beep(ok){try{var a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=ok?1250:330;o.connect(g);g.connect(a.destination);g.gain.value=.18;o.start();o.stop(a.currentTime+(ok?.12:.35))}catch(e){}if(navigator.vibrate)navigator.vibrate(ok?90:[60,60,60])}
+/* no bridge link yet (and not opened from Apps Script) → TEST MODE: scans are kept on this phone only */
+function testMode(){return !gas()&&API.indexOf('https://')!==0}
+function send(p){var ce=curEmp(),dev=(ce&&p.st!=='RC'?ce+' '+EMP[ce][0]+' · ':'')+(navigator.userAgent||'').slice(0,60);
+  if(gas())return new Promise(function(ok,no){google.script.run.withSuccessHandler(ok).withFailureHandler(no).saveScan(p.code,dev)});
+  if(API.indexOf('https://')!==0)return Promise.resolve({setup:true});
+  return fetch(API,{method:'POST',body:JSON.stringify({code:p.code,device:dev})}).then(function(r){return r.json()})}
+function sendUndo(code){var dev=(navigator.userAgent||'').slice(0,60);
+  if(gas())return new Promise(function(ok,no){google.script.run.withSuccessHandler(ok).withFailureHandler(no).undoScan(code,dev)});
+  if(API.indexOf('https://')!==0)return Promise.resolve({ok:true});
+  return fetch(API,{method:'POST',body:JSON.stringify({code:code,device:dev,action:'undo'})}).then(function(r){return r.json()})}
+/* this phone's recent scans: {c:code, t:time, s:'ok'|'queued'|'undone'|'undoq', m:'test'|'live'} */
+function slog(){try{var L=JSON.parse(ls('scanlog')||'null');if(L)return L;return JSON.parse(ls('testlog')||'[]').map(function(x){return {c:x.c,t:x.t,s:'ok',m:'test'}})}catch(e){return []}}
+function setLog(L){ls('scanlog',JSON.stringify(L.slice(0,300)));showLast()}
+function active(L,code){for(var i=0;i<L.length;i++)if(L[i].c===code&&(L[i].s==='ok'||L[i].s==='queued'))return i;return -1}
+function addLog(code,st){var L=slog();L.unshift({c:code,t:Date.now(),s:st,m:testMode()?'test':'live'});setLog(L)}
+/* the last scan card (home and scanner): the newest scan of this phone that still counts */
+function lastCard(box){var m=testMode()?'test':'live',L=slog().filter(function(x){return (x.m||'test')===m&&(x.s==='ok'||x.s==='queued')}),x=L[0],q=x&&parse(x.c),h=el('small');
+  box.textContent='';h.textContent='LAST SCAN';box.appendChild(h);
+  if(!q){var e=el('div','meta');e.style.marginTop='6px';e.textContent='No scans yet';box.appendChild(e);return}
+  var r=el('div','lrow'),c=el('span','chk s'),w=el('div'),b=el('b'),d=el('div','meta');c.textContent='✓';b.textContent=q.no+' · '+q.st;
+  d.appendChild(document.createTextNode(STG[q.st]?en(q.st)+' · ':''));if(ar(q.st)){var a=el('span','ar');a.textContent=ar(q.st);d.appendChild(a);d.appendChild(document.createTextNode(' · '))}
+  d.appendChild(document.createTextNode(hhmm(x.t)+(x.s==='queued'?' · waiting':'')));w.appendChild(b);w.appendChild(d);r.appendChild(c);r.appendChild(w);box.appendChild(r)}
+function dm(t){var d=new Date(t);return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)}
+/* the records on the home: every scan of this phone, newest first · an undone one stays in the list, struck out */
+function showLog(){var box=$('logc'),m=testMode()?'test':'live',L=slog().filter(function(x){return (x.m||'test')===m}),h=el('small'),ha=el('span','ar'),td=new Date().toDateString();
+  box.textContent='';h.appendChild(document.createTextNode('RECORDS · '));ha.textContent='السجلات';h.appendChild(ha);box.appendChild(h);
+  if(!L.length){var e=el('div','meta');e.style.margin='6px 0 8px';e.textContent='No scans yet';box.appendChild(e);return}
+  L.forEach(function(x){var q=parse(x.c),off=x.s==='undone'||x.s==='undoq',r=el('div','lrow'+(off?' off':'')),c=el('span','chk s'+(off?' x':'')),w=el('div','lw'),b=el('b'),d=el('div','meta');
+    c.textContent=off?'↩':'✓';b.textContent=q?q.no+' · '+q.st:x.c;
+    if(q&&STG[q.st]){d.appendChild(document.createTextNode(en(q.st)+' · '));var s=el('span','ar');s.textContent=ar(q.st);d.appendChild(s);d.appendChild(document.createTextNode(' · '))}
+    d.appendChild(document.createTextNode((new Date(x.t).toDateString()===td?'':dm(x.t)+' ')+hhmm(x.t)+(x.s==='undone'?' · UNDONE':x.s==='undoq'?' · undo waiting':x.s==='queued'?' · waiting':'')));
+    w.appendChild(b);w.appendChild(d);r.appendChild(c);r.appendChild(w);
+    if(!off){var u=el('button','ub'),ua=el('span','ar');u.type='button';u.setAttribute('data-c',x.c);u.appendChild(document.createTextNode('Undo · '));ua.textContent='إلغاء';u.appendChild(ua);r.appendChild(u)}
+    box.appendChild(r)})}
+function showLast(){lastCard($('lastc2'));showLog()}
+/* undo from the records: asks first, then the same undo as the 6-second button */
+function askUndo(code){doUndo(code,true)}   /* undo from the records: at once, the home stays */
+/* what is already done on the sheet (all phones) · only for the «d / n tasks · Next» line; never blocks a scan */
+var DONE=null;try{DONE=JSON.parse(ls('done')||'null')}catch(e){}
+function pull(){if(testMode()||gas()||Date.now()-pulled<60000)return;pulled=Date.now();var at=Date.now();
+  fetch(API+'?rows=1').then(function(r){return r.json()}).then(function(j){if(!j||!j.ok||!j.rows)return;var D={};
+    j.rows.forEach(function(r){if(r.status==='done')(D[r.order]=D[r.order]||{})[r.stage]=1});DONE={at:at,d:D};ls('done',JSON.stringify(DONE));heal(j.rows)}).catch(function(){pulled=0})}
+function prog(p){var ap=AP[p.no];if(!ap||!DONE||!DONE.d)return null;var D={},k,L=slog(),i,x,q,d=0,nx=null;for(k in (DONE.d[p.no]||{}))D[k]=1;
+  for(i=L.length-1;i>=0;i--){x=L[i];q=parse(x.c);if(!q||q.no!==p.no||(x.m||'test')!=='live')continue;
+    if(x.s==='queued')D[q.st]=1;else if(x.s==='undoq')delete D[q.st];else if(x.t>DONE.at){if(x.s==='ok')D[q.st]=1;else delete D[q.st]}}
+  ap.forEach(function(s){if(D[s])d++;else if(!nx)nx=s});return {d:d,n:ap.length,nx:nx}}
+/* one full screen for every result: icon · title · the order card · message · buttons */
+function scr(k,h,p,msg,o){if(camLive()){flash(k,h,p,msg);return}o=o||{};var r=$('res'),b=el('div','resb'),ic=el('span',k==='ok'?'chk b':'big '+k),t=el('h2'),acts=el('div','acts');
+  clearTimeout(back);clearTimeout(cd);r.className='full '+k;r.textContent='';
+  ic.textContent=o.ic||(k==='ok'?'✓':k==='warn'?'!':k==='wait'?'…':'✕');t.textContent=h;b.appendChild(ic);b.appendChild(t);
+  if(p){var c=el('div','rc'),n=el('div','no'),e=el('div','en'),a=el('div','arn ar'),g=o.prog?prog(p):null;
+    n.textContent=p.no;e.textContent=nc(p.st)+(STG[p.st]?' · '+en(p.st):'');a.textContent=ar(p.st);c.appendChild(n);c.appendChild(e);if(ar(p.st))c.appendChild(a);
+    if(g){var bar=el('div','bar'),bi=el('i'),nx=el('div','nx');bi.style.width=Math.round(g.d/g.n*100)+'%';bar.appendChild(bi);nx.textContent=g.d+' / '+g.n+' tasks · '+(g.nx?'Next: '+en(g.nx):'All tasks done');c.appendChild(bar);c.appendChild(nx)}
+    b.appendChild(c)}
+  if(msg){var m=el('p','msg');m.textContent=msg;b.appendChild(m)}
+  /* owner 25/11/2026: every result screen has a Back to the home, so a worker can scan one or two and leave the rest for later */
+  var bt=(o.btns||[]).slice();if(bt.length&&!bt.some(function(x){return x[0]==='gohome'}))bt.push(['gohome','sec','← Back · رجوع']);
+  bt.forEach(function(x){var u=el('button','btn '+x[1]);u.type='button';u.id=x[0];u.textContent=x[2];if(x[3])u.setAttribute('data-c',x[3]);acts.appendChild(u)});
+  r.appendChild(b);r.appendChild(acts);r.hidden=false;
+  if(o.then)back=setTimeout(o.then,o.ms||2600)}
+function home(){clearTimeout(back);clearTimeout(cd);$('res').hidden=true}
+/* after a result: the camera opens again when the scan came from it, otherwise the home */
+function again(){if(fromCam&&!liveFail&&!document.hidden)start();else home()}
+function note(k,h,p,msg,ic){scr(k,h,p,msg,{ic:ic,btns:[['next','pri','⌖ Scan again']],then:again})}
+/* DONE screen with the MISTAKE button (stays 6 s), then the scanner opens again */
+function showDone(p,msg,h,k){shown=p.code;scr(k||'ok',h||'Task done',p,msg,{prog:true,ic:'✓',btns:[['undo','out','✕ Mistake · Undo (6)',p.code],['next','pri','⌖ Scan next']]});
+  cdN=6;(function tick(){cd=setTimeout(function(){var b=$('undo');if($('res').hidden||!b)return;cdN--;if(cdN<=0){again();return}b.textContent='✕ Mistake · Undo ('+cdN+')';tick()},1000)})()}
+/* one scan in «Scan BOLISA»: only an Aramex waybill number of a running cycle is accepted.
+   One waybill covers all the order's boxes, so every scan marks the next box (W1, W2 …) until all are scanned (owner 29/11/2026). */
+function handleAwb(raw){var t=String(raw||'').trim().replace(/\s+/g,'');
+  if(!/^\d{10,12}$/.test(t)){beep(false);note('bad','Not a BOLISA barcode',null,parse(t)?'هذا باركود مرحلة · امسحه من «مسح العمليات».':'هذا مو باركود بوليصة أرامكس.');return}
+  var a=AWB[t];if(!a){beep(false);note('bad','BOLISA not found',null,'رقم البوليصة '+t+' مو موجود في الدورات الشغّالة.');return}
+  var no=a[0],n=a[1],L=slog(),d=(DONE&&DONE.d&&DONE.d[no])||{},k;
+  for(k=1;k<=n;k++){if(!d['W'+k]&&active(L,no+'.W'+k)<0)break}
+  if(k>n){beep(false);note('warn','All boxes scanned',parse(no+'.W'+n),'كل طرود البوليصة '+t+' انمسحت ('+n+' من '+n+').');return}
+  handle(no+'.W'+k)}
+/* owner 02/12/2026: «Wood check · مطابقة الأخشاب» · every board from the supplier has its own QR (WD10-B-BRN-01) · a scan is saved as BOARD.RC (received) */
+var BOARDS={"WD10-B-BRN-01":["NOV.10","B","BROWN",1,42],"WD10-B-BRN-02":["NOV.10","B","BROWN",2,42],"WD10-B-BRN-03":["NOV.10","B","BROWN",3,42],"WD10-B-BRN-04":["NOV.10","B","BROWN",4,42],"WD10-B-BRN-05":["NOV.10","B","BROWN",5,42],"WD10-B-BRN-06":["NOV.10","B","BROWN",6,42],"WD10-B-BRN-07":["NOV.10","B","BROWN",7,42],"WD10-B-BRN-08":["NOV.10","B","BROWN",8,42],"WD10-B-BRN-09":["NOV.10","B","BROWN",9,42],"WD10-B-BRN-10":["NOV.10","B","BROWN",10,42],"WD10-B-BRN-11":["NOV.10","B","BROWN",11,42],"WD10-B-BRN-12":["NOV.10","B","BROWN",12,42],"WD10-B-BRN-13":["NOV.10","B","BROWN",13,42],"WD10-B-BRN-14":["NOV.10","B","BROWN",14,42],"WD10-B-BRN-15":["NOV.10","B","BROWN",15,42],"WD10-B-BRN-16":["NOV.10","B","BROWN",16,42],"WD10-B-BRN-17":["NOV.10","B","BROWN",17,42],"WD10-B-BRN-18":["NOV.10","B","BROWN",18,42],"WD10-B-BRN-19":["NOV.10","B","BROWN",19,42],"WD10-B-BRN-20":["NOV.10","B","BROWN",20,42],"WD10-B-BRN-21":["NOV.10","B","BROWN",21,42],"WD10-B-BRN-22":["NOV.10","B","BROWN",22,42],"WD10-B-BRN-23":["NOV.10","B","BROWN",23,42],"WD10-B-BRN-24":["NOV.10","B","BROWN",24,42],"WD10-B-BRN-25":["NOV.10","B","BROWN",25,42],"WD10-B-BRN-26":["NOV.10","B","BROWN",26,42],"WD10-B-BRN-27":["NOV.10","B","BROWN",27,42],"WD10-B-BRN-28":["NOV.10","B","BROWN",28,42],"WD10-B-BRN-29":["NOV.10","B","BROWN",29,42],"WD10-B-BRN-30":["NOV.10","B","BROWN",30,42],"WD10-B-BRN-31":["NOV.10","B","BROWN",31,42],"WD10-B-BRN-32":["NOV.10","B","BROWN",32,42],"WD10-B-BRN-33":["NOV.10","B","BROWN",33,42],"WD10-B-BRN-34":["NOV.10","B","BROWN",34,42],"WD10-B-BRN-35":["NOV.10","B","BROWN",35,42],"WD10-B-BRN-36":["NOV.10","B","BROWN",36,42],"WD10-B-BRN-37":["NOV.10","B","BROWN",37,42],"WD10-B-BRN-38":["NOV.10","B","BROWN",38,42],"WD10-B-BRN-39":["NOV.10","B","BROWN",39,42],"WD10-B-BRN-40":["NOV.10","B","BROWN",40,42],"WD10-B-BRN-41":["NOV.10","B","BROWN",41,42],"WD10-B-BRN-42":["NOV.10","B","BROWN",42,42],"WD10-B-CRM-01":["NOV.10","B","CARAMEL",1,9],"WD10-B-CRM-02":["NOV.10","B","CARAMEL",2,9],"WD10-B-CRM-03":["NOV.10","B","CARAMEL",3,9],"WD10-B-CRM-04":["NOV.10","B","CARAMEL",4,9],"WD10-B-CRM-05":["NOV.10","B","CARAMEL",5,9],"WD10-B-CRM-06":["NOV.10","B","CARAMEL",6,9],"WD10-B-CRM-07":["NOV.10","B","CARAMEL",7,9],"WD10-B-CRM-08":["NOV.10","B","CARAMEL",8,9],"WD10-B-CRM-09":["NOV.10","B","CARAMEL",9,9],"WD10-B-GRY-01":["NOV.10","B","GREY",1,8],"WD10-B-GRY-02":["NOV.10","B","GREY",2,8],"WD10-B-GRY-03":["NOV.10","B","GREY",3,8],"WD10-B-GRY-04":["NOV.10","B","GREY",4,8],"WD10-B-GRY-05":["NOV.10","B","GREY",5,8],"WD10-B-GRY-06":["NOV.10","B","GREY",6,8],"WD10-B-GRY-07":["NOV.10","B","GREY",7,8],"WD10-B-GRY-08":["NOV.10","B","GREY",8,8],"WD10-B-WHT-01":["NOV.10","B","WHITE",1,3],"WD10-B-WHT-02":["NOV.10","B","WHITE",2,3],"WD10-B-WHT-03":["NOV.10","B","WHITE",3,3],"WD10-B-BLK-01":["NOV.10","B","BLACK",1,1],"WD10-S-WMB-01":["NOV.10","T","WHITE MARBLE",1,20],"WD10-S-WMB-02":["NOV.10","T","WHITE MARBLE",2,20],"WD10-S-WMB-03":["NOV.10","T","WHITE MARBLE",3,20],"WD10-S-WMB-04":["NOV.10","T","WHITE MARBLE",4,20],"WD10-S-WMB-05":["NOV.10","T","WHITE MARBLE",5,20],"WD10-S-WMB-06":["NOV.10","T","WHITE MARBLE",6,20],"WD10-S-WMB-07":["NOV.10","T","WHITE MARBLE",7,20],"WD10-S-WMB-08":["NOV.10","T","WHITE MARBLE",8,20],"WD10-S-WMB-09":["NOV.10","T","WHITE MARBLE",9,20],"WD10-S-WMB-10":["NOV.10","T","WHITE MARBLE",10,20],"WD10-S-WMB-11":["NOV.10","T","WHITE MARBLE",11,20],"WD10-S-WMB-12":["NOV.10","T","WHITE MARBLE",12,20],"WD10-S-WMB-13":["NOV.10","T","WHITE MARBLE",13,20],"WD10-S-WMB-14":["NOV.10","T","WHITE MARBLE",14,20],"WD10-S-WMB-15":["NOV.10","T","WHITE MARBLE",15,20],"WD10-S-WMB-16":["NOV.10","T","WHITE MARBLE",16,20],"WD10-S-WMB-17":["NOV.10","T","WHITE MARBLE",17,20],"WD10-S-WMB-18":["NOV.10","T","WHITE MARBLE",18,20],"WD10-S-WMB-19":["NOV.10","T","WHITE MARBLE",19,20],"WD10-S-WMB-20":["NOV.10","T","WHITE MARBLE",20,20],"WD10-S-BMB-01":["NOV.10","T","BLACK MARBLE",1,1],"WD10-S-TRV-01":["NOV.10","T","TRAVERTINE",1,4],"WD10-S-TRV-02":["NOV.10","T","TRAVERTINE",2,4],"WD10-S-TRV-03":["NOV.10","T","TRAVERTINE",3,4],"WD10-S-TRV-04":["NOV.10","T","TRAVERTINE",4,4],"WD10-S-WHT-01":["NOV.10","T","WHITE",1,1],"WD10-D-BRN-01":["NOV.10","D","BROWN",1,19],"WD10-D-BRN-02":["NOV.10","D","BROWN",2,19],"WD10-D-BRN-03":["NOV.10","D","BROWN",3,19],"WD10-D-BRN-04":["NOV.10","D","BROWN",4,19],"WD10-D-BRN-05":["NOV.10","D","BROWN",5,19],"WD10-D-BRN-06":["NOV.10","D","BROWN",6,19],"WD10-D-BRN-07":["NOV.10","D","BROWN",7,19],"WD10-D-BRN-08":["NOV.10","D","BROWN",8,19],"WD10-D-BRN-09":["NOV.10","D","BROWN",9,19],"WD10-D-BRN-10":["NOV.10","D","BROWN",10,19],"WD10-D-BRN-11":["NOV.10","D","BROWN",11,19],"WD10-D-BRN-12":["NOV.10","D","BROWN",12,19],"WD10-D-BRN-13":["NOV.10","D","BROWN",13,19],"WD10-D-BRN-14":["NOV.10","D","BROWN",14,19],"WD10-D-BRN-15":["NOV.10","D","BROWN",15,19],"WD10-D-BRN-16":["NOV.10","D","BROWN",16,19],"WD10-D-BRN-17":["NOV.10","D","BROWN",17,19],"WD10-D-BRN-18":["NOV.10","D","BROWN",18,19],"WD10-D-BRN-19":["NOV.10","D","BROWN",19,19],"WD10-D-CRM-01":["NOV.10","D","CARAMEL",1,4],"WD10-D-CRM-02":["NOV.10","D","CARAMEL",2,4],"WD10-D-CRM-03":["NOV.10","D","CARAMEL",3,4],"WD10-D-CRM-04":["NOV.10","D","CARAMEL",4,4],"WD10-D-GRY-01":["NOV.10","D","GREY",1,3],"WD10-D-GRY-02":["NOV.10","D","GREY",2,3],"WD10-D-GRY-03":["NOV.10","D","GREY",3,3],"WD10-D-BLK-01":["NOV.10","D","BLACK",1,2],"WD10-D-BLK-02":["NOV.10","D","BLACK",2,2],"WD10-D-WHT-01":["NOV.10","D","WHITE",1,1],"WD09-B-WHT-01":["NOV.09","B","WHITE",1,1],"WD09-B-WBG-01":["NOV.09","B","WOODEN BEIGE",1,3],"WD09-B-WBG-02":["NOV.09","B","WOODEN BEIGE",2,3],"WD09-B-WBG-03":["NOV.09","B","WOODEN BEIGE",3,3],"WD09-S-BMB-01":["NOV.09","T","BLACK MARBLE",1,3],"WD09-S-BMB-02":["NOV.09","T","BLACK MARBLE",2,3],"WD09-S-BMB-03":["NOV.09","T","BLACK MARBLE",3,3]};
+var WDT={B:'BODY',S:'TAB',T:'TAB',D:'DECOR'};
+function isWood(t){return /^WD\d{2}-[BSD]-[A-Z]{3}-\d{2}$/.test(t)}
+function woodGot(cy){var G={},k,L=slog(),i,x,q;if(DONE&&DONE.d)for(k in DONE.d)if(DONE.d[k].RC)G[k]=1;
+  for(i=L.length-1;i>=0;i--){x=L[i];q=parse(x.c);if(!q||q.st!=='RC'||(x.m||'test')!=='live')continue;if(x.s==='ok'||x.s==='queued')G[q.no]=1;else delete G[q.no]}
+  var n=0,d=0;for(k in BOARDS)if(BOARDS[k][0]===cy){n++;if(G[k])d++}return {d:d,n:n}}
+function woodMsg(no){var b=BOARDS[no];if(!b)return '';var g=woodGot(b[0]);return b[2]+' · '+WDT[b[1]]+' · '+b[3]+'/'+b[4]+'  —  وصل '+g.d+' من '+g.n+' لوح · '+b[0]}
+function handleWood(raw){var t=String(raw||'').trim().toUpperCase().replace(/\s+/g,'');
+  if(!isWood(t)){beep(false);note('bad','Not a wood barcode',null,parse(t)?'هذا باركود مرحلة · امسحه من «مسح العمليات».':/^\d{10,12}$/.test(t)?'هذا باركود بوليصة · امسحه من «مسح البوليصات».':'هذا مو باركود لوح خشب.');return}
+  if(!BOARDS[t]){beep(false);note('bad','Board not found',null,'اللوح '+t+' مو موجود في قائمة الأخشاب.');return}
+  handle(t+'.RC')}
+/* one scan in «Scan operations»: only task codes ORDER.STAGE are accepted */
+function handle(raw){var p=parse(raw);if(!p){beep(false);note('bad','Not a task code',null,isWood(String(raw||'').trim().toUpperCase())?'هذا باركود لوح خشب · امسحه من «مطابقة الأخشاب».':/^\d{10,12}$/.test(String(raw||'').trim())?'هذا باركود بوليصة · امسحه من «مسح البوليصات».':'BOLISA is scanned from «Scan BOLISA».');return}
+  if(!empOk(p))return;
+  var L=slog(),i=active(L,p.code);
+  if(testMode()){
+    if(i>=0){beep(false);note('warn','Already done',p,'Test mode · scanned before on this phone.');return}
+    addLog(p.code,'ok');beep(true);count(1);showDone(p,'Test mode · saved on this phone only.');return}
+  if(i>=0){beep(false);note('warn','Already done',p,L[i].s==='queued'?'Already saved on this phone · waiting for internet.':'This task was scanned before on this phone.');return}
+  /* owner 25/11/2026 (16:30): no «Saving…» screen · the scan shows as done at once and is sent in the background;
+     if the dashboard answers «already done» or refuses it, the scan is taken back and the screen (or a note) says so */
+  beep(true);count(1);addLog(p.code,'ok');showDone(p,'');
+  obAdd(p.code);var job=send(p);pend[p.code]=job;
+  job.then(function(j){obDel(p.code);
+    if(j&&j.setup){takeBack(p,'bad','Not set up','The bridge link is missing. Ask the office.');return}
+    if(j&&j.ok&&!j.dup){pull();return}
+    if(j&&j.ok&&j.dup){takeBack(p,'warn','Already done','This task was scanned before.');return}
+    takeBack(p,'bad','Not accepted','The dashboard refused this code ('+(j&&j.err||'error')+').')
+  },function(){obDel(p.code);var M=slog(),k=active(M,p.code);if(k<0||M[k].s!=='ok')return;   /* undone meanwhile: nothing to send */
+    M[k].s='queued';setLog(M);var q=queue();if(q.indexOf(p.code)<0){q.push(p.code);setQueue(q)}
+    if(onScreen(p.code)){var m=$('res').querySelector('.msg')||el('p','msg');m.textContent=navigator.onLine===false?'No internet. Saved on this phone, it will be sent automatically.':'Could not reach the dashboard. Saved on this phone, it will be sent automatically.';if(!m.parentNode)$('res').querySelector('.resb').appendChild(m)}
+  }).then(function(){if(pend[p.code]===job)delete pend[p.code]},function(){})}
+var pend={},shown='';
+/* owner 25/11/2026 18:32 (order 301287151): a scan showed done on the phone but never reached the sheet (the app was closed while it was being sent).
+   Now every scan is noted on the phone before it is sent («outbox»); a scan whose answer never came is sent again when the app opens,
+   and every minute the phone compares its scans with the sheet: a scan the sheet never got is sent again; one undone elsewhere is shown undone here. */
+function obGet(){try{return JSON.parse(ls('outbox')||'{}')}catch(e){return {}}}
+function obAdd(c){var o=obGet();o[c]=Date.now();ls('outbox',JSON.stringify(o))}
+function obDel(c){var o=obGet();if(o[c]){delete o[c];ls('outbox',JSON.stringify(o))}}
+function requeue(c){var M=slog(),k=active(M,c);if(k<0||M[k].s!=='ok')return false;M[k].s='queued';setLog(M);var q=queue();if(q.indexOf(c)<0){q.push(c);setQueue(q)}return true}
+function obHeal(){var o=obGet(),n=0;Object.keys(o).forEach(function(c){if(!pend[c]&&Date.now()-o[c]>15000){if(requeue(c))n++;delete o[c]}});ls('outbox',JSON.stringify(o));if(n)flush()}
+function heal(rows){if(testMode())return;var R={},M=slog(),ch=0,rs=0;rows.forEach(function(r){var k=String(r.order).toUpperCase()+'.'+String(r.stage).toUpperCase(),t=Date.parse(r.t);(R[k]=R[k]||[]).push({s:r.status,t:isNaN(t)?0:t})});
+  M.forEach(function(x){if((x.m||'test')!=='live'||x.s!=='ok'||pend[x.c]||Date.now()-x.t<180000)return;var L=R[x.c]||[];
+    if(L.some(function(r){return r.s==='done'}))return;
+    if(L.some(function(r){return r.s==='undone'&&(!r.t||r.t>=x.t-120000)})){x.s='undone';ch=1;return}   /* undone from Admin / the hub */
+    if(!L.some(function(r){return !r.t||r.t>=x.t-120000})){x.s='queued';var q=queue();if(q.indexOf(x.c)<0){q.push(x.c);setQueue(q)}ch=1;rs++}});
+  if(ch){setLog(M);count(0)}if(rs)flush()}
+
+function onScreen(code){return !$('res').hidden&&shown===code}
+function takeBack(p,k,h,msg){var M=slog(),x=active(M,p.code);if(x>=0&&M[x].s==='ok'){M.splice(x,1);setLog(M);count(-1)}
+  beep(false);if(onScreen(p.code)){clearTimeout(cd);note(k,h,p,msg)}else lateNote(h+' · '+p.code)}
+function lateNote(m){var t=$('lnote');if(!t){t=el('div','toast');t.id='lnote';t.style.zIndex=30;document.body.appendChild(t)}t.textContent=m;t.hidden=false;clearTimeout(lateNote.t);lateNote.t=setTimeout(function(){t.hidden=true},2600)}
+/* undo a scan made by mistake: the row is marked «undone» on the sheet (nothing is deleted) */
+function doUndo(code,quiet){var p=parse(code),L=slog(),i=active(L,code);clearTimeout(cd);if(i<0){if(!quiet)again();return}
+  /* owner 25/11/2026 (16:30): the undo happens at once (no question, no «Undoing…» screen); it is sent in the background,
+     after the scan itself has reached the dashboard, and kept on the phone to send later if there is no internet */
+  var was=L[i].s;L[i].s='undone';setLog(L);count(-1);beep(false);lastHit={t:code,at:Date.now()};   /* the wrong sticker may still be in front of the camera */
+  if(quiet)lateNote('Undone · '+code);else note('warn','Undone',p,'Removed. Now scan the right code.','↩');
+  if(testMode())return;
+  if(was==='queued'){setQueue(queue().filter(function(x){return x!==code}));return}
+  function later(){var M=slog();for(var k=0;k<M.length;k++)if(M[k].c===code&&M[k].s==='undone'){M[k].s='undoq';setLog(M);break}var q=queue();if(q.indexOf('!'+code)<0){q.push('!'+code);setQueue(q)}}
+  (pend[code]||Promise.resolve()).then(function(){},function(){}).then(function(){
+    var q=queue();if(q.indexOf(code)>=0){setQueue(q.filter(function(x){return x!==code}));return}   /* the scan never left the phone */
+    return sendUndo(code).then(function(j){if(!(j&&j.ok))later()},later)})}
+function flush(){var q=queue();if(!q.length||testMode()||flush.on)return;flush.on=1;var c=q[0],u=c.charAt(0)==='!',code=u?c.slice(1):c;
+  (u?sendUndo(code):send(parse(code))).then(function(j){if(!(j&&j.ok)){flush.on=0;return}setQueue(queue().filter(function(x){return x!==c}));
+    var L=slog();for(var k=0;k<L.length;k++)if(L[k].c===code&&L[k].s===(u?'undoq':'queued')){L[k].s=u?'undone':'ok';setLog(L);break}
+    flush.on=0;flush()}).catch(function(){flush.on=0})}
+function stop(){sid++;clearInterval(timer);timer=null;clearTimeout(idleT);if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}$('cam').hidden=true;busy=false;picking=false;seen={}}
+/* owner 29/11/2026: fast scanning · the camera stays open after every scan; the result shows as a short flash on the camera
+   (green ✓ / amber ! / red ✕ + beep), and the records list on the home is where the scans are reviewed and undone at the end */
+function hit(t){if(busy)return;busy=true;fromCam=true;
+  if(stream){clearTimeout(idleT);var my=sid;idleT=setTimeout(function(){if(my===sid){fromCam=false;stop()}},90000);route(t);return}
+  stop();route(t)}
+function camLive(){return !!stream&&!$('cam').hidden}
+function flash(k,h,p,msg){if(k==='wait')return;var f=$('flash');if(!f){f=el('div','flash');f.id='flash';$('cam').appendChild(f)}
+  f.className='flash '+(k==='ok'?'ok':k==='warn'?'warn':'bad');f.textContent='';
+  var a=el('b'),b=el('span');a.textContent=(k==='ok'?'✓ ':k==='warn'?'! ':'✕ ')+(p?p.no+' · '+p.st:h);b.textContent=p?(k==='ok'?(ar(p.st)||h):h+(msg?' · '+msg:'')):(msg||'');
+  f.appendChild(a);if(b.textContent)f.appendChild(b);f.hidden=false;
+  try{if(navigator.vibrate)navigator.vibrate(k==='ok'?60:[90,60,90])}catch(e){}
+  clearTimeout(flash.t);flash.t=setTimeout(function(){f.hidden=true},k==='ok'?1100:2200);
+  showLast();setTimeout(function(){busy=false},k==='ok'?250:900)}
+function route(t){if(isEmp(t)){handleEmp(t);return}if(SEC==='awb')handleAwb(t);else if(SEC==='wood')handleWood(t);else handle(t)}
+/* decoders: the phone's own BarcodeDetector (Android Chrome) + zxing-cpp (wasm) for iPhone and as a second try; jsQR (plain JS) if the wasm reader cannot load.
+   Every reader returns a list of {t:text, p:[4 corners]} in the pixels of the picture it was given, so a tap can be matched to one code. */
+/* owner 29/11/2026: each section reads only its own barcode · «Scan operations» = our QR task codes (ORDER.STAGE) · «Scan BOLISA» = the Aramex waybill barcode (Code 128) */
+var SEC='ops';
+/* waybill number → [order, pieces, cycle] · from the cycle's Aramex waybill file (NOV.08 · 34 waybills) */
+var AWB={"55099850610":["300714423",2,"NOV.08"],"55099853174":["300869179",3,"NOV.08"],"55099853104":["300980093",2,"NOV.08"],"55099853034":["300981931",3,"NOV.08"],"55099852496":["301044060",2,"NOV.08"],"55099852544":["301060355",2,"NOV.08"],"55099852780":["301116455",3,"NOV.08"],"55099852953":["301174574",2,"NOV.08"],"55099853023":["301187178",3,"NOV.08"],"55100066626":["301266425",2,"NOV.08"],"55100066254":["301287151",3,"NOV.08"],"55100066571":["301304333",2,"NOV.08"],"55100066033":["301337790",3,"NOV.08"],"55100066523":["301356248",2,"NOV.08"],"55100065904":["301373581",3,"NOV.08"],"55100065753":["301376022",4,"NOV.08"],"55100018934":["301398151",1,"NOV.08"],"55100797205":["11860595871",2,"NOV.08"],"55100786856":["11859022396",1,"NOV.08"],"55100793661":["11858911377",2,"NOV.08"],"55100786871":["11858069409",1,"NOV.08"],"55100786882":["11856512704",1,"NOV.08"],"55100786904":["11844182016",1,"NOV.08"],"55100793506":["11865044539",2,"NOV.08"],"55100793521":["11864668381",2,"NOV.08"],"55100786742":["11864575691",1,"NOV.08"],"55100786753":["11864399798",1,"NOV.08"],"55100793613":["11864075840",2,"NOV.08"],"55100786775":["11864063419",1,"NOV.08"],"55100786786":["11863974283",1,"NOV.08"],"55100786790":["11863680172",1,"NOV.08"],"55100786801":["11862941590",1,"NOV.08"],"55100786812":["11861649084",1,"NOV.08"],"55100793650":["11861575071",2,"NOV.08"]};
+var OPTM={formats:['QRCode'],tryHarder:true,maxNumberOfSymbols:24},zwBad=false;
+function setSec(x){SEC=x;OPTM.formats=x==='awb'?['Code128']:['QRCode'];var h=document.getElementById('camsec');if(h)h.textContent=x==='awb'?'مسح البوليصات · BOLISA':x==='wood'?'مطابقة الأخشاب · WOOD':'مسح العمليات'}
+function zw(){return !!(window.ZXingWASM&&ZXingWASM.readBarcodes)}
+function mkBD(){try{return 'BarcodeDetector' in window?new BarcodeDetector({formats:SEC==='awb'?['code_128']:['qr_code']}):null}catch(e){return null}}
+function hasSoft(){return (zw()&&!zwBad)||(!!window.jsQR&&SEC!=='awb')}
+/* a piece of the picture (sx,sy,sw,sh) drawn at scale k */
+function frame(src,sx,sy,sw,sh,k){var c=document.createElement('canvas'),x;c.width=Math.max(1,Math.round(sw*k));c.height=Math.max(1,Math.round(sh*k));
+  x=c.getContext('2d',{willReadFrequently:true});x.drawImage(src,sx,sy,sw,sh,0,0,c.width,c.height);return {c:c,x:x,k:k,x0:sx,y0:sy}}
+function back4(g,P){return P.map(function(q){return g?[q.x/g.k+g.x0,q.y/g.k+g.y0]:[q.x,q.y]})}
+function box4(b){return b?[{x:b.x,y:b.y},{x:b.x+b.width,y:b.y},{x:b.x+b.width,y:b.y+b.height},{x:b.x,y:b.y+b.height}]:null}
+function bdList(bd,src,g){return bd.detect(src).then(function(r){return (r||[]).filter(function(x){return x.rawValue}).map(function(x){var cp=x.cornerPoints&&x.cornerPoints.length===4?x.cornerPoints:box4(x.boundingBox);return {t:x.rawValue,p:cp?back4(g,cp):null}})})}
+function jqList(g,d){try{if(window.jsQR&&SEC!=='awb'){var r=jsQR(d.data,d.width,d.height,{inversionAttempts:'dontInvert'}),l=r&&r.location;if(r&&r.data)return [{t:r.data,p:l?back4(g,[l.topLeftCorner,l.topRightCorner,l.bottomRightCorner,l.bottomLeftCorner]):null}]}}catch(e){}return []}
+function softList(g){var d;try{d=g.x.getImageData(0,0,g.c.width,g.c.height)}catch(e){return Promise.resolve([])}
+  if(zw()&&!zwBad){try{return ZXingWASM.readBarcodes(d,OPTM).then(function(r){return (r||[]).filter(function(x){return x.text}).map(function(x){var q=x.position;return {t:x.text,p:q&&q.topLeft?back4(g,[q.topLeft,q.topRight,q.bottomRight,q.bottomLeft]):null}})},function(){zwBad=true;return jqList(g,d)})}catch(e){zwBad=true}}
+  return Promise.resolve(jqList(g,d))}
+/* where the video really sits on the screen (it is cropped to fill it) */
+function vmap(v){var vw=v.videoWidth||1,vh=v.videoHeight||1,cw=v.clientWidth,ch=v.clientHeight,s=Math.max(cw/vw,ch/vh)||1;return {s:s,ox:(cw-vw*s)/2,oy:(ch-vh*s)/2,cw:cw,ch:ch}}
+function fresh(ms){var now=Date.now(),A=[];Object.keys(seen).forEach(function(t){if(now-seen[t].at<=ms)A.push({t:t,p:seen[t].p})});return A}
+function setTip(){var t=$('tip'),n=+($('cam').getAttribute('data-n')||0),a=el('span','ar');t.textContent='';
+  if(tipMsg){t.className='tip no';t.appendChild(document.createTextNode(tipMsg[0]+' · '));a.textContent=tipMsg[1]}
+  else if(SEC==='wood'){t.className='tip';t.appendChild(document.createTextNode('Code inside the square · '));a.textContent='حط الباركود داخل المربع'}else{t.className='tip';t.appendChild(document.createTextNode('Point the camera at the code · '));a.textContent='وجّه الكاميرا على الباركود'}
+  t.appendChild(a)}
+/* a white box on every code the camera can read right now */
+function paint(){var c=$('ov'),v=$('v'),m=vmap(v),r=Math.min(2,window.devicePixelRatio||1),A=fresh(700),x;
+  if(c.width!==Math.round(m.cw*r)||c.height!==Math.round(m.ch*r)){c.width=Math.round(m.cw*r);c.height=Math.round(m.ch*r)}
+  x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,m.cw,m.ch);x.lineJoin='round';
+  /* owner 02/12/2026: wood check = fast scan · no boxes on every code, only one aim square in the middle; the code inside it is read at once */
+  if(SEC==='wood'){var q=aimPx(m),X0=(m.cw-q)/2,Y0=(m.ch-q)/2,L=q*.22;
+    x.fillStyle='rgba(0,0,0,.45)';x.fillRect(0,0,m.cw,Y0);x.fillRect(0,Y0+q,m.cw,m.ch-Y0-q);x.fillRect(0,Y0,X0,q);x.fillRect(X0+q,Y0,m.cw-X0-q,q);
+    x.lineCap='round';x.beginPath();
+    [[X0,Y0,1,1],[X0+q,Y0,-1,1],[X0,Y0+q,1,-1],[X0+q,Y0+q,-1,-1]].forEach(function(k){x.moveTo(k[0]+k[2]*L,k[1]);x.lineTo(k[0],k[1]);x.lineTo(k[0],k[1]+k[3]*L)});
+    x.lineWidth=9;x.strokeStyle='rgba(0,0,0,.6)';x.stroke();x.lineWidth=5;x.strokeStyle='#fff';x.stroke();
+    $('cam').setAttribute('data-n',0);setTip();return}
+  A.forEach(function(a){x.beginPath();a.p.forEach(function(q,i){var X=q[0]*m.s+m.ox,Y=q[1]*m.s+m.oy;if(i)x.lineTo(X,Y);else x.moveTo(X,Y)});x.closePath();
+    x.fillStyle='rgba(255,255,255,.18)';x.fill();x.lineWidth=6;x.strokeStyle='rgba(0,0,0,.45)';x.stroke();x.lineWidth=3;x.strokeStyle='#fff';x.stroke()});
+  $('cam').setAttribute('data-n',A.length);setTip()}
+/* the aim square on the screen (px) and the same square in the video's pixels */
+function aimPx(m){return Math.round(Math.min(m.cw,m.ch)*.62)}
+function aimFrame(v){var m=vmap(v),S=Math.min(v.videoWidth,v.videoHeight,Math.round(aimPx(m)/m.s)),x0=Math.round((v.videoWidth-S)/2),y0=Math.round((v.videoHeight-S)/2);return frame(v,x0,y0,S,S,Math.min(2,Math.max(1,700/S)))}
+function cen(p){var x=0,y=0;p.forEach(function(q){x+=q[0];y+=q[1]});return [x/p.length,y/p.length]}
+function rad(p){var c=cen(p),r=0;p.forEach(function(q){r=Math.max(r,Math.sqrt((q[0]-c[0])*(q[0]-c[0])+(q[1]-c[1])*(q[1]-c[1])))});return r}
+function inPoly(P,p){var i,j,a,b,inside=false;for(i=0,j=p.length-1;i<p.length;j=i++){a=p[i];b=p[j];if((a[1]>P[1])!==(b[1]>P[1])&&P[0]<(b[0]-a[0])*(P[1]-a[1])/(b[1]-a[1])+a[0])inside=!inside}return inside}
+/* the code under the finger: inside its box, or the nearest one when the finger lands just beside it · never a far one */
+function nearest(A,P){var best=null,bd=Infinity;A.forEach(function(a){if(!a.p)return;var c=cen(a.p),d=inPoly(P,a.p)?0:Math.sqrt((P[0]-c[0])*(P[0]-c[0])+(P[1]-c[1])*(P[1]-c[1]));if(d<=rad(a.p)*1.5&&d<bd){bd=d;best=a.t}});return best}
+function choose(L,P){var t=nearest(L,P);if(t)return t;return L.length===1&&!L[0].p?L[0].t:null}
+/* read only the area around the finger (two tries: a wider piece, then a closer one) */
+function areaRead(v,P){var vw=v.videoWidth,vh=v.videoHeight,m=Math.min(vw,vh);
+  function pass(S){S=Math.round(S);var x0=Math.max(0,Math.min(vw-S,Math.round(P[0]-S/2))),y0=Math.max(0,Math.min(vh-S,Math.round(P[1]-S/2))),g=frame(v,x0,y0,S,S,Math.min(3,Math.max(1,900/S)));
+    var a=BD?bdList(BD,g.c,g).catch(function(){return []}):Promise.resolve([]);
+    return a.then(function(L){return choose(L,P)||softList(g).then(function(L2){return choose(L2,P)})})}
+  return pass(m*.42).then(function(t){return t||pass(m*.24)})}
+function miss(){tipMsg=['No code under your finger','قرّب الكاميرا واضغط على الباركود نفسه'];setTip();clearTimeout(tipT);tipT=setTimeout(function(){tipMsg=null;setTip()},1900)}
+function ring(x,y){var r=el('i','ring');r.style.left=x+'px';r.style.top=y+'px';$('cam').appendChild(r);setTimeout(function(){if(r.parentNode)r.parentNode.removeChild(r)},540)}
+/* a tap helps the camera focus on that spot (only where the phone supports it) */
+function focusAt(P,v){try{var tr=stream.getVideoTracks()[0],cp=tr.getCapabilities&&tr.getCapabilities();if(cp&&cp.focusMode&&cp.focusMode.indexOf('continuous')>=0)tr.applyConstraints({advanced:[{focusMode:'continuous',pointsOfInterest:[{x:P[0]/v.videoWidth,y:P[1]/v.videoHeight}]}]}).catch(function(){})}catch(e){}}
+/* owner 25/11/2026 (16:19): every code now has its own sticker · no tap, no focus: the first code in front of the camera is scanned at once.
+   Several in view: the one nearest the middle. The code just scanned is ignored for 8 s so it is not read twice while the camera is still on it. */
+var lastHit={t:'',at:0};
+function auto(L,v,now){var W=v.videoWidth/2,H=v.videoHeight/2,best=null,bd=Infinity;L.forEach(function(a){if(!a.t)return;if(a.t===lastHit.t){if(SEC==='awb'){if(now-lastHit.at<1500){lastHit.at=now;return}}else if(now-lastHit.at<8000)return}var d=a.p?Math.pow(cen(a.p)[0]-W,2)+Math.pow(cen(a.p)[1]-H,2):1e12;if(d<bd){bd=d;best=a.t}});return best}
+function pick(x,y){var v=$('v');if(busy||picking||!stream||!v.videoWidth)return;var m=vmap(v),P=[(x-m.ox)/m.s,(y-m.oy)/m.s],old=nearest(fresh(600),P),job;
+  ring(x,y);picking=true;
+  /* first a fresh look at the spot under the finger (the phone may have moved since the boxes were drawn); the boxes are the second choice */
+  try{job=areaRead(v,P)}catch(e){job=Promise.resolve(null)}
+  job.then(function(t){return t},function(){return null}).then(function(t){picking=false;if(busy||!stream)return;t=t||old;if(t)hit(t);else{focusAt(P,v);miss()}})}
+/* live camera needs the https link opened in Chrome/Safari; otherwise the phone camera app takes a photo */
+function canLive(){return !liveFail&&!!(window.isSecureContext&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)}
+function start(){home();if(stream)stop();busy=false;fromCam=true;
+  if(!canLive()){if(liveFail){photo();return}askPhoto({name:window.isSecureContext?'NoCamera':'NotHttps'});return}
+  var my=++sid,v=$('v'),req;seen={};tipMsg=null;$('cam').hidden=false;paint();showLast();
+  clearTimeout(idleT);idleT=setTimeout(function(){if(my===sid){fromCam=false;stop()}},90000);   /* nothing scanned for 90 s: close the camera */
+  try{req=navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false})}catch(e){liveFail=true;stop();askPhoto(e);return}
+  req.then(function(s){if(my!==sid){s.getTracks().forEach(function(t){t.stop()});throw {name:'Cancelled'}}
+    stream=s;v.srcObject=s;
+    try{var tr=s.getVideoTracks()[0],cp=tr.getCapabilities&&tr.getCapabilities();if(cp&&cp.focusMode&&cp.focusMode.indexOf('continuous')>=0)tr.applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(function(){})}catch(e){}
+    return v.play()}).then(function(){if(my!==sid)return;var n=0,fly=false;BD=mkBD();
+    if(!BD&&!hasSoft()){liveFail=true;stop();askPhoto({name:'NoScanner'});return}
+    timer=setInterval(function(){if(busy||!stream||!v.videoWidth||fly)return;fly=true;n++;var job;
+      try{if(SEC==='wood'){var g=aimFrame(v);job=BD&&(!hasSoft()||n%3)?bdList(BD,g.c,g):softList(g)}else job=BD&&(!hasSoft()||n%3)?bdList(BD,v,null):softList(frame(v,0,0,v.videoWidth,v.videoHeight,Math.min(1,(zw()&&!zwBad?1920:1280)/Math.max(v.videoWidth,v.videoHeight))))}catch(e){fly=false;return}
+      job.then(function(L){fly=false;if(my!==sid||!stream||busy)return;var now=Date.now();L.forEach(function(a){if(a.p)seen[a.t]={p:a.p,at:now}});paint();
+        var t=auto(L,v,now);if(t){lastHit={t:t,at:now};hit(t)}},function(){fly=false})},120)
+  }).catch(function(e){if((e&&e.name==='Cancelled')||my!==sid)return;liveFail=true;stop();askPhoto(e)})}
+function askPhoto(e){var n=(e&&e.name)||'';
+  scr('bad','Camera blocked',null,(n==='NotAllowedError'?'The camera is not allowed for this page. Allow it in the browser settings, or':n==='NotHttps'?'Live scanning works only from the scanner link in Chrome or Safari. For now,':'The live camera does not work here. Please')+' take a photo of the QR.'+(n?' ('+n+')':''),
+    {btns:[['usepic','pri','Take photo'],['gohome','sec','Back']]})}
+function photo(){var f=$('pic');f.value='';f.click()}
+function loadImg(f){if(window.createImageBitmap)return createImageBitmap(f);return new Promise(function(ok,no){var i=new Image();i.onload=function(){ok(i)};i.onerror=no;i.src=URL.createObjectURL(f)})}
+/* a photo: the code nearest to the middle of the picture */
+function readPic(f){return loadImg(f).then(function(img){var W=img.width,H=img.height,sizes=[1600,2600,1000],i=0,bd=mkBD();
+  function mid(L){var best=null,bdist=Infinity;L.forEach(function(a){var c=a.p?cen(a.p):null,d=c?Math.sqrt((c[0]-W/2)*(c[0]-W/2)+(c[1]-H/2)*(c[1]-H/2)):1e9;if(d<bdist){bdist=d;best=a.t}});return best}
+  function next(){if(i>=sizes.length)return Promise.reject(new Error('none'));var g=frame(img,0,0,W,H,Math.min(1,sizes[i++]/Math.max(W,H)));
+    var a=bd?bdList(bd,g.c,g).catch(function(){return []}):Promise.resolve([]);
+    return a.then(function(L){return mid(L)||softList(g).then(mid)}).then(function(t){return t||next()},function(){return next()})}
+  return next()})}
+$('pic').addEventListener('change',function(){var f=this.files&&this.files[0];if(!f)return;scr('wait','Reading…',null,'');
+  readPic(f).then(function(t){route(t)},function(){beep(false);scr('bad','No code',null,SEC==='awb'?'ما انقرا باركود بوليصة أرامكس. صوّره أقرب وواضح · باركود المراحل (QR) ينمسح من «مسح العمليات».':'Could not read the QR. Take the photo closer, flat and sharp. · باركود البوليصة ينمسح من «مسح البوليصات».',{btns:[['usepic','pri','Take photo'],['gohome','sec','Back']]})})});
+/* ===== admin · the owner page behind a password (owner 25/11/2026) =====
+   All NOV.08 orders with what is done on the sheet (all phones) · any task can be marked done or undone by hand · all records · the password can be changed on this phone.
+   Marks and undos go through the same bridge as the scans, with the device written as «ADMIN». Only a salted hash of the password is kept (never the password). */
+var ADM={"s":"7deb27eab4caa8db865a3afe4ed4ed01","h":"332c3150a7d864f418a9fc7332728a22ed208274cd22de1956b7355a663ad02a","n":150000},AD={on:false,tab:'orders',f:'all',q:'',open:null,rows:[],map:{},busy:{},at:0,fail:0,until:0,loading:false},hidAt=0,
+  LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+  KEY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l3 3M13.5 9.5l2 2"/></svg>';
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function hexs(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2)}).join('')}
+function unhex(s){var a=new Uint8Array(s.length/2),i;for(i=0;i<a.length;i++)a[i]=parseInt(s.substr(i*2,2),16);return a}
+function kdf(pw,salt,n){return crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']).then(function(k){return crypto.subtle.deriveBits({name:'PBKDF2',salt:unhex(salt),iterations:n,hash:'SHA-256'},k,256)}).then(hexs)}
+/* the password of this phone if the owner changed it here, else the first one */
+function admCfg(){try{var j=JSON.parse(ls('adm')||'null');if(j&&j.s&&j.h&&j.n)return j}catch(e){}return ADM}
+function checkPw(pw){var c=admCfg();return kdf(pw,c.s,c.n).then(function(h){return h===c.h})}
+function when(t){var d=new Date(t);return (d.toDateString()===new Date().toDateString()?'':dm(t)+' ')+hhmm(t)}
+function toast2(m){var t=$('mode');if(!t)return;var o=t.textContent,h=t.hidden;t.textContent=m;t.hidden=false;setTimeout(function(){t.textContent=o;t.hidden=h},2200)}
+function toast(m){var t=$('toast');if(!t)return;t.textContent=m;t.hidden=false;clearTimeout(AD.tt);AD.tt=setTimeout(function(){t.hidden=true},2400)}
+function admOpen(){if(!$('cam').hidden){fromCam=false;stop()}home();AD.on=false;$('adm').hidden=false;lockView('')}
+function admClose(){AD.on=false;clearTimeout(AD.sy);var a=$('adm');a.hidden=true;a.textContent='';count(0);showLast()}
+function lockView(err){$('adm').innerHTML='<div class="lock"><span class="big wait">'+LOCK+'</span><h2>Admin · <span class="ar">الإدمن</span></h2><form id="lockf" autocomplete="off">'
+  +'<input id="pw" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Password · كلمة المرور" aria-label="Password">'
+  +'<p class="err" id="lerr">'+esc(err||'')+'</p><button class="btn pri" type="submit">Unlock · <span class="ar">دخول</span></button><button class="btn sec" type="button" data-a="x">Back · <span class="ar">رجوع</span></button></form></div>';
+  setTimeout(function(){var i=$('pw');if(i)try{i.focus()}catch(e){}},60)}
+function unlock(){var i=$('pw'),pw=i?i.value:'';if(!pw)return;
+  if(AD.until&&Date.now()<AD.until){lockView('Too many tries · wait a little');return}
+  if(!(window.crypto&&crypto.subtle)){lockView('Admin works only from the https app link');return}
+  checkPw(pw).then(function(ok){if(ok){AD.fail=0;AD.on=true;AD.tab='orders';AD.open=null;AD.q='';AD.f='all';admView();admLoad()}
+    else{AD.fail++;if(AD.fail>=5){AD.until=Date.now()+30000;AD.fail=0}lockView('Wrong password · كلمة المرور غلط')}},function(){lockView('Could not check the password')})}
+function pwView(err){$('adm').innerHTML='<div class="lock"><span class="big wait">'+KEY+'</span><h2>Change password · <span class="ar">تغيير كلمة المرور</span></h2><form id="pwf" autocomplete="off">'
+  +'<input id="p0" type="password" autocomplete="off" placeholder="Current password · الحالية" aria-label="Current password"><input id="p1" type="password" autocomplete="off" placeholder="New password · الجديدة" aria-label="New password"><input id="p2" type="password" autocomplete="off" placeholder="New password again · مرة ثانية" aria-label="New password again">'
+  +'<p class="err">'+esc(err||'')+'</p><p class="meta">The new password is saved on this phone only.</p><button class="btn pri" type="submit">Save · <span class="ar">حفظ</span></button><button class="btn sec" type="button" data-a="bk">Back · <span class="ar">رجوع</span></button></form></div>'}
+function savePw(){var a=$('p0').value,b=$('p1').value,c=$('p2').value;if(b.length<6){pwView('New password: at least 6 characters');return}if(b!==c){pwView('The two new passwords are not the same');return}
+  checkPw(a).then(function(ok){if(!ok){pwView('Current password is wrong');return}var s=hexs(crypto.getRandomValues(new Uint8Array(16)));
+    return kdf(b,s,ADM.n).then(function(h){ls('adm',JSON.stringify({s:s,h:h,n:ADM.n}));if(admCfg().h!==h){pwView('Could not save on this phone');return}admView();toast('Password changed on this phone')})}).catch(function(){pwView('Could not save')})}
+/* what the sheet says right now (all phones) */
+function admLoad(){if(testMode()||gas()){toast('The owner page needs the app link');return Promise.resolve()}
+  AD.loading=true;var at=Date.now();
+  return fetch(API+'?rows=1').then(function(r){return r.json()}).then(function(j){AD.loading=false;if(!j||!j.ok||!j.rows){toast('Could not load the orders');return}
+    var M={},D={};AD.rows=j.rows;AD.at=at;j.rows.forEach(function(r){if(r.status==='done'){(M[r.order]=M[r.order]||{})[r.stage]=Date.parse(r.t)||1;(D[r.order]=D[r.order]||{})[r.stage]=1}});
+    AD.map=M;DONE={at:at,d:D};ls('done',JSON.stringify(DONE));pulled=at;admFill()},function(){AD.loading=false;toast('No internet · could not load');admFill()})}
+function kindOf(o,D){var d=0;o.ap.forEach(function(s){if(D[s])d++});return d>=o.ap.length?'ready':d?'run':'idle'}
+function ordCard(o,D,k){var d=0,nx=null,open=AD.open===o.no,h;o.ap.forEach(function(s){if(D[s])d++;else if(!nx)nx=s});
+  h='<div class="ord"><button type="button" class="oh" data-a="open" data-v="'+esc(o.no)+'" aria-expanded="'+open+'"><span class="r1"><b>'+esc(o.no)+'</b><span class="tg '+k+'">'+(k==='ready'?'READY':k==='run'?'IN PROGRESS':'NOT STARTED')+'</span></span>'
+    +'<span class="meta">'+esc(o.sku)+' · '+esc(o.size)+' · '+esc(o.body)+' · '+esc(o.city)+'</span><span class="bar"><i style="width:'+Math.round(d/o.ap.length*100)+'%"></i></span>'
+    +'<span class="nx">'+d+' / '+o.ap.length+' · '+(nx?'Next: '+esc(en(nx))+' · <span class="ar">'+esc(ar(nx))+'</span>':'All tasks done')+'</span></button>';
+  if(open)h+='<div class="tasks">'+o.ap.map(function(s){var t=D[s],c=o.no+'.'+s,b=AD.busy[c];
+    return '<div class="tk"><span class="chk s'+(t?'':' e')+'">'+(t?'✓':'')+'</span><span class="tn"><b>'+esc(s)+' · '+esc(en(s))+'</b><small><span class="ar">'+esc(ar(s))+'</span>'+(t&&t>1?' · '+esc(when(t)):'')+'</small></span>'
+      +'<button type="button" class="'+(t?'ub':'mb')+'" data-a="'+(t?'un':'mk')+'" data-v="'+esc(c)+'"'+(b?' disabled':'')+'>'+(b?'…':t?'Undo · <span class="ar">إلغاء</span>':'Done · <span class="ar">تحضير</span>')+'</button></div>'}).join('')+'</div>';
+  return h+'</div>'}
+/* all records of the sheet, newest first */
+function recList(){var R=(AD.rows||[]).slice().reverse().slice(0,300);if(!R.length)return '<p class="meta" style="text-align:center;padding:20px 0">'+(AD.loading?'Loading…':'No records')+'</p>';
+  return R.map(function(r){var c=r.order+'.'+r.stage,off=r.status!=='done',b=AD.busy[c],tm=Date.parse(r.t);
+    return '<div class="tk'+(off?' off':'')+'"><span class="chk s'+(off?' x':'')+'">'+(off?'↩':'✓')+'</span><span class="tn"><b>'+esc(r.order)+' · '+esc(r.stage)+'</b><small>'+(STG[r.stage]?esc(en(r.stage))+' · <span class="ar">'+esc(ar(r.stage))+'</span> · ':'')+(tm?esc(when(tm)):'')+(off?' · UNDONE':'')+'</small></span>'
+      +(off?'':'<button type="button" class="ub" data-a="un" data-v="'+esc(c)+'"'+(b?' disabled':'')+'>'+(b?'…':'Undo · <span class="ar">إلغاء</span>')+'</button>')+'</div>'}).join('')}
+/* owner 03/12/2026: «زر التخصيص» — who may scan each stage · edits stay a draft until «حفظ» (no half-saved state), «الافتراضي» brings the owner's defaults back */
+function asgHTML(){var m=AD.ag,ids=Object.keys(EMP),dirty=JSON.stringify(m)!==JSON.stringify(asg());
+  return '<div class="asgw"><p class="meta">اختر الموظف المسؤول لكل مرحلة. المرحلة بدون موظف <b>ما تنمسح</b>. التغيير ما يتطبق إلا بعد «حفظ».</p>'
+   +AORD.map(function(s){var on=m[s]||[];return '<div class="asgr'+(on.length?'':' none')+'"><div class="asgh"><i>'+nc(s)+'</i><b>'+esc(ar(s))+'</b><small>'+(on.length?on.length+' موظف':'⚠️ بدون موظف')+'</small></div><div class="asgc">'
+     +ids.map(function(c){var id=c.slice(-2);return '<button type="button" data-a="ag" data-v="'+s+'|'+id+'"'+(on.indexOf(id)>=0?' class="on"':'')+'>'+esc(EMP[c][1])+'</button>'}).join('')+'</div></div>'}).join('')
+   +'<div class="asgb"><button type="button" class="btn pri" data-a="agsave"'+(dirty?'':' disabled')+'>💾 حفظ التخصيص'+(dirty?'':' · ما فيه تغيير')+'</button><button type="button" class="btn sec" data-a="agdef">↺ الافتراضي</button></div></div>'}
+function admView(){$('adm').innerHTML='<div class="adm"><div class="ah"><button type="button" class="ic" data-a="x" aria-label="Back">←</button><div class="at"><b>All orders · <span class="ar">جميع الطلبات</span></b><small id="asub"></small></div>'
+  +'<button type="button" class="ic" data-a="re" aria-label="Refresh">↻</button><button type="button" class="ic" data-a="pw" aria-label="Change password">'+KEY+'</button></div>'
+  +'<div class="tabs"><button type="button" data-a="tab" data-v="orders"'+(AD.tab==='orders'?' class="on"':'')+'>Orders · <span class="ar">الطلبات</span></button><button type="button" data-a="tab" data-v="rec"'+(AD.tab==='rec'?' class="on"':'')+'>Records · <span class="ar">السجلات</span></button><button type="button" data-a="tab" data-v="asg"'+(AD.tab==='asg'?' class="on"':'')+'>Assign · <span class="ar">التخصيص</span></button></div><div id="abody"></div></div><div class="toast" id="toast" hidden></div>';
+  admFill(true)}
+function admFill(full){var b=$('abody'),s=$('asub');if(!b||!AD.on)return;
+  if(s)s.textContent='Cycles NOV.08 · NOV.09 · NOV.10 · '+ORD.length+' orders'+(AD.at?' · updated '+hhmm(AD.at):AD.loading?' · loading…':'');
+  if(AD.tab==='asg'){if(!AD.ag)AD.ag=asg();b.innerHTML=asgHTML();return}
+  if(AD.tab!=='orders'){b.innerHTML='<div class="alist" id="alist">'+recList()+'</div>';return}
+  if(full||!$('aq'))b.innerHTML='<input id="aq" type="search" inputmode="numeric" autocomplete="off" placeholder="Search order number" aria-label="Search order number" value="'+esc(AD.q)+'"><div class="chips" id="achips"></div><div class="alist" id="alist"></div>';
+  var q=AD.q.replace(/\s+/g,'').toUpperCase(),cnt={all:ORD.length,run:0,ready:0,idle:0},L=[];
+  ORD.forEach(function(o){var D=AD.map[o.no]||{},k=kindOf(o,D);cnt[k]++;if((AD.f==='all'||AD.f===k)&&(!q||o.no.indexOf(q)>=0))L.push(ordCard(o,D,k))});
+  $('achips').innerHTML=[['all','All'],['run','In progress'],['ready','Ready'],['idle','Not started']].map(function(c){return '<button type="button" data-a="f" data-v="'+c[0]+'"'+(AD.f===c[0]?' class="on"':'')+'>'+c[1]+' '+cnt[c[0]]+'</button>'}).join('');
+  $('alist').innerHTML=L.length?L.join(''):'<p class="meta" style="text-align:center;padding:20px 0">No orders here</p>'}
+/* show the change at once, then check with the sheet a moment later */
+function admApply(code,undo,dup){var p=parse(code),M=AD.map,R=AD.rows,i;
+  if(undo){if(M[p.no])delete M[p.no][p.st];for(i=R.length-1;i>=0;i--)if(R[i].order===p.no&&R[i].stage===p.st&&R[i].status==='done'){R[i].status='undone';break}}
+  else{M[p.no]=M[p.no]||{};if(!M[p.no][p.st])M[p.no][p.st]=Date.now();if(!dup)R.push({t:new Date().toISOString(),order:p.no,stage:p.st,status:'done'})}
+  if(DONE&&DONE.d){if(undo){if(DONE.d[p.no])delete DONE.d[p.no][p.st]}else{(DONE.d[p.no]=DONE.d[p.no]||{})[p.st]=1}ls('done',JSON.stringify(DONE))}
+  clearTimeout(AD.sy);AD.sy=setTimeout(function(){if(AD.on)admLoad()},5000)}
+function admDo(code,undo){var p=parse(code);if(!p||AD.busy[code]||testMode()||gas())return;AD.busy[code]=1;admFill();var dev='ADMIN · '+(navigator.userAgent||'').slice(0,50);
+  fetch(API,{method:'POST',body:JSON.stringify(undo?{code:code,device:dev,action:'undo'}:{code:code,device:dev})}).then(function(r){return r.json()}).then(function(j){delete AD.busy[code];
+    if(!(j&&j.ok)){toast('Not saved ('+(j&&j.err||'error')+')');admFill();return}
+    if(undo){var L=slog(),i=active(L,code);if(i>=0&&L[i].s==='ok'){L[i].s='undone';if(new Date(L[i].t).toDateString()===new Date().toDateString())count(-1);ls('scanlog',JSON.stringify(L.slice(0,300)))}}
+    admApply(code,undo,j.dup);admFill();toast((undo?'Undone · ':j.dup?'Already done · ':'Done · ')+code)},function(){delete AD.busy[code];admFill();toast('No internet · not saved')})}
+$('admb').addEventListener('click',admOpen);
+$('adm').addEventListener('click',function(ev){var t=ev.target&&ev.target.closest?ev.target.closest('[data-a]'):null;if(!t||t.disabled)return;var a=t.getAttribute('data-a'),v=t.getAttribute('data-v');
+  if(a==='x'){admClose();return}
+  if(!AD.on)return;
+  if(a==='re'){toast('Updating…');admLoad();return}
+  if(a==='pw'){pwView('');return}
+  if(a==='bk'){admView();return}
+  if(a==='tab'){AD.tab=v;AD.ag=null;admView();return}
+  if(a==='ag'){var q=String(v).split('|'),L=(AD.ag[q[0]]||[]).slice(),k=L.indexOf(q[1]);if(k>=0)L.splice(k,1);else L.push(q[1]);AD.ag[q[0]]=L;admFill();return}
+  if(a==='agdef'){AD.ag=JSON.parse(JSON.stringify(ASG0));admFill();toast('رجعت القيم الافتراضية · اضغط حفظ');return}
+  if(a==='agsave'){setAsg(AD.ag);AD.ag=asg();empBar();admFill();toast('✓ انحفظ التخصيص');return}
+  if(a==='f'){AD.f=v;admFill();return}
+  if(a==='open'){AD.open=AD.open===v?null:v;admFill();return}
+  if(a==='mk'){admDo(v,false);return}
+  if(a==='un'){admDo(v,true);return}});
+$('adm').addEventListener('input',function(ev){if(ev.target&&ev.target.id==='aq'){AD.q=ev.target.value;admFill()}});
+$('adm').addEventListener('submit',function(ev){ev.preventDefault();var id=ev.target&&ev.target.id;if(id==='lockf')unlock();else if(id==='pwf'&&AD.on)savePw()});
+$('scan').addEventListener('click',function(){setSec('ops');start()});
+$('empb').addEventListener('click',function(ev){if(ev.target&&ev.target.className==='ex'){setEmp(null);toast2('انتهت وردية الموظف · امسح بطاقة جديدة')}});
+$('awb').addEventListener('click',function(){setSec('awb');start()});
+$('wood').addEventListener('click',function(){setSec('wood');start()});
+$('close').addEventListener('click',function(){fromCam=false;stop()});
+$('logc').addEventListener('click',function(ev){var t=ev.target&&ev.target.closest?ev.target.closest('button.ub'):null;if(t)askUndo(t.getAttribute('data-c'))});
+$('res').addEventListener('click',function(ev){var t=ev.target&&ev.target.closest?ev.target.closest('button'):null,id=t&&t.id;
+  if(id==='usepic'){photo();return}
+  if(id==='undo'){doUndo(t.getAttribute('data-c'));return}
+  if(id==='next'){start();return}
+  if(id==='gohome'){fromCam=false;home();return}});
+window.addEventListener('online',function(){flush();pull()});
+/* the app went to the background: the camera closes */
+document.addEventListener('visibilitychange',function(){if(document.hidden){hidAt=Date.now();if(!$('cam').hidden){fromCam=false;stop()}}
+  else if(AD.on&&hidAt&&Date.now()-hidAt>120000)admClose()});   /* the owner page locks itself after 2 minutes in the background */
+empBar();count(0);setQueue(queue());obHeal();flush();pulled=0;pull();setInterval(function(){if(!document.hidden){pulled=0;pull();flush()}},60000);
+if(testMode())$('mode').hidden=false;
+showLast();setTip();pull();
+/* load the reader early so the first scan is fast */
+try{if(window.ZXingWASM)ZXingWASM.prepareZXingModule({fireImmediately:true}).catch(function(){})}catch(e){}
+/* a task link opened from the normal camera: ?c=301287151.P1 */
+if(gas()&&google.script.url){google.script.url.getLocation(function(l){var c=l&&l.parameter&&l.parameter.c;if(c)handle(c)})}
+else{var q=new URLSearchParams(location.search).get('c');if(q){history.replaceState(null,'',location.pathname);handle(q)}}
+})();
+</script>
+<script>
+/* installable app (owner 25/11/2026): icon with the Mateen mark on the phone, opens straight into scanning */
+(function(){var b=document.getElementById('inst'),ios=document.getElementById('ios'),ev=null;
+  var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+  if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
+  /* owner 02/12/2026: the install button is always shown in the browser (not only when Chrome offers it); without Chrome's offer it shows the steps */
+  var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  if(!standalone&&!isIOS)b.hidden=false;
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;if(!standalone)b.hidden=false});
+  b.addEventListener('click',function(){if(ev){ev.prompt();ev.userChoice.then(function(){b.hidden=true;ev=null});return}
+    ios.innerHTML='📲 عشان تثبّته: اضغط <b>⋮</b> فوق على اليمين في Chrome، بعدها <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>';ios.hidden=false;try{ios.scrollIntoView({block:'center'})}catch(x){}});
+  window.addEventListener('appinstalled',function(){b.hidden=true;ios.hidden=true});
+  if(!standalone&&isIOS)ios.hidden=false;})();
+</script>
+</body>
+</html>
