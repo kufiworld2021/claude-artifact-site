@@ -235,6 +235,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .ah{background:var(--ivory);color:var(--ink)}.ah .ic{background:#fff;border:1px solid var(--line);color:var(--walnut)}.at small{color:var(--mute)}
 .chips.cyc{margin-bottom:6px}.chips.cyc button{font-weight:800}.chips.cyc button.on{background:var(--copper);border-color:var(--copper);color:#fff}
 .chips.stgf{padding-top:0}.chips.stgf button{font-weight:700;min-height:34px;padding:0 12px}.chips.stgf button.on{background:var(--olive,#75734B);border-color:var(--olive,#75734B);color:#fff}
+.tg.hold{color:var(--olive,#75734B)}.oh .meta.hl{color:var(--copper);font-weight:700}
 </style>
 </head>
 <body>
@@ -656,10 +657,12 @@ function admLoad(){if(testMode()||gas()){toast('The owner page needs the app lin
 function skKey(k){for(var i=0;i<SK.length;i++)if(SK[i][0]===k)return SK[i];return null}
 function sgHas(o,k){return k[1].some(function(c){return o.ap.indexOf(c)>=0})}
 function sgDone(o,k,D){return k[1].every(function(c){return o.ap.indexOf(c)<0||!!D[c]})}
+/* orders set aside by the owner: out of the cycle counts and the stage filter, still listed under «On hold» */
+var HOLD={'301172736':'Not cut yet · out of NOV.09 (03/12/2026)'};
 function kindOf(o,D){var d=0;o.ap.forEach(function(s){if(D[s])d++});return d>=o.ap.length?'ready':d?'run':'idle'}
 function ordCard(o,D,k){var d=0,nx=null,open=AD.open===o.no,h;o.ap.forEach(function(s){if(D[s])d++;else if(!nx)nx=s});
-  h='<div class="ord"><button type="button" class="oh" data-a="open" data-v="'+esc(o.no)+'" aria-expanded="'+open+'"><span class="r1"><b>'+esc(o.no)+'</b><span class="tg '+k+'">'+(k==='ready'?'READY':k==='run'?'IN PROGRESS':'NOT STARTED')+'</span></span>'
-    +'<span class="meta">'+esc(o.sku)+' · '+esc(o.size)+' · '+esc(o.body)+' · '+esc(o.city)+'</span><span class="bar"><i style="width:'+Math.round(d/o.ap.length*100)+'%"></i></span>'
+  h='<div class="ord"><button type="button" class="oh" data-a="open" data-v="'+esc(o.no)+'" aria-expanded="'+open+'"><span class="r1"><b>'+esc(o.no)+'</b><span class="tg '+k+'">'+(k==='hold'?'ON HOLD':k==='ready'?'READY':k==='run'?'IN PROGRESS':'NOT STARTED')+'</span></span>'
+    +'<span class="meta">'+esc(o.sku)+' · '+esc(o.size)+' · '+esc(o.body)+' · '+esc(o.city)+'</span>'+(HOLD[o.no]?'<span class="meta hl">'+esc(HOLD[o.no])+'</span>':'')+'<span class="bar"><i style="width:'+Math.round(d/o.ap.length*100)+'%"></i></span>'
     +'<span class="nx">'+d+' / '+o.ap.length+' · '+(nx?'Next: '+esc(en(nx))+' · <span class="ar">'+esc(ar(nx))+'</span>':'All tasks done')+'</span></button>';
   if(open)h+='<div class="tasks">'+o.ap.map(function(s){var t=D[s],c=o.no+'.'+s,b=AD.busy[c];
     return '<div class="tk"><span class="chk s'+(t?'':' e')+'">'+(t?'✓':'')+'</span><span class="tn"><b>'+esc(s)+' · '+esc(en(s))+'</b><small><span class="ar">'+esc(ar(s))+'</span>'+(t&&t>1?' · '+esc(when(t)):'')+'</small></span>'
@@ -686,18 +689,19 @@ function admFill(full){var b=$('abody'),s=$('asub');if(!b||!AD.on)return;
   if(AD.tab!=='orders'){b.innerHTML='<div class="alist" id="alist">'+recList()+'</div>';return}
   if(full||!$('aq'))b.innerHTML='<input id="aq" type="search" inputmode="numeric" autocomplete="off" placeholder="Search order number" aria-label="Search order number" value="'+esc(AD.q)+'"><div class="chips cyc" id="acyc"></div><div class="chips stgf" id="astg"></div><div class="chips" id="achips"></div><div class="alist" id="alist"></div>';
   var CYS=[];ORD.forEach(function(o){if(CYS.indexOf(o.cy)<0)CYS.push(o.cy)});CYS.sort();if(!AD.cy||(AD.cy!=='all'&&CYS.indexOf(AD.cy)<0))AD.cy=CYS[CYS.length-1]||'all';
-  var cc={all:ORD.length};CYS.forEach(function(c){cc[c]=0});ORD.forEach(function(o){cc[o.cy]++});
+  var cc={all:0};CYS.forEach(function(c){cc[c]=0});ORD.forEach(function(o){if(!HOLD[o.no]){cc[o.cy]++;cc.all++}});
   $('acyc').innerHTML=CYS.slice().reverse().concat(['all']).map(function(c){return '<button type="button" data-a="cy" data-v="'+c+'"'+(AD.cy===c?' class="on"':'')+'>'+(c==='all'?'All cycles':c)+' '+cc[c]+'</button>'}).join('');
-  var O=AD.cy==='all'?ORD:ORD.filter(function(o){return o.cy===AD.cy});
+  var O0=AD.cy==='all'?ORD:ORD.filter(function(o){return o.cy===AD.cy}),HO=O0.filter(function(o){return HOLD[o.no]}),O=O0.filter(function(o){return !HOLD[o.no]});
   var SG=SK.map(function(k){var n=0,l=0;O.forEach(function(o){var h=sgHas(o,k);if(h){n++;if(!sgDone(o,k,AD.map[o.no]||{}))l++}});return {k:k,n:n,l:l}}).filter(function(x){return x.n});
   if(AD.sg!=='all'&&!SG.some(function(x){return x.k[0]===AD.sg}))AD.sg='all';
   $('astg').innerHTML='<button type="button" data-a="sg" data-v="all"'+(AD.sg==='all'?' class="on"':'')+'>All stages</button>'+SG.map(function(x){return '<button type="button" data-a="sg" data-v="'+x.k[0]+'"'+(AD.sg===x.k[0]?' class="on"':'')+' title="'+esc(x.k[2]||'')+'">'+x.k[0]+' · '+(x.l?x.l+' left':'✓')+'</button>'}).join('');
   var q=AD.q.replace(/\s+/g,'').toUpperCase(),L=[],K=AD.sg==='all'?null:skKey(AD.sg),cnt;
   if(K){cnt={todo:0,done:0,all:0};O.forEach(function(o){if(!sgHas(o,K))return;var D=AD.map[o.no]||{},f=sgDone(o,K,D)?'done':'todo';cnt.all++;cnt[f]++;if((AD.sf==='all'||AD.sf===f)&&(!q||o.no.indexOf(q)>=0))L.push(ordCard(o,D,kindOf(o,D)))});
     $('achips').innerHTML=[['todo','Not scanned'],['done','Scanned'],['all','All']].map(function(c){return '<button type="button" data-a="sf" data-v="'+c[0]+'"'+(AD.sf===c[0]?' class="on"':'')+'>'+K[0]+' '+c[1]+' '+cnt[c[0]]+'</button>'}).join('')}
-  else{cnt={all:O.length,run:0,ready:0,idle:0};
+  else{cnt={all:O.length,run:0,ready:0,idle:0,hold:HO.length};
   O.forEach(function(o){var D=AD.map[o.no]||{},k=kindOf(o,D);cnt[k]++;if((AD.f==='all'||AD.f===k)&&(!q||o.no.indexOf(q)>=0))L.push(ordCard(o,D,k))});
-  $('achips').innerHTML=[['all','All'],['run','In progress'],['ready','Ready'],['idle','Not started']].map(function(c){return '<button type="button" data-a="f" data-v="'+c[0]+'"'+(AD.f===c[0]?' class="on"':'')+'>'+c[1]+' '+cnt[c[0]]+'</button>'}).join('')}
+  if(AD.f==='hold')HO.forEach(function(o){if(!q||o.no.indexOf(q)>=0){var D=AD.map[o.no]||{};L.push(ordCard(o,D,'hold'))}});
+  $('achips').innerHTML=[['all','All'],['run','In progress'],['ready','Ready'],['idle','Not started']].concat(HO.length?[['hold','On hold']]:[]).map(function(c){return '<button type="button" data-a="f" data-v="'+c[0]+'"'+(AD.f===c[0]?' class="on"':'')+'>'+c[1]+' '+cnt[c[0]]+'</button>'}).join('')}
   $('alist').innerHTML=L.length?L.join(''):'<p class="meta" style="text-align:center;padding:20px 0">No orders here</p>'}
 /* show the change at once, then check with the sheet a moment later */
 function admApply(code,undo,dup){var p=parse(code),M=AD.map,R=AD.rows,i;
