@@ -233,6 +233,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .asgb{position:sticky;bottom:0;display:grid;grid-template-columns:2fr 1fr;gap:8px;padding:10px 0;background:linear-gradient(transparent,var(--ivory) 30%)}
 .btn.pri{background:var(--walnut)}.tabs button.on,.chips button.on{background:var(--walnut);border-color:var(--walnut)}
 .ah{background:var(--ivory);color:var(--ink)}.ah .ic{background:#fff;border:1px solid var(--line);color:var(--walnut)}.at small{color:var(--mute)}
+.chips.cyc{margin-bottom:6px}.chips.cyc button{font-weight:800}.chips.cyc button.on{background:var(--copper);border-color:var(--copper);color:#fff}
 </style>
 </head>
 <body>
@@ -678,9 +679,13 @@ function admFill(full){var b=$('abody'),s=$('asub');if(!b||!AD.on)return;
   if(s)s.textContent='Cycles NOV.08 · NOV.09 · NOV.10 · '+ORD.length+' orders'+(AD.at?' · updated '+hhmm(AD.at):AD.loading?' · loading…':'');
   if(AD.tab==='asg'){if(!AD.ag)AD.ag=asg();b.innerHTML=asgHTML();return}
   if(AD.tab!=='orders'){b.innerHTML='<div class="alist" id="alist">'+recList()+'</div>';return}
-  if(full||!$('aq'))b.innerHTML='<input id="aq" type="search" inputmode="numeric" autocomplete="off" placeholder="Search order number" aria-label="Search order number" value="'+esc(AD.q)+'"><div class="chips" id="achips"></div><div class="alist" id="alist"></div>';
-  var q=AD.q.replace(/\s+/g,'').toUpperCase(),cnt={all:ORD.length,run:0,ready:0,idle:0},L=[];
-  ORD.forEach(function(o){var D=AD.map[o.no]||{},k=kindOf(o,D);cnt[k]++;if((AD.f==='all'||AD.f===k)&&(!q||o.no.indexOf(q)>=0))L.push(ordCard(o,D,k))});
+  if(full||!$('aq'))b.innerHTML='<input id="aq" type="search" inputmode="numeric" autocomplete="off" placeholder="Search order number" aria-label="Search order number" value="'+esc(AD.q)+'"><div class="chips cyc" id="acyc"></div><div class="chips" id="achips"></div><div class="alist" id="alist"></div>';
+  var CYS=[];ORD.forEach(function(o){if(CYS.indexOf(o.cy)<0)CYS.push(o.cy)});CYS.sort();if(!AD.cy||(AD.cy!=='all'&&CYS.indexOf(AD.cy)<0))AD.cy=CYS[CYS.length-1]||'all';
+  var cc={all:ORD.length};CYS.forEach(function(c){cc[c]=0});ORD.forEach(function(o){cc[o.cy]++});
+  $('acyc').innerHTML=CYS.slice().reverse().concat(['all']).map(function(c){return '<button type="button" data-a="cy" data-v="'+c+'"'+(AD.cy===c?' class="on"':'')+'>'+(c==='all'?'All cycles':c)+' '+cc[c]+'</button>'}).join('');
+  var O=AD.cy==='all'?ORD:ORD.filter(function(o){return o.cy===AD.cy});
+  var q=AD.q.replace(/\s+/g,'').toUpperCase(),cnt={all:O.length,run:0,ready:0,idle:0},L=[];
+  O.forEach(function(o){var D=AD.map[o.no]||{},k=kindOf(o,D);cnt[k]++;if((AD.f==='all'||AD.f===k)&&(!q||o.no.indexOf(q)>=0))L.push(ordCard(o,D,k))});
   $('achips').innerHTML=[['all','All'],['run','In progress'],['ready','Ready'],['idle','Not started']].map(function(c){return '<button type="button" data-a="f" data-v="'+c[0]+'"'+(AD.f===c[0]?' class="on"':'')+'>'+c[1]+' '+cnt[c[0]]+'</button>'}).join('');
   $('alist').innerHTML=L.length?L.join(''):'<p class="meta" style="text-align:center;padding:20px 0">No orders here</p>'}
 /* show the change at once, then check with the sheet a moment later */
@@ -702,6 +707,7 @@ $('adm').addEventListener('click',function(ev){var t=ev.target&&ev.target.closes
   if(a==='pw'){pwView('');return}
   if(a==='bk'){admView();return}
   if(a==='tab'){AD.tab=v;AD.ag=null;admView();return}
+  if(a==='cy'){AD.cy=v;admFill();return}
   if(a==='ag'){var q=String(v).split('|'),L=(AD.ag[q[0]]||[]).slice(),k=L.indexOf(q[1]);if(k>=0)L.splice(k,1);else L.push(q[1]);AD.ag[q[0]]=L;admFill();return}
   if(a==='agdef'){AD.ag=JSON.parse(JSON.stringify(ASG0));admFill();toast('Defaults loaded · tap Save');return}
   if(a==='agsave'){setAsg(AD.ag);AD.ag=asg();empBar();admFill();toast('✓ Saved');return}
