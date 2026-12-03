@@ -236,6 +236,11 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .chips.cyc{margin-bottom:6px}.chips.cyc button{font-weight:800}.chips.cyc button.on{background:var(--copper);border-color:var(--copper);color:#fff}
 .chips.stgf{padding-top:0}.chips.stgf button{font-weight:700;min-height:34px;padding:0 12px}.chips.stgf button.on{background:var(--olive,#75734B);border-color:var(--olive,#75734B);color:#fff}
 .tg.hold{color:var(--olive,#75734B)}.oh .meta.hl{color:var(--copper);font-weight:700}
+.qbar{margin:2px 0 10px}.qbar .qm{width:100%;min-height:42px;border:1.5px dashed var(--copper);border-radius:14px;background:#fff;color:var(--copper);font-weight:800;font-size:13.5px}
+.qrow{display:flex;gap:8px;margin-bottom:8px}.qrow button{flex:1;min-height:40px;border:1px solid var(--line);border-radius:12px;background:#fff;font-weight:700;font-size:13px}.qrow button.on{border-color:var(--olive,#75734B);color:var(--olive,#75734B)}
+.qdo{width:100%;min-height:46px;border:0;border-radius:14px;background:var(--copper);color:#fff;font-weight:800;font-size:14px}.qdo:disabled{opacity:.45}
+.qrun{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}.qrun b{display:block;margin-bottom:8px;font-size:13.5px}.qrun .bar{display:block;height:6px;border-radius:9px;background:var(--line);overflow:hidden}.qrun .bar i{display:block;height:100%;background:var(--olive,#75734B)}
+.ord.bk{position:relative}.ord.bk .oh{padding-left:52px}.qsel{position:absolute;left:12px;top:14px;width:28px;height:28px;border-radius:9px;border:2px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#fff;z-index:1}.qsel.on{background:var(--olive,#75734B);border-color:var(--olive,#75734B)}.qsel.nil{border-color:transparent;color:var(--ok);background:transparent}
 </style>
 </head>
 <body>
@@ -618,7 +623,7 @@ $('pic').addEventListener('change',function(){var f=this.files&&this.files[0];if
 /* ===== admin · the owner page behind a password (owner 25/11/2026) =====
    All NOV.08 orders with what is done on the sheet (all phones) · any task can be marked done or undone by hand · all records · the password can be changed on this phone.
    Marks and undos go through the same bridge as the scans, with the device written as «ADMIN». Only a salted hash of the password is kept (never the password). */
-var ADM={"s":"7deb27eab4caa8db865a3afe4ed4ed01","h":"332c3150a7d864f418a9fc7332728a22ed208274cd22de1956b7355a663ad02a","n":150000},AD={on:false,tab:'orders',f:'all',sg:'all',sf:'todo',q:'',open:null,rows:[],map:{},busy:{},at:0,fail:0,until:0,loading:false},hidAt=0,
+var ADM={"s":"7deb27eab4caa8db865a3afe4ed4ed01","h":"332c3150a7d864f418a9fc7332728a22ed208274cd22de1956b7355a663ad02a","n":150000},AD={on:false,tab:'orders',f:'all',sg:'all',sf:'todo',bk:false,sel:{},vis:[],run:null,q:'',open:null,rows:[],map:{},busy:{},at:0,fail:0,until:0,loading:false},hidAt=0,
   LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
   KEY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l3 3M13.5 9.5l2 2"/></svg>';
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -659,9 +664,25 @@ function sgHas(o,k){return k[1].some(function(c){return o.ap.indexOf(c)>=0})}
 function sgDone(o,k,D){return k[1].every(function(c){return o.ap.indexOf(c)<0||!!D[c]})}
 /* orders set aside by the owner: out of the cycle counts and the stage filter, still listed under «On hold» */
 var HOLD={'301172736':'Not cut yet · out of NOV.09 (03/12/2026)'};
+/* Quick mark: the open tasks of an order (only the chosen stage when a stage is picked) */
+function qCodes(o,D){var K=AD.sg&&AD.sg!=='all'?skKey(AD.sg):null;return (K?K[1]:o.ap).filter(function(c){return o.ap.indexOf(c)>=0&&!D[c]}).map(function(c){return o.no+'.'+c})}
+function bkCard(o,D,k){AD.vis.push({no:o.no,c:qCodes(o,D)});return ordCard(o,D,k)}
+function qPicked(){var n=0,c=[];(AD.vis||[]).forEach(function(v){if(AD.sel[v.no]){n++;c=c.concat(v.c)}});return {n:n,c:c}}
+function qbar(){var b=$('abk');if(!b)return;var R=AD.run;
+  if(R){b.innerHTML='<div class="qrun"><b>Saving '+(R.d+R.f)+' / '+R.n+'…</b><span class="bar"><i style="width:'+Math.round((R.d+R.f)/R.n*100)+'%"></i></span></div>';return}
+  if(!AD.bk){b.innerHTML='<button type="button" class="qm" data-a="qm">✔ Quick mark</button>';return}
+  var P=qPicked(),open=(AD.vis||[]).filter(function(v){return v.c.length}).length,all=open&&(AD.vis||[]).every(function(v){return !v.c.length||AD.sel[v.no]});
+  b.innerHTML='<div class="qrow"><button type="button" data-a="qall"'+(all?' class="on"':'')+'>'+(all?'☑':'☐')+' Select all '+open+'</button><button type="button" data-a="qx">Cancel</button></div>'
+    +'<button type="button" class="qdo" data-a="qdo"'+(P.c.length?'':' disabled')+'>✔ Mark done · '+P.n+' orders · '+P.c.length+' tasks'+(AD.sg&&AD.sg!=='all'?' ('+AD.sg+')':'')+'</button>'}
+function qRun(codes){if(!codes.length||AD.run||testMode()||gas())return;if(!window.confirm('Mark '+codes.length+' tasks done?'))return;
+  var dev='ADMIN · '+(navigator.userAgent||'').slice(0,50),Q=codes.slice(),R=AD.run={n:codes.length,d:0,f:0};qbar();
+  function one(){var code=Q.shift();if(!code)return Promise.resolve();
+    return fetch(API,{method:'POST',body:JSON.stringify({code:code,device:dev})}).then(function(r){return r.json()}).then(function(j){if(j&&j.ok){R.d++;admApply(code,false,j.dup)}else R.f++},function(){R.f++}).then(function(){qbar();return one()})}
+  Promise.all([one(),one(),one()]).then(function(){AD.run=null;AD.sel={};AD.bk=false;admFill();toast(R.f?'Done '+R.d+' · not saved '+R.f:'✓ '+R.d+' tasks done')})}
 function kindOf(o,D){var d=0;o.ap.forEach(function(s){if(D[s])d++});return d>=o.ap.length?'ready':d?'run':'idle'}
 function ordCard(o,D,k){var d=0,nx=null,open=AD.open===o.no,h;o.ap.forEach(function(s){if(D[s])d++;else if(!nx)nx=s});
-  h='<div class="ord"><button type="button" class="oh" data-a="open" data-v="'+esc(o.no)+'" aria-expanded="'+open+'"><span class="r1"><b>'+esc(o.no)+'</b><span class="tg '+k+'">'+(k==='hold'?'ON HOLD':k==='ready'?'READY':k==='run'?'IN PROGRESS':'NOT STARTED')+'</span></span>'
+  var qc=AD.bk?qCodes(o,D).length:0;
+  h='<div class="ord'+(AD.bk?' bk':'')+'">'+(AD.bk?(qc?'<button type="button" class="qsel'+(AD.sel[o.no]?' on':'')+'" data-a="sel" data-v="'+esc(o.no)+'" aria-label="Select '+esc(o.no)+'">'+(AD.sel[o.no]?'✓':'')+'</button>':'<span class="qsel nil">✓</span>'):'')+'<button type="button" class="oh" data-a="open" data-v="'+esc(o.no)+'" aria-expanded="'+open+'"><span class="r1"><b>'+esc(o.no)+'</b><span class="tg '+k+'">'+(k==='hold'?'ON HOLD':k==='ready'?'READY':k==='run'?'IN PROGRESS':'NOT STARTED')+'</span></span>'
     +'<span class="meta">'+esc(o.sku)+' · '+esc(o.size)+' · '+esc(o.body)+' · '+esc(o.city)+'</span>'+(HOLD[o.no]?'<span class="meta hl">'+esc(HOLD[o.no])+'</span>':'')+'<span class="bar"><i style="width:'+Math.round(d/o.ap.length*100)+'%"></i></span>'
     +'<span class="nx">'+d+' / '+o.ap.length+' · '+(nx?'Next: '+esc(en(nx))+' · <span class="ar">'+esc(ar(nx))+'</span>':'All tasks done')+'</span></button>';
   if(open)h+='<div class="tasks">'+o.ap.map(function(s){var t=D[s],c=o.no+'.'+s,b=AD.busy[c];
@@ -687,7 +708,7 @@ function admFill(full){var b=$('abody'),s=$('asub');if(!b||!AD.on)return;
   if(s)s.textContent='Cycles NOV.08 · NOV.09 · NOV.10 · '+ORD.length+' orders'+(AD.at?' · updated '+hhmm(AD.at):AD.loading?' · loading…':'');
   if(AD.tab==='asg'){if(!AD.ag)AD.ag=asg();b.innerHTML=asgHTML();return}
   if(AD.tab!=='orders'){b.innerHTML='<div class="alist" id="alist">'+recList()+'</div>';return}
-  if(full||!$('aq'))b.innerHTML='<input id="aq" type="search" inputmode="numeric" autocomplete="off" placeholder="Search order number" aria-label="Search order number" value="'+esc(AD.q)+'"><div class="chips cyc" id="acyc"></div><div class="chips stgf" id="astg"></div><div class="chips" id="achips"></div><div class="alist" id="alist"></div>';
+  if(full||!$('aq'))b.innerHTML='<input id="aq" type="search" inputmode="numeric" autocomplete="off" placeholder="Search order number" aria-label="Search order number" value="'+esc(AD.q)+'"><div class="chips cyc" id="acyc"></div><div class="chips stgf" id="astg"></div><div class="chips" id="achips"></div><div class="qbar" id="abk"></div><div class="alist" id="alist"></div>';
   var CYS=[];ORD.forEach(function(o){if(CYS.indexOf(o.cy)<0)CYS.push(o.cy)});CYS.sort();if(!AD.cy||(AD.cy!=='all'&&CYS.indexOf(AD.cy)<0))AD.cy=CYS[CYS.length-1]||'all';
   var cc={all:0};CYS.forEach(function(c){cc[c]=0});ORD.forEach(function(o){if(!HOLD[o.no]){cc[o.cy]++;cc.all++}});
   $('acyc').innerHTML=CYS.slice().reverse().concat(['all']).map(function(c){return '<button type="button" data-a="cy" data-v="'+c+'"'+(AD.cy===c?' class="on"':'')+'>'+(c==='all'?'All cycles':c)+' '+cc[c]+'</button>'}).join('');
@@ -695,13 +716,15 @@ function admFill(full){var b=$('abody'),s=$('asub');if(!b||!AD.on)return;
   var SG=SK.map(function(k){var n=0,l=0;O.forEach(function(o){var h=sgHas(o,k);if(h){n++;if(!sgDone(o,k,AD.map[o.no]||{}))l++}});return {k:k,n:n,l:l}}).filter(function(x){return x.n});
   if(AD.sg!=='all'&&!SG.some(function(x){return x.k[0]===AD.sg}))AD.sg='all';
   $('astg').innerHTML='<button type="button" data-a="sg" data-v="all"'+(AD.sg==='all'?' class="on"':'')+'>All stages</button>'+SG.map(function(x){return '<button type="button" data-a="sg" data-v="'+x.k[0]+'"'+(AD.sg===x.k[0]?' class="on"':'')+' title="'+esc(x.k[2]||'')+'">'+x.k[0]+' · '+(x.l?x.l+' left':'✓')+'</button>'}).join('');
+  AD.vis=[];
   var q=AD.q.replace(/\s+/g,'').toUpperCase(),L=[],K=AD.sg==='all'?null:skKey(AD.sg),cnt;
-  if(K){cnt={todo:0,done:0,all:0};O.forEach(function(o){if(!sgHas(o,K))return;var D=AD.map[o.no]||{},f=sgDone(o,K,D)?'done':'todo';cnt.all++;cnt[f]++;if((AD.sf==='all'||AD.sf===f)&&(!q||o.no.indexOf(q)>=0))L.push(ordCard(o,D,kindOf(o,D)))});
+  if(K){cnt={todo:0,done:0,all:0};O.forEach(function(o){if(!sgHas(o,K))return;var D=AD.map[o.no]||{},f=sgDone(o,K,D)?'done':'todo';cnt.all++;cnt[f]++;if((AD.sf==='all'||AD.sf===f)&&(!q||o.no.indexOf(q)>=0))L.push(bkCard(o,D,kindOf(o,D)))});
     $('achips').innerHTML=[['todo','Not scanned'],['done','Scanned'],['all','All']].map(function(c){return '<button type="button" data-a="sf" data-v="'+c[0]+'"'+(AD.sf===c[0]?' class="on"':'')+'>'+K[0]+' '+c[1]+' '+cnt[c[0]]+'</button>'}).join('')}
   else{cnt={all:O.length,run:0,ready:0,idle:0,hold:HO.length};
-  O.forEach(function(o){var D=AD.map[o.no]||{},k=kindOf(o,D);cnt[k]++;if((AD.f==='all'||AD.f===k)&&(!q||o.no.indexOf(q)>=0))L.push(ordCard(o,D,k))});
-  if(AD.f==='hold')HO.forEach(function(o){if(!q||o.no.indexOf(q)>=0){var D=AD.map[o.no]||{};L.push(ordCard(o,D,'hold'))}});
+  O.forEach(function(o){var D=AD.map[o.no]||{},k=kindOf(o,D);cnt[k]++;if((AD.f==='all'||AD.f===k)&&(!q||o.no.indexOf(q)>=0))L.push(bkCard(o,D,k))});
+  if(AD.f==='hold')HO.forEach(function(o){if(!q||o.no.indexOf(q)>=0){var D=AD.map[o.no]||{};L.push(bkCard(o,D,'hold'))}});
   $('achips').innerHTML=[['all','All'],['run','In progress'],['ready','Ready'],['idle','Not started']].concat(HO.length?[['hold','On hold']]:[]).map(function(c){return '<button type="button" data-a="f" data-v="'+c[0]+'"'+(AD.f===c[0]?' class="on"':'')+'>'+c[1]+' '+cnt[c[0]]+'</button>'}).join('')}
+  qbar();
   $('alist').innerHTML=L.length?L.join(''):'<p class="meta" style="text-align:center;padding:20px 0">No orders here</p>'}
 /* show the change at once, then check with the sheet a moment later */
 function admApply(code,undo,dup){var p=parse(code),M=AD.map,R=AD.rows,i;
@@ -725,6 +748,11 @@ $('adm').addEventListener('click',function(ev){var t=ev.target&&ev.target.closes
   if(a==='cy'){AD.cy=v;admFill();return}
   if(a==='sg'){AD.sg=v;AD.sf='todo';AD.open=null;admFill();return}
   if(a==='sf'){AD.sf=v;admFill();return}
+  if(a==='qm'){AD.bk=true;AD.sel={};AD.open=null;admFill();return}
+  if(a==='qx'){AD.bk=false;AD.sel={};admFill();return}
+  if(a==='sel'){if(AD.sel[v])delete AD.sel[v];else AD.sel[v]=1;admFill();return}
+  if(a==='qall'){var all=(AD.vis||[]).every(function(x){return !x.c.length||AD.sel[x.no]});AD.sel={};if(!all)(AD.vis||[]).forEach(function(x){if(x.c.length)AD.sel[x.no]=1});admFill();return}
+  if(a==='qdo'){qRun(qPicked().c);return}
   if(a==='ag'){var q=String(v).split('|'),L=(AD.ag[q[0]]||[]).slice(),k=L.indexOf(q[1]);if(k>=0)L.splice(k,1);else L.push(q[1]);AD.ag[q[0]]=L;admFill();return}
   if(a==='agdef'){AD.ag=JSON.parse(JSON.stringify(ASG0));admFill();toast('Defaults loaded · tap Save');return}
   if(a==='agsave'){setAsg(AD.ag);AD.ag=asg();empBar();admFill();toast('✓ Saved');return}
