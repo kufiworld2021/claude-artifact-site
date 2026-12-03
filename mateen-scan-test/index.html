@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#6E4B34">
+<meta name="theme-color" content="#F7F2EC">
 <title>TEST · MATEEN SCAN</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -14,13 +14,13 @@
 <meta name="apple-mobile-web-app-title" content="MATEEN SCAN">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
 <style>
 /* MATEEN SCAN · the look the owner approved on 25/11/2026 (walnut band with today's count, two wide buttons, green check).
    No login. «Scan operations» works; «Scan BOLISA» is a separate scanner, not built yet (soon).
    Numbers use the UI font (no dotted zero). Light only. */
-:root{--walnut:#6E4B34;--sand:#D8C7AE;--ivory:#F6F1E8;--ink:#2B2520;--mute:#7D7266;--line:#E6DED2;--ok:#0F7B3D;--warn:#B7801A;--bad:#A33D28;
-  --f:'Readex Pro','Noto Sans Arabic',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color-scheme:light}
+:root{--walnut:#5E3D27;--copper:#B06534;--jawz:#593E2C;--olive:#75734B;--beige:#C9AF96;--soft:#F1E7DC;--sand:#C9AF96;--ivory:#F7F2EC;--ink:#3A2618;--mute:#8E7A68;--line:#EADFD2;--ok:#75734B;--warn:#B06534;--bad:#A33D28;
+  --f:'Alexandria',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color-scheme:light}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
 body{background:var(--ivory);color:var(--ink);font-family:var(--f);font-variant-numeric:tabular-nums;font-size:14px;line-height:1.45;-webkit-text-size-adjust:100%}
@@ -173,32 +173,91 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .lock .big svg{width:44px;height:44px}
 @media (prefers-reduced-motion:no-preference){.chk.b{animation:pop .35s ease}}
 @keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
-.empb{display:flex;align-items:center;gap:8px;width:100%;margin-top:12px;min-height:40px;padding:6px 14px;border-radius:14px;background:rgba(255,255,255,.14);color:#fff;font:inherit;font-weight:700;font-size:15px;border:1.5px dashed rgba(255,255,255,.55);text-align:start}
-.empb.on{background:#fff;color:var(--walnut);border:0}.empb .et{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.empb .ex{font-size:12.5px;padding:4px 10px;border-radius:999px;background:var(--walnut);color:#fff}
-.asgw{padding:12px 14px 30px;display:flex;flex-direction:column;gap:10px}.asgr{background:#fff;border:1px solid #e6dccc;border-radius:14px;padding:10px 12px}.asgr.none{border-color:#c0392b;background:#fdf0ec}
-.asgh{display:flex;align-items:center;gap:8px;margin-bottom:8px}.asgh b{font-size:15px}.asgh i{font-style:normal;font-weight:800;background:#2c2118;color:#fff;border-radius:8px;padding:2px 8px;font-size:13px}.asgh small{color:#8c7c6c;font-size:12px;margin-inline-start:auto}
-.asgc{display:flex;flex-wrap:wrap;gap:6px}.asgc button{height:34px;padding:0 12px;border-radius:999px;border:1px solid #e6dccc;background:#f6f1e8;font:inherit;font-size:14px;font-weight:600;color:#5b4b3e}.asgc button.on{background:#6e4b34;border-color:#6e4b34;color:#fff}
-.asgb{position:sticky;bottom:0;display:grid;grid-template-columns:2fr 1fr;gap:8px;padding:10px 0;background:linear-gradient(transparent,#f6f1e8 30%)}
+
+/* ===== 03A · Mateen brown (owner 03/12/2026) ===== */
+.home{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+.hd{flex:none;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 4px;color:var(--ink)}
+.brow{display:flex;align-items:center;gap:10px}
+.logo{width:40px;height:40px;border-radius:11px}
+.bt b{font-size:17px;letter-spacing:.04em;color:var(--ink)}.bt small{color:var(--mute);font-size:11.5px}
+.bell{position:relative;width:44px;height:44px;border-radius:50%;background:#fff;border:1px solid var(--line);color:var(--walnut);display:grid;place-items:center;flex:none}
+.bell svg{width:21px;height:21px}.bell i{position:absolute;top:-3px;right:-3px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:var(--copper);color:#fff;font-style:normal;font-size:11px;font-weight:800;display:grid;place-items:center;border:2px solid var(--ivory)}
+.cntw{display:flex;align-items:flex-end;justify-content:space-between;margin-top:14px}
+.cntw b{display:block;font-size:46px;font-weight:800;line-height:.9;color:var(--ink)}
+.cntw small{display:block;margin-top:6px;font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--mute)}
+.cntw .dt{text-align:right;font-size:12.5px;color:var(--mute);line-height:1.35}
+.empb{display:flex;align-items:center;gap:10px;width:100%;margin-top:14px;min-height:52px;padding:8px 14px;border-radius:16px;background:var(--walnut);color:#fff;font:inherit;font-weight:700;font-size:14.5px;border:0;text-align:left}
+.empb .ei{width:32px;height:32px;border-radius:10px;background:rgba(255,255,255,.16);display:grid;place-items:center;flex:none;font-size:16px}
+.empb .et{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.empb .ex{font-size:12px;padding:6px 11px;border-radius:999px;background:var(--copper);color:#fff;flex:none}
+.empb.on{background:#fff;color:var(--walnut);border:1.5px solid var(--walnut)}.empb.on .ei{background:var(--soft)}
+.tiles{margin:14px 0 0;padding:0 14px;display:flex;flex-direction:column;gap:12px;max-height:none;flex:none}
+.tile{min-height:84px;border-radius:20px;padding:14px;background:#fff;border:1px solid var(--line);box-shadow:0 8px 18px rgba(94,61,39,.08);text-align:left;display:flex;align-items:center;gap:14px}
+.tile:active{transform:scale(.985)}
+.ti{width:54px;height:54px;border-radius:16px;background:var(--soft);color:var(--walnut);display:grid;place-items:center;flex:none}.ti svg{width:28px;height:28px}
+.tt b{display:block;font-size:17px;font-weight:700;color:var(--ink)}.tt em{display:block;font-style:normal;font-size:12px;color:var(--mute);margin-top:2px}
+.tgo{margin-left:auto;width:auto;height:auto;background:none;color:var(--walnut);font-size:22px}
+.tile.main{background:var(--walnut);border-color:var(--walnut)}.tile.main .ti{background:rgba(255,255,255,.14);color:#fff}.tile.main .tt b,.tile.main .tgo{color:#fff}.tile.main .tt em{color:rgba(255,255,255,.72)}
+#inst,#ios,#mode,#queue{margin-top:12px}
+.logc{margin:14px 14px 0}
+.nb{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:100%;max-width:480px;z-index:4;height:calc(66px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:#fff;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-around}
+.nb button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:600;color:var(--mute);min-width:56px}
+.nb button svg{width:21px;height:21px}.nb button.on{color:var(--walnut);font-weight:800}
+.nb .fab{width:62px;height:62px;border-radius:50%;background:var(--copper);color:#fff;display:grid;place-items:center;margin-top:-34px;border:5px solid var(--ivory);box-shadow:0 8px 18px rgba(94,61,39,.28);min-width:0}
+.nb .fab svg{width:27px;height:27px}
+/* stage picker after the ID card */
+#stg,#ntf{background:var(--ivory);color:var(--ink);overflow-y:auto;direction:ltr}
+.sp{max-width:480px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px))}
+.spt{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:700}
+.spt button{min-height:40px;padding:0 6px;font-weight:700;color:var(--walnut)}
+.spw{display:flex;align-items:center;gap:14px;margin-top:14px}
+.spav{width:60px;height:60px;border-radius:18px;background:var(--walnut);color:#fff;display:grid;place-items:center;font-size:22px;font-weight:800;flex:none}
+.spw b{display:block;font-size:24px;font-weight:800;letter-spacing:.02em}.spw small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.spc{display:flex;gap:8px;margin-top:14px}.spc div{flex:1;background:#fff;border-radius:14px;text-align:center;padding:10px 0;font-size:11px;color:var(--mute);font-weight:600}.spc b{display:block;font-size:19px;color:var(--walnut);font-weight:800}
+.spg{font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--mute);margin:20px 2px 8px}
+.si{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:18px;background:#fff;border:1px solid var(--line);margin-bottom:9px;text-align:left}
+.si .cd{min-width:50px;height:46px;border-radius:13px;background:var(--soft);color:var(--walnut);display:grid;place-items:center;font-weight:800;font-size:14px;flex:none}
+.si b{display:block;font-size:15px;font-weight:700}.si small{display:block;font-size:11.5px;color:var(--mute);margin-top:2px}
+.si .go{margin-left:auto;color:var(--walnut);font-size:22px;font-weight:700}
+.si.on{background:var(--walnut);border-color:var(--walnut);color:#fff}.si.on small{color:rgba(255,255,255,.75)}.si.on .cd{background:rgba(255,255,255,.16);color:#fff}.si.on .go{color:#fff}
+.si.open .cd{background:transparent;border:1.5px dashed var(--beige);color:var(--mute)}
+.spe{background:#fff;border:1px dashed var(--beige);border-radius:16px;padding:14px;color:var(--mute);font-size:13px;text-align:center}
+/* notifications */
+.nt{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:16px;padding:11px 13px;margin-bottom:8px}
+.nt i{font-style:normal;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;flex:none;background:var(--bad)}.nt.warn i{background:var(--copper)}.nt.ok i{background:var(--ok)}
+.nt b{display:block;font-size:13.5px}.nt small{display:block;color:var(--mute);font-size:12px;margin-top:2px}.nt em{margin-left:auto;font-style:normal;font-size:11px;color:var(--mute);white-space:nowrap}
+/* assign (admin) */
+.asgw{padding:4px 0 30px;display:flex;flex-direction:column;gap:10px}.asgr{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 12px}.asgr.open{border-style:dashed}
+.asgh{display:flex;align-items:center;gap:8px;margin-bottom:8px}.asgh b{font-size:14.5px}.asgh i{font-style:normal;font-weight:800;background:var(--soft);color:var(--walnut);border-radius:8px;padding:3px 9px;font-size:12.5px}.asgh small{color:var(--mute);font-size:11.5px;margin-left:auto}.asgr.open .asgh small{color:var(--copper);font-weight:700}
+.asgc{display:flex;flex-wrap:wrap;gap:6px}.asgc button{height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--ivory);font:inherit;font-size:12.5px;font-weight:700;color:var(--mute)}.asgc button.on{background:var(--walnut);border-color:var(--walnut);color:#fff}
+.asgb{position:sticky;bottom:0;display:grid;grid-template-columns:2fr 1fr;gap:8px;padding:10px 0;background:linear-gradient(transparent,var(--ivory) 30%)}
+.btn.pri{background:var(--walnut)}.tabs button.on,.chips button.on{background:var(--walnut);border-color:var(--walnut)}
+.ah{background:var(--ivory);color:var(--ink)}.ah .ic{background:#fff;border:1px solid var(--line);color:var(--walnut)}.at small{color:var(--mute)}
 </style>
 </head>
 <body>
 <div class="app" id="app">
 <div class="view home" id="home">
-  <div class="band"><div class="brow"><img class="logo" src="app-logo-128.png" alt=""><span class="bt"><b>MATEEN SCAN · TEST</b><small id="cyc">MATEEN FACTORY · Cycles NOV.08 · NOV.09 · NOV.10</small></span><button type="button" class="abtn" id="admb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Admin</button></div><div class="bnum"><b id="cnt">0</b><small>DONE TODAY</small></div><button type="button" class="empb" id="empb"></button></div>
+  <div class="hd"><div class="brow"><img class="logo" src="app-logo-128.png" alt=""><span class="bt"><b>MATEEN SCAN</b><small id="cyc">Cycles NOV.08 · NOV.09 · NOV.10</small></span><button type="button" class="bell" id="bell" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><i id="bellc" hidden>0</i></button></div>
+    <div class="cntw"><div><b id="cnt">0</b><small>DONE TODAY</small></div><div class="dt" id="tday"></div></div>
+    <button type="button" class="empb" id="empb"></button></div>
   <div class="tiles">
-    <button type="button" class="tile on" id="scan"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V6a3 3 0 0 1 3-3h2M16 3h2a3 3 0 0 1 3 3v2M21 16v2a3 3 0 0 1-3 3h-2M8 21H6a3 3 0 0 1-3-3v-2M3 12h18"/></svg></span><span class="tt"><b>Scan operations</b><em class="ar">مسح العمليات</em></span><span class="tgo">→</span></button>
-    <button type="button" class="tile on" id="awb"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke-width="2" d="M3 8V6a3 3 0 0 1 3-3h2M16 3h2a3 3 0 0 1 3 3v2M21 16v2a3 3 0 0 1-3 3h-2M8 21H6a3 3 0 0 1-3-3v-2"/><g stroke-linecap="butt"><path stroke-width="1.7" d="M7.2 7.5v9M12 7.5v9M16.8 7.5v9"/><path stroke-width="1" d="M9.5 7.5v9M14.4 7.5v9"/></g></svg></span><span class="tt"><b>Scan BOLISA</b><em class="ar">مسح البوليصات</em></span><span class="tgo">→</span></button>
-    <button type="button" class="tile on" id="wood"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V6a3 3 0 0 1 3-3h2M16 3h2a3 3 0 0 1 3 3v2M21 16v2a3 3 0 0 1-3 3h-2M8 21H6a3 3 0 0 1-3-3v-2"/><rect x="7" y="7.5" width="10" height="3" rx=".6"/><rect x="7" y="13.5" width="10" height="3" rx=".6"/></svg></span><span class="tt"><b>Wood check</b><em class="ar">مطابقة الأخشاب</em></span><span class="tgo">→</span></button>
+    <button type="button" class="tile main" id="scan"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V6a3 3 0 0 1 3-3h2M16 3h2a3 3 0 0 1 3 3v2M21 16v2a3 3 0 0 1-3 3h-2M8 21H6a3 3 0 0 1-3-3v-2M3 12h18"/></svg></span><span class="tt"><b>Scan operations</b><em>Stage barcodes</em></span><span class="tgo">→</span></button>
+    <button type="button" class="tile" id="awb"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 8V6a3 3 0 0 1 3-3h2M16 3h2a3 3 0 0 1 3 3v2M21 16v2a3 3 0 0 1-3 3h-2M8 21H6a3 3 0 0 1-3-3v-2"/><path d="M7.5 8v8M12 8v8M16.5 8v8" stroke-width="1.8"/></svg></span><span class="tt"><b>Scan BOLISA</b><em>Aramex waybills</em></span><span class="tgo">→</span></button>
+    <button type="button" class="tile" id="wood"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 8V6a3 3 0 0 1 3-3h2M16 3h2a3 3 0 0 1 3 3v2M21 16v2a3 3 0 0 1-3 3h-2M8 21H6a3 3 0 0 1-3-3v-2"/><rect x="7" y="7.5" width="10" height="3" rx=".6"/><rect x="7" y="13.5" width="10" height="3" rx=".6"/></svg></span><span class="tt"><b>Wood check</b><em>Board receiving</em></span><span class="tgo">→</span></button>
   </div>
-  <button id="inst" type="button" hidden>📲 ثبّت تطبيق MATEEN SCAN على الجوال</button>
-  <div id="ios" hidden>📲 عشان تثبّته كتطبيق: اضغط زر المشاركة <b>⎋</b> تحت، بعدها <b>«إضافة إلى الشاشة الرئيسية»</b></div>
+  <button id="inst" type="button" hidden>📲 Install MATEEN SCAN on this phone</button>
+  <div id="ios" hidden>📲 To install: tap Share <b>⎋</b>, then <b>Add to Home Screen</b></div>
   <div id="mode" hidden>TEST MODE · saved on this phone only</div>
   <div id="queue"></div>
   <div class="logc" id="logc"></div>
 </div>
+<nav class="nb" id="nb"><button type="button" class="on" id="nhome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg><span>Home</span></button><button type="button" id="nrec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg><span>Records</span></button><button type="button" class="fab" id="nfab" aria-label="Scan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V6a3 3 0 0 1 3-3h2M16 3h2a3 3 0 0 1 3 3v2M21 16v2a3 3 0 0 1-3 3h-2M8 21H6a3 3 0 0 1-3-3v-2M3 12h18"/></svg></button><button type="button" id="nstg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.8-1.5 1.8-2 3-2s2.2.5 3 2M15 10h3M15 13h3"/></svg><span>Stages</span></button><button type="button" id="admb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Admin</span></button></nav>
 </div>
+<section id="stg" class="full" hidden></section>
+<section id="ntf" class="full" hidden></section>
 <section id="cam" class="full" hidden><video id="v" playsinline muted></video><canvas id="ov"></canvas>
-  <div class="camh"><button id="close" type="button" aria-label="Back">←</button><span>Scan · <span class="ar" id="camsec">مسح العمليات</span><span class="ar" id="camemp"></span></span></div>
+  <div class="camh"><button id="close" type="button" aria-label="Back">←</button><span><span id="camsec">OPERATIONS</span><span id="camemp"></span></span></div>
   <div class="camb"><div class="tip" id="tip"></div><div class="lastc" id="lastc2"></div></div>
 </section>
 <section id="adm" class="full" hidden></section>
@@ -227,38 +286,66 @@ function count(add){var k='cnt.'+today(),n=Math.max(0,+(ls(k)||0)+(add||0));if(a
 function queue(){try{return JSON.parse(ls('queue')||'[]')}catch(e){return []}}
 function setQueue(q){ls('queue',JSON.stringify(q));$('queue').textContent=q.length?q.length+' update(s) saved on this phone · sending when online':''}
 function parse(t){t=String(t||'').trim().toUpperCase().replace(/\s+/g,'');var m=/^([A-Z0-9-]+)\.([A-Z0-9]{1,3})$/.exec(t);return m?{code:t,no:m[1],st:m[2]}:null}
-/* owner 03/12/2026: «بطاقة شخصية بالباركود لكل موظف» · a stage code is accepted only after the employee's card is scanned,
-   and only for the stages assigned to him («التخصيص» in Admin). Defaults: القص عمران · الحفر مهيم · الموازنة ضياء · الشريط سهيل */
-var EMP={'MT-EMP-01':['IMRAN','عمران'],'MT-EMP-02':['MUHEEM','مهيم'],'MT-EMP-03':['DIYAA','ضياء'],'MT-EMP-04':['SUHAIL','سهيل'],'MT-EMP-05':['ABU AL-BASHAR','أبو البشر'],
-  'MT-EMP-06':['FAHIM','فهيم'],'MT-EMP-07':['ARMAN','أرمان'],'MT-EMP-08':['MIZAN','ميزان'],'MT-EMP-09':['MUBTASIM','مبتسم']};
-var NC={P1:'C1',P2:'C2',P3:'C3',P4:'D1',P5:'B1',P9:'B2',P8:'B3',P6:'S1',PA:'S2',P7:'S3',CL:'BIT',IK:'IK',LD:'LD',AC:'ACC',K1:'K1',K2:'K2',KF:'K3',K3:'PKG',W1:'AWB1',W2:'AWB2',W3:'AWB3',W4:'AWB4',W5:'AWB5',W6:'AWB6'};
-var AORD=['P1','P2','P3','P4','P5','P9','P8','P6','PA','P7','CL','IK','LD','AC','K1','K2','KF','K3','W1','W2','W3','W4','W5','W6'];
-var ASG0={P1:['01'],P2:['01'],P3:['01'],P4:['02'],P5:['03'],P9:['03'],P8:['03'],P6:['04'],PA:['04'],P7:['04'],CL:['02','01'],IK:['05'],LD:['06','07'],AC:['04','02'],K1:['03','06'],K2:[],KF:[],K3:['08'],W1:[],W2:[],W3:[],W4:[],W5:[],W6:[]};
-function nc(s){return NC[s]||s}
+/* owner 03/12/2026: ID cards · the worker scans his card → picks his stage from the list → only that stage's codes are saved, with his name.
+   Defaults: cutting IMRAN · drilling MUHEEM · balancing DIYAA · edge banding SUHAIL · the rest are OPEN (any worker) until assigned in Admin → Assign */
+var EMP={'MT-EMP-01':['IMRAN','Cutting supervisor'],'MT-EMP-02':['MUHEEM','Drilling'],'MT-EMP-03':['DIYAA','Balancing'],'MT-EMP-04':['SUHAIL','Edge banding'],'MT-EMP-05':['ABU AL-BASHAR','Production team'],
+  'MT-EMP-06':['FAHIM','Production team'],'MT-EMP-07':['ARMAN','Production team'],'MT-EMP-08':['MIZAN','Production team'],'MT-EMP-09':['MUBTASIM','Production team']};
+var SK=[['C1',['P1'],'Tab cutting'],['C2',['P2'],'Body & base cutting'],['C3',['P3'],'Back & decor cutting'],['D1',['P4'],'Drilling'],['B1',['P5'],'Tab balancing'],['B2',['P9'],'Base balancing'],['B3',['P8'],'Body balancing'],
+  ['S1',['P6'],'Tab edge banding'],['S2',['PA'],'Base edge banding'],['S3',['P7'],'Body edge banding'],['BIT',['CL'],'Long cladding'],['IK',['IK'],'IKEA design'],['LD',['LD'],'LED in top'],['ACC',['AC'],'Accessories'],
+  ['K1',['K1'],'Tab wrapping'],['K2',['K2'],'Body filling'],['K3',['KF'],'Body box wrapping'],['PKG',['K3'],'PKG wrapping'],['AWB',['W1','W2','W3','W4','W5','W6'],'Waybill boxes']];
+var ASG0={C1:['01'],C2:['01'],C3:['01'],D1:['02'],B1:['03'],B2:['03'],B3:['03'],S1:['04'],S2:['04'],S3:['04'],BIT:[],IK:[],LD:[],ACC:[],K1:[],K2:[],K3:[],PKG:[],AWB:[]};
+function skOf(st){for(var i=0;i<SK.length;i++)if(SK[i][1].indexOf(st)>=0)return SK[i];return null}
+function nc(st){var k=skOf(st);return k?(k[0]==='AWB'?'AWB'+st.slice(1):k[0]):st}
 function isEmp(t){return /^MT-EMP-\d{2}$/.test(String(t||'').trim().toUpperCase().replace(/\s+/g,''))}
-function asg(){try{var a=JSON.parse(ls('asg')||'null');if(a&&a.v===1&&a.m)return a.m}catch(e){}return JSON.parse(JSON.stringify(ASG0))}
-function setAsg(m){ls('asg',JSON.stringify({v:1,m:m,at:Date.now()}))}
-function curEmp(){try{var e=JSON.parse(ls('emp')||'null');if(e&&e.d===today()&&EMP[e.c])return e.c}catch(x){}return null}
-function setEmp(c){ls('emp',c?JSON.stringify({c:c,d:today(),t:Date.now()}):'');empBar()}
-function empStages(c){var id=c.slice(-2),m=asg();return AORD.filter(function(s){return (m[s]||[]).indexOf(id)>=0})}
-function stageWho(s){return (asg()[s]||[]).map(function(id){var e=EMP['MT-EMP-'+id];return e?e[1]:id}).join(' أو ')}
-function empBar(){var b=$('empb');if(!b)return;var c=curEmp();b.className='empb'+(c?' on':'');b.textContent='';
-  var i=el('span','ei'),t=el('span','et');i.textContent=c?'👷':'🔒';
-  if(c){var st=empStages(c).map(nc);t.textContent=EMP[c][1]+' · '+(st.length?st.join(' '):'ما له مراحل');var x=el('span','ex');x.textContent='✕ إنهاء';b.appendChild(i);b.appendChild(t);b.appendChild(x)}
-  else{t.textContent='امسح بطاقة الموظف قبل المراحل';b.appendChild(i);b.appendChild(t)}
-  var h=$('camemp');if(h)h.textContent=c?' · 👷 '+EMP[c][1]:' · 🔒'}
+function asg(){try{var a=JSON.parse(ls('asg2')||'null');if(a&&a.v===2&&a.m)return a.m}catch(e){}return JSON.parse(JSON.stringify(ASG0))}
+function setAsg(m){ls('asg2',JSON.stringify({v:2,m:m,at:Date.now()}))}
+function empRec(){try{var e=JSON.parse(ls('emp')||'null');if(e&&e.d===today()&&EMP[e.c])return e}catch(x){}return null}
+function curEmp(){var e=empRec();return e?e.c:null}
+function curSel(){var e=empRec();return e&&e.s?e.s:null}
+function setEmp(c,sel){ls('emp',c?JSON.stringify({c:c,d:today(),s:sel||null,t:Date.now()}):'');empBar()}
+function mine(c){var id=c.slice(-2),m=asg();return SK.filter(function(k){return (m[k[0]]||[]).indexOf(id)>=0})}
+function openSK(){var m=asg();return SK.filter(function(k){return !(m[k[0]]||[]).length})}
+function canDo(c,key){var L=asg()[key]||[];return !L.length||L.indexOf(c.slice(-2))>=0}
+function whoOf(key){return (asg()[key]||[]).map(function(id){var e=EMP['MT-EMP-'+id];return e?e[0]:id}).join(' / ')}
+function left(k){var D=(DONE&&DONE.d)||{},n=0;ORD.forEach(function(o){var need=k[1].filter(function(st){return o.ap.indexOf(st)>=0});if(!need.length)return;if(need.some(function(st){return !(D[o.no]&&D[o.no][st])}))n++});return n}
+function empBar(){var b=$('empb');if(!b)return;var c=curEmp(),sel=curSel();b.className='empb'+(c?' on':'');b.textContent='';
+  var i=el('span','ei'),t=el('span','et');i.textContent=c?'👷':'🪪';b.appendChild(i);
+  if(c){t.textContent=EMP[c][0]+(sel?' · '+sel+' '+(skKey(sel)||[,,''])[2]:' · choose your stage');b.appendChild(t);var x=el('span','ex');x.textContent='✕ End';b.appendChild(x)}
+  else{t.textContent='Scan your ID card to start';b.appendChild(t)}
+  var h=$('camemp');if(h)h.textContent=c?' · '+EMP[c][0]+(sel?' · '+sel:''):''}
+function skKey(key){for(var i=0;i<SK.length;i++)if(SK[i][0]===key)return SK[i];return null}
+function initials(n){var a=n.split(/[\s-]+/);return (a[0].charAt(0)+(a[1]?a[1].charAt(0):a[0].charAt(1))).toUpperCase()}
+/* the stage list right after the card (owner 03/12/2026: «يفتح له القائمة المراحل بالطول») */
+function stgOpen(){var c=curEmp();if(!c){note('bad','Scan your ID card first',null,'Scan the ID card, then choose your stage.');return}
+  if(!$('cam').hidden){fromCam=false;stop()}home();var e=EMP[c],sel=curSel(),M=mine(c),O=openSK(),T=slog().filter(function(x){return x.w===c&&new Date(x.t).toDateString()===new Date().toDateString()&&(x.s==='ok'||x.s==='queued')}).length;
+  function it(k,op){var n=left(k);return '<button type="button" class="si'+(sel===k[0]?' on':'')+(op?' open':'')+'" data-k="'+k[0]+'"><span class="cd">'+k[0]+'</span><span><b>'+esc(k[2])+'</b><small>'+(n?n+' orders left':'No orders left')+'</small></span><span class="go">›</span></button>'}
+  $('stg').innerHTML='<div class="sp"><div class="spt"><button type="button" data-k="_back">← Back</button><span>Choose stage</span><button type="button" data-k="_end">✕ End</button></div>'
+   +'<div class="spw"><span class="spav">'+initials(e[0])+'</span><span><b>'+esc(e[0])+'</b><small>'+esc(e[1])+' · '+c+'</small></span></div>'
+   +'<div class="spc"><div><b>'+T+'</b>scans today</div><div><b>'+M.length+'</b>my stages</div><div><b>'+(sel||'—')+'</b>now</div></div>'
+   +'<div class="spg">MY STAGES</div>'+(M.length?M.map(function(k){return it(k,0)}).join(''):'<div class="spe">No stages assigned to you · pick an open stage below.</div>')
+   +(O.length?'<div class="spg">OPEN STAGES · ANY WORKER</div>'+O.map(function(k){return it(k,1)}).join(''):'')+'</div>';
+  $('stg').hidden=false;$('stg').scrollTop=0}
+function stgClose(){$('stg').hidden=true}
+function stgPick(key){var c=curEmp();if(!c)return;if(!canDo(c,key)){ntfAdd('bad','Not your stage',key+' belongs to '+whoOf(key));return}setEmp(c,key);stgClose();setSec(key==='AWB'?'awb':'ops');start()}
 function handleEmp(raw){var c=String(raw||'').trim().toUpperCase().replace(/\s+/g,'');
-  if(!EMP[c]){beep(false);note('bad','Unknown card',null,'البطاقة '+c+' مو مسجلة في التطبيق.');return}
-  setEmp(c);var st=empStages(c).map(nc);beep(true);
-  if(!st.length){note('warn',EMP[c][0]+' · '+EMP[c][1],null,'ما فيه مراحل مخصصة له · خصّصها من الإدمن ← التخصيص.','👷');return}
-  note('ok',EMP[c][0]+' · '+EMP[c][1],null,'مراحله: '+st.join(' · ')+' — امسح باركود المرحلة','👷')}
-/* the lock: true = may save · otherwise shows why */
-function empOk(p){if(!p||p.st==='RC')return true;var c=curEmp();
-  if(!c){beep(false);note('bad','Scan your ID card first',p,'🔒 امسح بطاقة الموظف أول · بعدها امسح باركود المرحلة '+nc(p.st)+'.');return false}
-  var ids=asg()[p.st]||[];if(ids.indexOf(c.slice(-2))<0){var w=stageWho(p.st);beep(false);note('bad','Not your stage',p,'المرحلة '+nc(p.st)+' مخصصة لـ '+(w||'ما أحد — خصّصها من الإدمن ← التخصيص')+' · الموظف الحالي: '+EMP[c][1]+(w?' · امسح بطاقته.':'.'));return false}
+  if(!EMP[c]){beep(false);ntfAdd('bad','Unknown card',c+' is not registered in the app.');note('bad','Unknown card',null,c+' is not registered in the app.');return}
+  beep(true);setEmp(c,c===curEmp()?curSel():null);stgOpen()}
+/* the lock: true = may save */
+function empOk(p){if(!p||p.st==='RC')return true;var c=curEmp(),sel=curSel(),k=skOf(p.st);
+  if(!c){beep(false);ntfAdd('bad','No ID card',p.no+' · '+nc(p.st)+' was not saved · scan the ID card first.');note('bad','Scan your ID card first',p,'Scan the ID card, choose the stage, then scan the stage code.');return false}
+  if(!sel){beep(false);note('bad','Choose your stage first',p,'Tap Stages and choose what you are working on.');return false}
+  if(!k||k[0]!==sel){beep(false);ntfAdd('bad','Wrong stage',p.no+' · '+nc(p.st)+' scanned while '+EMP[c][0]+' is on '+sel+'.');note('bad','Not your stage',p,'This code is '+nc(p.st)+' · you chose '+sel+'. Change the stage from Stages.');return false}
+  if(!canDo(c,sel)){beep(false);note('bad','Not your stage',p,sel+' belongs to '+whoOf(sel)+'.');return false}
   return true}
+/* notifications (bell) · blocked scans, unknown cards, saves that came back */
+function ntfL(){try{return JSON.parse(ls('ntf')||'[]')}catch(e){return []}}
+function ntfAdd(k,h,m){var L=ntfL();L.unshift({k:k,h:h,m:m,t:Date.now(),u:1});ls('ntf',JSON.stringify(L.slice(0,40)));bellUp()}
+function bellUp(){var n=ntfL().filter(function(x){return x.u}).length,b=$('bellc');if(!b)return;b.textContent=n>9?'9+':n;b.hidden=!n}
+function ntfOpen(){var L=ntfL();$('ntf').innerHTML='<div class="sp"><div class="spt"><button type="button" data-n="x">← Back</button><span>Notifications</span><button type="button" data-n="clr">Clear</button></div><div style="height:14px"></div>'
+  +(L.length?L.map(function(x){return '<div class="nt '+x.k+'"><i>'+(x.k==='ok'?'✓':'!')+'</i><span><b>'+esc(x.h)+'</b><small>'+esc(x.m||'')+'</small></span><em>'+when(x.t)+'</em></div>'}).join(''):'<div class="spe">No notifications</div>')+'</div>';
+  $('ntf').hidden=false;L.forEach(function(x){x.u=0});ls('ntf',JSON.stringify(L));bellUp()}
 function en(s){return STG[s]?STG[s][0]:s}
-function ar(s){return STG[s]?STG[s][1]:''}
+function ar(s){return ''}
 function hhmm(t){var d=new Date(t);return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
 function beep(ok){try{var a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=ok?1250:330;o.connect(g);g.connect(a.destination);g.gain.value=.18;o.start();o.stop(a.currentTime+(ok?.12:.35))}catch(e){}if(navigator.vibrate)navigator.vibrate(ok?90:[60,60,60])}
 /* no bridge link yet (and not opened from Apps Script) → TEST MODE: scans are kept on this phone only */
@@ -275,7 +362,7 @@ function sendUndo(code){var dev=(navigator.userAgent||'').slice(0,60);
 function slog(){try{var L=JSON.parse(ls('scanlog')||'null');if(L)return L;return JSON.parse(ls('testlog')||'[]').map(function(x){return {c:x.c,t:x.t,s:'ok',m:'test'}})}catch(e){return []}}
 function setLog(L){ls('scanlog',JSON.stringify(L.slice(0,300)));showLast()}
 function active(L,code){for(var i=0;i<L.length;i++)if(L[i].c===code&&(L[i].s==='ok'||L[i].s==='queued'))return i;return -1}
-function addLog(code,st){var L=slog();L.unshift({c:code,t:Date.now(),s:st,m:testMode()?'test':'live'});setLog(L)}
+function addLog(code,st){var L=slog(),q=parse(code);L.unshift({c:code,t:Date.now(),s:st,m:testMode()?'test':'live',w:q&&q.st!=='RC'?curEmp():null});setLog(L)}
 /* the last scan card (home and scanner): the newest scan of this phone that still counts */
 function lastCard(box){var m=testMode()?'test':'live',L=slog().filter(function(x){return (x.m||'test')===m&&(x.s==='ok'||x.s==='queued')}),x=L[0],q=x&&parse(x.c),h=el('small');
   box.textContent='';h.textContent='LAST SCAN';box.appendChild(h);
@@ -286,14 +373,14 @@ function lastCard(box){var m=testMode()?'test':'live',L=slog().filter(function(x
 function dm(t){var d=new Date(t);return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)}
 /* the records on the home: every scan of this phone, newest first · an undone one stays in the list, struck out */
 function showLog(){var box=$('logc'),m=testMode()?'test':'live',L=slog().filter(function(x){return (x.m||'test')===m}),h=el('small'),ha=el('span','ar'),td=new Date().toDateString();
-  box.textContent='';h.appendChild(document.createTextNode('RECORDS · '));ha.textContent='السجلات';h.appendChild(ha);box.appendChild(h);
+  box.textContent='';h.appendChild(document.createTextNode('RECORDS'));box.appendChild(h);
   if(!L.length){var e=el('div','meta');e.style.margin='6px 0 8px';e.textContent='No scans yet';box.appendChild(e);return}
   L.forEach(function(x){var q=parse(x.c),off=x.s==='undone'||x.s==='undoq',r=el('div','lrow'+(off?' off':'')),c=el('span','chk s'+(off?' x':'')),w=el('div','lw'),b=el('b'),d=el('div','meta');
-    c.textContent=off?'↩':'✓';b.textContent=q?q.no+' · '+q.st:x.c;
+    c.textContent=off?'↩':'✓';b.textContent=q?q.no+' · '+nc(q.st):x.c;
     if(q&&STG[q.st]){d.appendChild(document.createTextNode(en(q.st)+' · '));var s=el('span','ar');s.textContent=ar(q.st);d.appendChild(s);d.appendChild(document.createTextNode(' · '))}
-    d.appendChild(document.createTextNode((new Date(x.t).toDateString()===td?'':dm(x.t)+' ')+hhmm(x.t)+(x.s==='undone'?' · UNDONE':x.s==='undoq'?' · undo waiting':x.s==='queued'?' · waiting':'')));
+    d.appendChild(document.createTextNode((x.w&&EMP[x.w]?EMP[x.w][0]+' · ':'')+(new Date(x.t).toDateString()===td?'':dm(x.t)+' ')+hhmm(x.t)+(x.s==='undone'?' · UNDONE':x.s==='undoq'?' · undo waiting':x.s==='queued'?' · waiting':'')));
     w.appendChild(b);w.appendChild(d);r.appendChild(c);r.appendChild(w);
-    if(!off){var u=el('button','ub'),ua=el('span','ar');u.type='button';u.setAttribute('data-c',x.c);u.appendChild(document.createTextNode('Undo · '));ua.textContent='إلغاء';u.appendChild(ua);r.appendChild(u)}
+    if(!off){var u=el('button','ub'),ua=el('span','ar');u.type='button';u.setAttribute('data-c',x.c);u.appendChild(document.createTextNode('Undo'));r.appendChild(u)}
     box.appendChild(r)})}
 function showLast(){lastCard($('lastc2'));showLog()}
 /* undo from the records: asks first, then the same undo as the 6-second button */
@@ -317,11 +404,11 @@ function scr(k,h,p,msg,o){if(camLive()){flash(k,h,p,msg);return}o=o||{};var r=$(
     b.appendChild(c)}
   if(msg){var m=el('p','msg');m.textContent=msg;b.appendChild(m)}
   /* owner 25/11/2026: every result screen has a Back to the home, so a worker can scan one or two and leave the rest for later */
-  var bt=(o.btns||[]).slice();if(bt.length&&!bt.some(function(x){return x[0]==='gohome'}))bt.push(['gohome','sec','← Back · رجوع']);
+  var bt=(o.btns||[]).slice();if(bt.length&&!bt.some(function(x){return x[0]==='gohome'}))bt.push(['gohome','sec','← Back']);
   bt.forEach(function(x){var u=el('button','btn '+x[1]);u.type='button';u.id=x[0];u.textContent=x[2];if(x[3])u.setAttribute('data-c',x[3]);acts.appendChild(u)});
   r.appendChild(b);r.appendChild(acts);r.hidden=false;
   if(o.then)back=setTimeout(o.then,o.ms||2600)}
-function home(){clearTimeout(back);clearTimeout(cd);$('res').hidden=true}
+function home(){clearTimeout(back);clearTimeout(cd);$('res').hidden=true;var n=$('ntf');if(n)n.hidden=true}
 /* after a result: the camera opens again when the scan came from it, otherwise the home */
 function again(){if(fromCam&&!liveFail&&!document.hidden)start();else home()}
 function note(k,h,p,msg,ic){scr(k,h,p,msg,{ic:ic,btns:[['next','pri','⌖ Scan again']],then:again})}
@@ -331,11 +418,11 @@ function showDone(p,msg,h,k){shown=p.code;scr(k||'ok',h||'Task done',p,msg,{prog
 /* one scan in «Scan BOLISA»: only an Aramex waybill number of a running cycle is accepted.
    One waybill covers all the order's boxes, so every scan marks the next box (W1, W2 …) until all are scanned (owner 29/11/2026). */
 function handleAwb(raw){var t=String(raw||'').trim().replace(/\s+/g,'');
-  if(!/^\d{10,12}$/.test(t)){beep(false);note('bad','Not a BOLISA barcode',null,parse(t)?'هذا باركود مرحلة · امسحه من «مسح العمليات».':'هذا مو باركود بوليصة أرامكس.');return}
-  var a=AWB[t];if(!a){beep(false);note('bad','BOLISA not found',null,'رقم البوليصة '+t+' مو موجود في الدورات الشغّالة.');return}
+  if(!/^\d{10,12}$/.test(t)){beep(false);note('bad','Not a BOLISA barcode',null,parse(t)?'This is a stage code · scan it from Scan operations.':'This is not an Aramex waybill barcode.');return}
+  var a=AWB[t];if(!a){beep(false);note('bad','BOLISA not found',null,'Waybill '+t+' is not in the running cycles.');return}
   var no=a[0],n=a[1],L=slog(),d=(DONE&&DONE.d&&DONE.d[no])||{},k;
   for(k=1;k<=n;k++){if(!d['W'+k]&&active(L,no+'.W'+k)<0)break}
-  if(k>n){beep(false);note('warn','All boxes scanned',parse(no+'.W'+n),'كل طرود البوليصة '+t+' انمسحت ('+n+' من '+n+').');return}
+  if(k>n){beep(false);note('warn','All boxes scanned',parse(no+'.W'+n),'All boxes of waybill '+t+' are scanned ('+n+' of '+n+').');return}
   handle(no+'.W'+k)}
 /* owner 02/12/2026: «Wood check · مطابقة الأخشاب» · every board from the supplier has its own QR (WD10-B-BRN-01) · a scan is saved as BOARD.RC (received) */
 var BOARDS={"WD10-B-BRN-01":["NOV.10","B","BROWN",1,42],"WD10-B-BRN-02":["NOV.10","B","BROWN",2,42],"WD10-B-BRN-03":["NOV.10","B","BROWN",3,42],"WD10-B-BRN-04":["NOV.10","B","BROWN",4,42],"WD10-B-BRN-05":["NOV.10","B","BROWN",5,42],"WD10-B-BRN-06":["NOV.10","B","BROWN",6,42],"WD10-B-BRN-07":["NOV.10","B","BROWN",7,42],"WD10-B-BRN-08":["NOV.10","B","BROWN",8,42],"WD10-B-BRN-09":["NOV.10","B","BROWN",9,42],"WD10-B-BRN-10":["NOV.10","B","BROWN",10,42],"WD10-B-BRN-11":["NOV.10","B","BROWN",11,42],"WD10-B-BRN-12":["NOV.10","B","BROWN",12,42],"WD10-B-BRN-13":["NOV.10","B","BROWN",13,42],"WD10-B-BRN-14":["NOV.10","B","BROWN",14,42],"WD10-B-BRN-15":["NOV.10","B","BROWN",15,42],"WD10-B-BRN-16":["NOV.10","B","BROWN",16,42],"WD10-B-BRN-17":["NOV.10","B","BROWN",17,42],"WD10-B-BRN-18":["NOV.10","B","BROWN",18,42],"WD10-B-BRN-19":["NOV.10","B","BROWN",19,42],"WD10-B-BRN-20":["NOV.10","B","BROWN",20,42],"WD10-B-BRN-21":["NOV.10","B","BROWN",21,42],"WD10-B-BRN-22":["NOV.10","B","BROWN",22,42],"WD10-B-BRN-23":["NOV.10","B","BROWN",23,42],"WD10-B-BRN-24":["NOV.10","B","BROWN",24,42],"WD10-B-BRN-25":["NOV.10","B","BROWN",25,42],"WD10-B-BRN-26":["NOV.10","B","BROWN",26,42],"WD10-B-BRN-27":["NOV.10","B","BROWN",27,42],"WD10-B-BRN-28":["NOV.10","B","BROWN",28,42],"WD10-B-BRN-29":["NOV.10","B","BROWN",29,42],"WD10-B-BRN-30":["NOV.10","B","BROWN",30,42],"WD10-B-BRN-31":["NOV.10","B","BROWN",31,42],"WD10-B-BRN-32":["NOV.10","B","BROWN",32,42],"WD10-B-BRN-33":["NOV.10","B","BROWN",33,42],"WD10-B-BRN-34":["NOV.10","B","BROWN",34,42],"WD10-B-BRN-35":["NOV.10","B","BROWN",35,42],"WD10-B-BRN-36":["NOV.10","B","BROWN",36,42],"WD10-B-BRN-37":["NOV.10","B","BROWN",37,42],"WD10-B-BRN-38":["NOV.10","B","BROWN",38,42],"WD10-B-BRN-39":["NOV.10","B","BROWN",39,42],"WD10-B-BRN-40":["NOV.10","B","BROWN",40,42],"WD10-B-BRN-41":["NOV.10","B","BROWN",41,42],"WD10-B-BRN-42":["NOV.10","B","BROWN",42,42],"WD10-B-CRM-01":["NOV.10","B","CARAMEL",1,9],"WD10-B-CRM-02":["NOV.10","B","CARAMEL",2,9],"WD10-B-CRM-03":["NOV.10","B","CARAMEL",3,9],"WD10-B-CRM-04":["NOV.10","B","CARAMEL",4,9],"WD10-B-CRM-05":["NOV.10","B","CARAMEL",5,9],"WD10-B-CRM-06":["NOV.10","B","CARAMEL",6,9],"WD10-B-CRM-07":["NOV.10","B","CARAMEL",7,9],"WD10-B-CRM-08":["NOV.10","B","CARAMEL",8,9],"WD10-B-CRM-09":["NOV.10","B","CARAMEL",9,9],"WD10-B-GRY-01":["NOV.10","B","GREY",1,8],"WD10-B-GRY-02":["NOV.10","B","GREY",2,8],"WD10-B-GRY-03":["NOV.10","B","GREY",3,8],"WD10-B-GRY-04":["NOV.10","B","GREY",4,8],"WD10-B-GRY-05":["NOV.10","B","GREY",5,8],"WD10-B-GRY-06":["NOV.10","B","GREY",6,8],"WD10-B-GRY-07":["NOV.10","B","GREY",7,8],"WD10-B-GRY-08":["NOV.10","B","GREY",8,8],"WD10-B-WHT-01":["NOV.10","B","WHITE",1,3],"WD10-B-WHT-02":["NOV.10","B","WHITE",2,3],"WD10-B-WHT-03":["NOV.10","B","WHITE",3,3],"WD10-B-BLK-01":["NOV.10","B","BLACK",1,1],"WD10-S-WMB-01":["NOV.10","T","WHITE MARBLE",1,20],"WD10-S-WMB-02":["NOV.10","T","WHITE MARBLE",2,20],"WD10-S-WMB-03":["NOV.10","T","WHITE MARBLE",3,20],"WD10-S-WMB-04":["NOV.10","T","WHITE MARBLE",4,20],"WD10-S-WMB-05":["NOV.10","T","WHITE MARBLE",5,20],"WD10-S-WMB-06":["NOV.10","T","WHITE MARBLE",6,20],"WD10-S-WMB-07":["NOV.10","T","WHITE MARBLE",7,20],"WD10-S-WMB-08":["NOV.10","T","WHITE MARBLE",8,20],"WD10-S-WMB-09":["NOV.10","T","WHITE MARBLE",9,20],"WD10-S-WMB-10":["NOV.10","T","WHITE MARBLE",10,20],"WD10-S-WMB-11":["NOV.10","T","WHITE MARBLE",11,20],"WD10-S-WMB-12":["NOV.10","T","WHITE MARBLE",12,20],"WD10-S-WMB-13":["NOV.10","T","WHITE MARBLE",13,20],"WD10-S-WMB-14":["NOV.10","T","WHITE MARBLE",14,20],"WD10-S-WMB-15":["NOV.10","T","WHITE MARBLE",15,20],"WD10-S-WMB-16":["NOV.10","T","WHITE MARBLE",16,20],"WD10-S-WMB-17":["NOV.10","T","WHITE MARBLE",17,20],"WD10-S-WMB-18":["NOV.10","T","WHITE MARBLE",18,20],"WD10-S-WMB-19":["NOV.10","T","WHITE MARBLE",19,20],"WD10-S-WMB-20":["NOV.10","T","WHITE MARBLE",20,20],"WD10-S-BMB-01":["NOV.10","T","BLACK MARBLE",1,1],"WD10-S-TRV-01":["NOV.10","T","TRAVERTINE",1,4],"WD10-S-TRV-02":["NOV.10","T","TRAVERTINE",2,4],"WD10-S-TRV-03":["NOV.10","T","TRAVERTINE",3,4],"WD10-S-TRV-04":["NOV.10","T","TRAVERTINE",4,4],"WD10-S-WHT-01":["NOV.10","T","WHITE",1,1],"WD10-D-BRN-01":["NOV.10","D","BROWN",1,19],"WD10-D-BRN-02":["NOV.10","D","BROWN",2,19],"WD10-D-BRN-03":["NOV.10","D","BROWN",3,19],"WD10-D-BRN-04":["NOV.10","D","BROWN",4,19],"WD10-D-BRN-05":["NOV.10","D","BROWN",5,19],"WD10-D-BRN-06":["NOV.10","D","BROWN",6,19],"WD10-D-BRN-07":["NOV.10","D","BROWN",7,19],"WD10-D-BRN-08":["NOV.10","D","BROWN",8,19],"WD10-D-BRN-09":["NOV.10","D","BROWN",9,19],"WD10-D-BRN-10":["NOV.10","D","BROWN",10,19],"WD10-D-BRN-11":["NOV.10","D","BROWN",11,19],"WD10-D-BRN-12":["NOV.10","D","BROWN",12,19],"WD10-D-BRN-13":["NOV.10","D","BROWN",13,19],"WD10-D-BRN-14":["NOV.10","D","BROWN",14,19],"WD10-D-BRN-15":["NOV.10","D","BROWN",15,19],"WD10-D-BRN-16":["NOV.10","D","BROWN",16,19],"WD10-D-BRN-17":["NOV.10","D","BROWN",17,19],"WD10-D-BRN-18":["NOV.10","D","BROWN",18,19],"WD10-D-BRN-19":["NOV.10","D","BROWN",19,19],"WD10-D-CRM-01":["NOV.10","D","CARAMEL",1,4],"WD10-D-CRM-02":["NOV.10","D","CARAMEL",2,4],"WD10-D-CRM-03":["NOV.10","D","CARAMEL",3,4],"WD10-D-CRM-04":["NOV.10","D","CARAMEL",4,4],"WD10-D-GRY-01":["NOV.10","D","GREY",1,3],"WD10-D-GRY-02":["NOV.10","D","GREY",2,3],"WD10-D-GRY-03":["NOV.10","D","GREY",3,3],"WD10-D-BLK-01":["NOV.10","D","BLACK",1,2],"WD10-D-BLK-02":["NOV.10","D","BLACK",2,2],"WD10-D-WHT-01":["NOV.10","D","WHITE",1,1],"WD09-B-WHT-01":["NOV.09","B","WHITE",1,1],"WD09-B-WBG-01":["NOV.09","B","WOODEN BEIGE",1,3],"WD09-B-WBG-02":["NOV.09","B","WOODEN BEIGE",2,3],"WD09-B-WBG-03":["NOV.09","B","WOODEN BEIGE",3,3],"WD09-S-BMB-01":["NOV.09","T","BLACK MARBLE",1,3],"WD09-S-BMB-02":["NOV.09","T","BLACK MARBLE",2,3],"WD09-S-BMB-03":["NOV.09","T","BLACK MARBLE",3,3]};
@@ -344,13 +431,13 @@ function isWood(t){return /^WD\d{2}-[BSD]-[A-Z]{3}-\d{2}$/.test(t)}
 function woodGot(cy){var G={},k,L=slog(),i,x,q;if(DONE&&DONE.d)for(k in DONE.d)if(DONE.d[k].RC)G[k]=1;
   for(i=L.length-1;i>=0;i--){x=L[i];q=parse(x.c);if(!q||q.st!=='RC'||(x.m||'test')!=='live')continue;if(x.s==='ok'||x.s==='queued')G[q.no]=1;else delete G[q.no]}
   var n=0,d=0;for(k in BOARDS)if(BOARDS[k][0]===cy){n++;if(G[k])d++}return {d:d,n:n}}
-function woodMsg(no){var b=BOARDS[no];if(!b)return '';var g=woodGot(b[0]);return b[2]+' · '+WDT[b[1]]+' · '+b[3]+'/'+b[4]+'  —  وصل '+g.d+' من '+g.n+' لوح · '+b[0]}
+function woodMsg(no){var b=BOARDS[no];if(!b)return '';var g=woodGot(b[0]);return b[2]+' · '+WDT[b[1]]+' · '+b[3]+'/'+b[4]+'  —  received '+g.d+' of '+g.n+' boards · '+b[0]}
 function handleWood(raw){var t=String(raw||'').trim().toUpperCase().replace(/\s+/g,'');
-  if(!isWood(t)){beep(false);note('bad','Not a wood barcode',null,parse(t)?'هذا باركود مرحلة · امسحه من «مسح العمليات».':/^\d{10,12}$/.test(t)?'هذا باركود بوليصة · امسحه من «مسح البوليصات».':'هذا مو باركود لوح خشب.');return}
-  if(!BOARDS[t]){beep(false);note('bad','Board not found',null,'اللوح '+t+' مو موجود في قائمة الأخشاب.');return}
+  if(!isWood(t)){beep(false);note('bad','Not a wood barcode',null,parse(t)?'This is a stage code · scan it from Scan operations.':/^\d{10,12}$/.test(t)?'This is a waybill code · scan it from Scan BOLISA.':'This is not a wood board barcode.');return}
+  if(!BOARDS[t]){beep(false);note('bad','Board not found',null,'Board '+t+' is not in the wood list.');return}
   handle(t+'.RC')}
 /* one scan in «Scan operations»: only task codes ORDER.STAGE are accepted */
-function handle(raw){var p=parse(raw);if(!p){beep(false);note('bad','Not a task code',null,isWood(String(raw||'').trim().toUpperCase())?'هذا باركود لوح خشب · امسحه من «مطابقة الأخشاب».':/^\d{10,12}$/.test(String(raw||'').trim())?'هذا باركود بوليصة · امسحه من «مسح البوليصات».':'BOLISA is scanned from «Scan BOLISA».');return}
+function handle(raw){var p=parse(raw);if(!p){beep(false);note('bad','Not a task code',null,isWood(String(raw||'').trim().toUpperCase())?'This is a wood board code · scan it from Wood check.':/^\d{10,12}$/.test(String(raw||'').trim())?'This is a waybill code · scan it from Scan BOLISA.':'BOLISA is scanned from «Scan BOLISA».');return}
   if(!empOk(p))return;
   var L=slog(),i=active(L,p.code);
   if(testMode()){
@@ -387,7 +474,7 @@ function heal(rows){if(testMode())return;var R={},M=slog(),ch=0,rs=0;rows.forEac
   if(ch){setLog(M);count(0)}if(rs)flush()}
 
 function onScreen(code){return !$('res').hidden&&shown===code}
-function takeBack(p,k,h,msg){var M=slog(),x=active(M,p.code);if(x>=0&&M[x].s==='ok'){M.splice(x,1);setLog(M);count(-1)}
+function takeBack(p,k,h,msg){ntfAdd(k==='warn'?'warn':'bad',h,p.no+' · '+nc(p.st)+' · '+msg);var M=slog(),x=active(M,p.code);if(x>=0&&M[x].s==='ok'){M.splice(x,1);setLog(M);count(-1)}
   beep(false);if(onScreen(p.code)){clearTimeout(cd);note(k,h,p,msg)}else lateNote(h+' · '+p.code)}
 function lateNote(m){var t=$('lnote');if(!t){t=el('div','toast');t.id='lnote';t.style.zIndex=30;document.body.appendChild(t)}t.textContent=m;t.hidden=false;clearTimeout(lateNote.t);lateNote.t=setTimeout(function(){t.hidden=true},2600)}
 /* undo a scan made by mistake: the row is marked «undone» on the sheet (nothing is deleted) */
@@ -415,7 +502,7 @@ function hit(t){if(busy)return;busy=true;fromCam=true;
 function camLive(){return !!stream&&!$('cam').hidden}
 function flash(k,h,p,msg){if(k==='wait')return;var f=$('flash');if(!f){f=el('div','flash');f.id='flash';$('cam').appendChild(f)}
   f.className='flash '+(k==='ok'?'ok':k==='warn'?'warn':'bad');f.textContent='';
-  var a=el('b'),b=el('span');a.textContent=(k==='ok'?'✓ ':k==='warn'?'! ':'✕ ')+(p?p.no+' · '+p.st:h);b.textContent=p?(k==='ok'?(ar(p.st)||h):h+(msg?' · '+msg:'')):(msg||'');
+  var a=el('b'),b=el('span');a.textContent=(k==='ok'?'✓ ':k==='warn'?'! ':'✕ ')+(p?p.no+' · '+nc(p.st):h);b.textContent=p?(k==='ok'?(en(p.st)||h):h+(msg?' · '+msg:'')):(msg||'');
   f.appendChild(a);if(b.textContent)f.appendChild(b);f.hidden=false;
   try{if(navigator.vibrate)navigator.vibrate(k==='ok'?60:[90,60,90])}catch(e){}
   clearTimeout(flash.t);flash.t=setTimeout(function(){f.hidden=true},k==='ok'?1100:2200);
@@ -428,9 +515,9 @@ var SEC='ops';
 /* waybill number → [order, pieces, cycle] · from the cycle's Aramex waybill file (NOV.08 · 34 waybills) */
 var AWB={"55099850610":["300714423",2,"NOV.08"],"55099853174":["300869179",3,"NOV.08"],"55099853104":["300980093",2,"NOV.08"],"55099853034":["300981931",3,"NOV.08"],"55099852496":["301044060",2,"NOV.08"],"55099852544":["301060355",2,"NOV.08"],"55099852780":["301116455",3,"NOV.08"],"55099852953":["301174574",2,"NOV.08"],"55099853023":["301187178",3,"NOV.08"],"55100066626":["301266425",2,"NOV.08"],"55100066254":["301287151",3,"NOV.08"],"55100066571":["301304333",2,"NOV.08"],"55100066033":["301337790",3,"NOV.08"],"55100066523":["301356248",2,"NOV.08"],"55100065904":["301373581",3,"NOV.08"],"55100065753":["301376022",4,"NOV.08"],"55100018934":["301398151",1,"NOV.08"],"55100797205":["11860595871",2,"NOV.08"],"55100786856":["11859022396",1,"NOV.08"],"55100793661":["11858911377",2,"NOV.08"],"55100786871":["11858069409",1,"NOV.08"],"55100786882":["11856512704",1,"NOV.08"],"55100786904":["11844182016",1,"NOV.08"],"55100793506":["11865044539",2,"NOV.08"],"55100793521":["11864668381",2,"NOV.08"],"55100786742":["11864575691",1,"NOV.08"],"55100786753":["11864399798",1,"NOV.08"],"55100793613":["11864075840",2,"NOV.08"],"55100786775":["11864063419",1,"NOV.08"],"55100786786":["11863974283",1,"NOV.08"],"55100786790":["11863680172",1,"NOV.08"],"55100786801":["11862941590",1,"NOV.08"],"55100786812":["11861649084",1,"NOV.08"],"55100793650":["11861575071",2,"NOV.08"]};
 var OPTM={formats:['QRCode'],tryHarder:true,maxNumberOfSymbols:24},zwBad=false;
-function setSec(x){SEC=x;OPTM.formats=x==='awb'?['Code128']:['QRCode'];var h=document.getElementById('camsec');if(h)h.textContent=x==='awb'?'مسح البوليصات · BOLISA':x==='wood'?'مطابقة الأخشاب · WOOD':'مسح العمليات'}
+function setSec(x){SEC=x;OPTM.formats=x==='awb'?['Code128','QRCode']:['QRCode'];var h=document.getElementById('camsec');if(h)h.textContent=x==='awb'?'BOLISA':x==='wood'?'WOOD CHECK':'OPERATIONS'}
 function zw(){return !!(window.ZXingWASM&&ZXingWASM.readBarcodes)}
-function mkBD(){try{return 'BarcodeDetector' in window?new BarcodeDetector({formats:SEC==='awb'?['code_128']:['qr_code']}):null}catch(e){return null}}
+function mkBD(){try{return 'BarcodeDetector' in window?new BarcodeDetector({formats:SEC==='awb'?['code_128','qr_code']:['qr_code']}):null}catch(e){return null}}
 function hasSoft(){return (zw()&&!zwBad)||(!!window.jsQR&&SEC!=='awb')}
 /* a piece of the picture (sx,sy,sw,sh) drawn at scale k */
 function frame(src,sx,sy,sw,sh,k){var c=document.createElement('canvas'),x;c.width=Math.max(1,Math.round(sw*k));c.height=Math.max(1,Math.round(sh*k));
@@ -446,8 +533,8 @@ function softList(g){var d;try{d=g.x.getImageData(0,0,g.c.width,g.c.height)}catc
 function vmap(v){var vw=v.videoWidth||1,vh=v.videoHeight||1,cw=v.clientWidth,ch=v.clientHeight,s=Math.max(cw/vw,ch/vh)||1;return {s:s,ox:(cw-vw*s)/2,oy:(ch-vh*s)/2,cw:cw,ch:ch}}
 function fresh(ms){var now=Date.now(),A=[];Object.keys(seen).forEach(function(t){if(now-seen[t].at<=ms)A.push({t:t,p:seen[t].p})});return A}
 function setTip(){var t=$('tip'),n=+($('cam').getAttribute('data-n')||0),a=el('span','ar');t.textContent='';
-  if(tipMsg){t.className='tip no';t.appendChild(document.createTextNode(tipMsg[0]+' · '));a.textContent=tipMsg[1]}
-  else if(SEC==='wood'){t.className='tip';t.appendChild(document.createTextNode('Code inside the square · '));a.textContent='حط الباركود داخل المربع'}else{t.className='tip';t.appendChild(document.createTextNode('Point the camera at the code · '));a.textContent='وجّه الكاميرا على الباركود'}
+  if(tipMsg){t.className='tip no';t.appendChild(document.createTextNode(tipMsg[0]+' · '));a.textContent=''}
+  else if(SEC==='wood'){t.className='tip';t.appendChild(document.createTextNode('Code inside the square · '));a.textContent=''}else{t.className='tip';t.appendChild(document.createTextNode('Point the camera at the code · '));a.textContent=''}
   t.appendChild(a)}
 /* a white box on every code the camera can read right now */
 function paint(){var c=$('ov'),v=$('v'),m=vmap(v),r=Math.min(2,window.devicePixelRatio||1),A=fresh(700),x;
@@ -478,7 +565,7 @@ function areaRead(v,P){var vw=v.videoWidth,vh=v.videoHeight,m=Math.min(vw,vh);
     var a=BD?bdList(BD,g.c,g).catch(function(){return []}):Promise.resolve([]);
     return a.then(function(L){return choose(L,P)||softList(g).then(function(L2){return choose(L2,P)})})}
   return pass(m*.42).then(function(t){return t||pass(m*.24)})}
-function miss(){tipMsg=['No code under your finger','قرّب الكاميرا واضغط على الباركود نفسه'];setTip();clearTimeout(tipT);tipT=setTimeout(function(){tipMsg=null;setTip()},1900)}
+function miss(){tipMsg=['No code under your finger',''];setTip();clearTimeout(tipT);tipT=setTimeout(function(){tipMsg=null;setTip()},1900)}
 function ring(x,y){var r=el('i','ring');r.style.left=x+'px';r.style.top=y+'px';$('cam').appendChild(r);setTimeout(function(){if(r.parentNode)r.parentNode.removeChild(r)},540)}
 /* a tap helps the camera focus on that spot (only where the phone supports it) */
 function focusAt(P,v){try{var tr=stream.getVideoTracks()[0],cp=tr.getCapabilities&&tr.getCapabilities();if(cp&&cp.focusMode&&cp.focusMode.indexOf('continuous')>=0)tr.applyConstraints({advanced:[{focusMode:'continuous',pointsOfInterest:[{x:P[0]/v.videoWidth,y:P[1]/v.videoHeight}]}]}).catch(function(){})}catch(e){}}
@@ -521,7 +608,7 @@ function readPic(f){return loadImg(f).then(function(img){var W=img.width,H=img.h
     return a.then(function(L){return mid(L)||softList(g).then(mid)}).then(function(t){return t||next()},function(){return next()})}
   return next()})}
 $('pic').addEventListener('change',function(){var f=this.files&&this.files[0];if(!f)return;scr('wait','Reading…',null,'');
-  readPic(f).then(function(t){route(t)},function(){beep(false);scr('bad','No code',null,SEC==='awb'?'ما انقرا باركود بوليصة أرامكس. صوّره أقرب وواضح · باركود المراحل (QR) ينمسح من «مسح العمليات».':'Could not read the QR. Take the photo closer, flat and sharp. · باركود البوليصة ينمسح من «مسح البوليصات».',{btns:[['usepic','pri','Take photo'],['gohome','sec','Back']]})})});
+  readPic(f).then(function(t){route(t)},function(){beep(false);scr('bad','No code',null,SEC==='awb'?'Could not read an Aramex waybill. Take the photo closer and sharp.':'Could not read the QR. Take the photo closer, flat and sharp.',{btns:[['usepic','pri','Take photo'],['gohome','sec','Back']]})})});
 /* ===== admin · the owner page behind a password (owner 25/11/2026) =====
    All NOV.08 orders with what is done on the sheet (all phones) · any task can be marked done or undone by hand · all records · the password can be changed on this phone.
    Marks and undos go through the same bridge as the scans, with the device written as «ADMIN». Only a salted hash of the password is kept (never the password). */
@@ -536,22 +623,21 @@ function kdf(pw,salt,n){return crypto.subtle.importKey('raw',new TextEncoder().e
 function admCfg(){try{var j=JSON.parse(ls('adm')||'null');if(j&&j.s&&j.h&&j.n)return j}catch(e){}return ADM}
 function checkPw(pw){var c=admCfg();return kdf(pw,c.s,c.n).then(function(h){return h===c.h})}
 function when(t){var d=new Date(t);return (d.toDateString()===new Date().toDateString()?'':dm(t)+' ')+hhmm(t)}
-function toast2(m){var t=$('mode');if(!t)return;var o=t.textContent,h=t.hidden;t.textContent=m;t.hidden=false;setTimeout(function(){t.textContent=o;t.hidden=h},2200)}
 function toast(m){var t=$('toast');if(!t)return;t.textContent=m;t.hidden=false;clearTimeout(AD.tt);AD.tt=setTimeout(function(){t.hidden=true},2400)}
 function admOpen(){if(!$('cam').hidden){fromCam=false;stop()}home();AD.on=false;$('adm').hidden=false;lockView('')}
 function admClose(){AD.on=false;clearTimeout(AD.sy);var a=$('adm');a.hidden=true;a.textContent='';count(0);showLast()}
-function lockView(err){$('adm').innerHTML='<div class="lock"><span class="big wait">'+LOCK+'</span><h2>Admin · <span class="ar">الإدمن</span></h2><form id="lockf" autocomplete="off">'
-  +'<input id="pw" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Password · كلمة المرور" aria-label="Password">'
-  +'<p class="err" id="lerr">'+esc(err||'')+'</p><button class="btn pri" type="submit">Unlock · <span class="ar">دخول</span></button><button class="btn sec" type="button" data-a="x">Back · <span class="ar">رجوع</span></button></form></div>';
+function lockView(err){$('adm').innerHTML='<div class="lock"><span class="big wait">'+LOCK+'</span><h2>Admin</h2><form id="lockf" autocomplete="off">'
+  +'<input id="pw" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Password" aria-label="Password">'
+  +'<p class="err" id="lerr">'+esc(err||'')+'</p><button class="btn pri" type="submit">Unlock</button><button class="btn sec" type="button" data-a="x">Back</button></form></div>';
   setTimeout(function(){var i=$('pw');if(i)try{i.focus()}catch(e){}},60)}
 function unlock(){var i=$('pw'),pw=i?i.value:'';if(!pw)return;
   if(AD.until&&Date.now()<AD.until){lockView('Too many tries · wait a little');return}
   if(!(window.crypto&&crypto.subtle)){lockView('Admin works only from the https app link');return}
   checkPw(pw).then(function(ok){if(ok){AD.fail=0;AD.on=true;AD.tab='orders';AD.open=null;AD.q='';AD.f='all';admView();admLoad()}
-    else{AD.fail++;if(AD.fail>=5){AD.until=Date.now()+30000;AD.fail=0}lockView('Wrong password · كلمة المرور غلط')}},function(){lockView('Could not check the password')})}
-function pwView(err){$('adm').innerHTML='<div class="lock"><span class="big wait">'+KEY+'</span><h2>Change password · <span class="ar">تغيير كلمة المرور</span></h2><form id="pwf" autocomplete="off">'
-  +'<input id="p0" type="password" autocomplete="off" placeholder="Current password · الحالية" aria-label="Current password"><input id="p1" type="password" autocomplete="off" placeholder="New password · الجديدة" aria-label="New password"><input id="p2" type="password" autocomplete="off" placeholder="New password again · مرة ثانية" aria-label="New password again">'
-  +'<p class="err">'+esc(err||'')+'</p><p class="meta">The new password is saved on this phone only.</p><button class="btn pri" type="submit">Save · <span class="ar">حفظ</span></button><button class="btn sec" type="button" data-a="bk">Back · <span class="ar">رجوع</span></button></form></div>'}
+    else{AD.fail++;if(AD.fail>=5){AD.until=Date.now()+30000;AD.fail=0}lockView('Wrong password')}},function(){lockView('Could not check the password')})}
+function pwView(err){$('adm').innerHTML='<div class="lock"><span class="big wait">'+KEY+'</span><h2>Change password</h2><form id="pwf" autocomplete="off">'
+  +'<input id="p0" type="password" autocomplete="off" placeholder="Current password" aria-label="Current password"><input id="p1" type="password" autocomplete="off" placeholder="New password" aria-label="New password"><input id="p2" type="password" autocomplete="off" placeholder="New password again" aria-label="New password again">'
+  +'<p class="err">'+esc(err||'')+'</p><p class="meta">The new password is saved on this phone only.</p><button class="btn pri" type="submit">Save</button><button class="btn sec" type="button" data-a="bk">Back</button></form></div>'}
 function savePw(){var a=$('p0').value,b=$('p1').value,c=$('p2').value;if(b.length<6){pwView('New password: at least 6 characters');return}if(b!==c){pwView('The two new passwords are not the same');return}
   checkPw(a).then(function(ok){if(!ok){pwView('Current password is wrong');return}var s=hexs(crypto.getRandomValues(new Uint8Array(16)));
     return kdf(b,s,ADM.n).then(function(h){ls('adm',JSON.stringify({s:s,h:h,n:ADM.n}));if(admCfg().h!==h){pwView('Could not save on this phone');return}admView();toast('Password changed on this phone')})}).catch(function(){pwView('Could not save')})}
@@ -568,22 +654,22 @@ function ordCard(o,D,k){var d=0,nx=null,open=AD.open===o.no,h;o.ap.forEach(funct
     +'<span class="nx">'+d+' / '+o.ap.length+' · '+(nx?'Next: '+esc(en(nx))+' · <span class="ar">'+esc(ar(nx))+'</span>':'All tasks done')+'</span></button>';
   if(open)h+='<div class="tasks">'+o.ap.map(function(s){var t=D[s],c=o.no+'.'+s,b=AD.busy[c];
     return '<div class="tk"><span class="chk s'+(t?'':' e')+'">'+(t?'✓':'')+'</span><span class="tn"><b>'+esc(s)+' · '+esc(en(s))+'</b><small><span class="ar">'+esc(ar(s))+'</span>'+(t&&t>1?' · '+esc(when(t)):'')+'</small></span>'
-      +'<button type="button" class="'+(t?'ub':'mb')+'" data-a="'+(t?'un':'mk')+'" data-v="'+esc(c)+'"'+(b?' disabled':'')+'>'+(b?'…':t?'Undo · <span class="ar">إلغاء</span>':'Done · <span class="ar">تحضير</span>')+'</button></div>'}).join('')+'</div>';
+      +'<button type="button" class="'+(t?'ub':'mb')+'" data-a="'+(t?'un':'mk')+'" data-v="'+esc(c)+'"'+(b?' disabled':'')+'>'+(b?'…':t?'Undo':'Done')+'</button></div>'}).join('')+'</div>';
   return h+'</div>'}
 /* all records of the sheet, newest first */
 function recList(){var R=(AD.rows||[]).slice().reverse().slice(0,300);if(!R.length)return '<p class="meta" style="text-align:center;padding:20px 0">'+(AD.loading?'Loading…':'No records')+'</p>';
   return R.map(function(r){var c=r.order+'.'+r.stage,off=r.status!=='done',b=AD.busy[c],tm=Date.parse(r.t);
     return '<div class="tk'+(off?' off':'')+'"><span class="chk s'+(off?' x':'')+'">'+(off?'↩':'✓')+'</span><span class="tn"><b>'+esc(r.order)+' · '+esc(r.stage)+'</b><small>'+(STG[r.stage]?esc(en(r.stage))+' · <span class="ar">'+esc(ar(r.stage))+'</span> · ':'')+(tm?esc(when(tm)):'')+(off?' · UNDONE':'')+'</small></span>'
-      +(off?'':'<button type="button" class="ub" data-a="un" data-v="'+esc(c)+'"'+(b?' disabled':'')+'>'+(b?'…':'Undo · <span class="ar">إلغاء</span>')+'</button>')+'</div>'}).join('')}
-/* owner 03/12/2026: «زر التخصيص» — who may scan each stage · edits stay a draft until «حفظ» (no half-saved state), «الافتراضي» brings the owner's defaults back */
+      +(off?'':'<button type="button" class="ub" data-a="un" data-v="'+esc(c)+'"'+(b?' disabled':'')+'>'+(b?'…':'Undo')+'</button>')+'</div>'}).join('')}
+/* owner 03/12/2026: «Assign» — who scans each stage · nobody = OPEN (any worker) · a draft until Save, Defaults brings the owner's list back */
 function asgHTML(){var m=AD.ag,ids=Object.keys(EMP),dirty=JSON.stringify(m)!==JSON.stringify(asg());
-  return '<div class="asgw"><p class="meta">اختر الموظف المسؤول لكل مرحلة. المرحلة بدون موظف <b>ما تنمسح</b>. التغيير ما يتطبق إلا بعد «حفظ».</p>'
-   +AORD.map(function(s){var on=m[s]||[];return '<div class="asgr'+(on.length?'':' none')+'"><div class="asgh"><i>'+nc(s)+'</i><b>'+esc(ar(s))+'</b><small>'+(on.length?on.length+' موظف':'⚠️ بدون موظف')+'</small></div><div class="asgc">'
-     +ids.map(function(c){var id=c.slice(-2);return '<button type="button" data-a="ag" data-v="'+s+'|'+id+'"'+(on.indexOf(id)>=0?' class="on"':'')+'>'+esc(EMP[c][1])+'</button>'}).join('')+'</div></div>'}).join('')
-   +'<div class="asgb"><button type="button" class="btn pri" data-a="agsave"'+(dirty?'':' disabled')+'>💾 حفظ التخصيص'+(dirty?'':' · ما فيه تغيير')+'</button><button type="button" class="btn sec" data-a="agdef">↺ الافتراضي</button></div></div>'}
-function admView(){$('adm').innerHTML='<div class="adm"><div class="ah"><button type="button" class="ic" data-a="x" aria-label="Back">←</button><div class="at"><b>All orders · <span class="ar">جميع الطلبات</span></b><small id="asub"></small></div>'
+  return '<div class="asgw"><p class="meta">Choose who scans each stage. A stage with nobody is OPEN for any worker. Changes apply after Save.</p>'
+   +SK.map(function(k){var on=m[k[0]]||[];return '<div class="asgr'+(on.length?'':' open')+'"><div class="asgh"><i>'+k[0]+'</i><b>'+esc(k[2])+'</b><small>'+(on.length?on.length+' assigned':'OPEN · any worker')+'</small></div><div class="asgc">'
+     +ids.map(function(c){var id=c.slice(-2);return '<button type="button" data-a="ag" data-v="'+k[0]+'|'+id+'"'+(on.indexOf(id)>=0?' class="on"':'')+'>'+esc(EMP[c][0])+'</button>'}).join('')+'</div></div>'}).join('')
+   +'<div class="asgb"><button type="button" class="btn pri" data-a="agsave"'+(dirty?'':' disabled')+'>'+(dirty?'Save':'Saved')+'</button><button type="button" class="btn sec" data-a="agdef">Defaults</button></div></div>'}
+function admView(){$('adm').innerHTML='<div class="adm"><div class="ah"><button type="button" class="ic" data-a="x" aria-label="Back">←</button><div class="at"><b>Admin</b><small id="asub"></small></div>'
   +'<button type="button" class="ic" data-a="re" aria-label="Refresh">↻</button><button type="button" class="ic" data-a="pw" aria-label="Change password">'+KEY+'</button></div>'
-  +'<div class="tabs"><button type="button" data-a="tab" data-v="orders"'+(AD.tab==='orders'?' class="on"':'')+'>Orders · <span class="ar">الطلبات</span></button><button type="button" data-a="tab" data-v="rec"'+(AD.tab==='rec'?' class="on"':'')+'>Records · <span class="ar">السجلات</span></button><button type="button" data-a="tab" data-v="asg"'+(AD.tab==='asg'?' class="on"':'')+'>Assign · <span class="ar">التخصيص</span></button></div><div id="abody"></div></div><div class="toast" id="toast" hidden></div>';
+  +'<div class="tabs"><button type="button" data-a="tab" data-v="orders"'+(AD.tab==='orders'?' class="on"':'')+'>Orders</button><button type="button" data-a="tab" data-v="rec"'+(AD.tab==='rec'?' class="on"':'')+'>Records</button><button type="button" data-a="tab" data-v="asg"'+(AD.tab==='asg'?' class="on"':'')+'>Assign</button></div><div id="abody"></div></div><div class="toast" id="toast" hidden></div>';
   admFill(true)}
 function admFill(full){var b=$('abody'),s=$('asub');if(!b||!AD.on)return;
   if(s)s.textContent='Cycles NOV.08 · NOV.09 · NOV.10 · '+ORD.length+' orders'+(AD.at?' · updated '+hhmm(AD.at):AD.loading?' · loading…':'');
@@ -614,8 +700,8 @@ $('adm').addEventListener('click',function(ev){var t=ev.target&&ev.target.closes
   if(a==='bk'){admView();return}
   if(a==='tab'){AD.tab=v;AD.ag=null;admView();return}
   if(a==='ag'){var q=String(v).split('|'),L=(AD.ag[q[0]]||[]).slice(),k=L.indexOf(q[1]);if(k>=0)L.splice(k,1);else L.push(q[1]);AD.ag[q[0]]=L;admFill();return}
-  if(a==='agdef'){AD.ag=JSON.parse(JSON.stringify(ASG0));admFill();toast('رجعت القيم الافتراضية · اضغط حفظ');return}
-  if(a==='agsave'){setAsg(AD.ag);AD.ag=asg();empBar();admFill();toast('✓ انحفظ التخصيص');return}
+  if(a==='agdef'){AD.ag=JSON.parse(JSON.stringify(ASG0));admFill();toast('Defaults loaded · tap Save');return}
+  if(a==='agsave'){setAsg(AD.ag);AD.ag=asg();empBar();admFill();toast('✓ Saved');return}
   if(a==='f'){AD.f=v;admFill();return}
   if(a==='open'){AD.open=AD.open===v?null:v;admFill();return}
   if(a==='mk'){admDo(v,false);return}
@@ -623,7 +709,16 @@ $('adm').addEventListener('click',function(ev){var t=ev.target&&ev.target.closes
 $('adm').addEventListener('input',function(ev){if(ev.target&&ev.target.id==='aq'){AD.q=ev.target.value;admFill()}});
 $('adm').addEventListener('submit',function(ev){ev.preventDefault();var id=ev.target&&ev.target.id;if(id==='lockf')unlock();else if(id==='pwf'&&AD.on)savePw()});
 $('scan').addEventListener('click',function(){setSec('ops');start()});
-$('empb').addEventListener('click',function(ev){if(ev.target&&ev.target.className==='ex'){setEmp(null);toast2('انتهت وردية الموظف · امسح بطاقة جديدة')}});
+$('empb').addEventListener('click',function(ev){if(ev.target&&ev.target.className==='ex'){setEmp(null);return}if(curEmp())stgOpen();else{setSec('ops');start()}});
+$('nstg').addEventListener('click',function(){if(curEmp())stgOpen();else{setSec('ops');start()}});
+$('nfab').addEventListener('click',function(){var s=curSel();setSec(s==='AWB'?'awb':'ops');start()});
+$('nrec').addEventListener('click',function(){var l=$('logc');if(l)l.scrollIntoView({behavior:'smooth',block:'start'})});
+$('nhome').addEventListener('click',function(){var h=$('home');if(h)h.scrollTop=0});
+$('bell').addEventListener('click',ntfOpen);
+$('stg').addEventListener('click',function(ev){var t=ev.target.closest&&ev.target.closest('[data-k]');if(!t)return;var k=t.getAttribute('data-k');if(k==='_back'){stgClose();return}if(k==='_end'){setEmp(null);stgClose();return}stgPick(k)});
+$('ntf').addEventListener('click',function(ev){var t=ev.target.closest&&ev.target.closest('[data-n]');if(!t)return;if(t.getAttribute('data-n')==='clr'){ls('ntf','[]');ntfOpen();return}$('ntf').hidden=true});
+(function(){var d=new Date(),D=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],e=$('tday');if(e)e.innerHTML=D[d.getDay()]+'<br>'+('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear()})();
+
 $('awb').addEventListener('click',function(){setSec('awb');start()});
 $('wood').addEventListener('click',function(){setSec('wood');start()});
 $('close').addEventListener('click',function(){fromCam=false;stop()});
@@ -637,7 +732,7 @@ window.addEventListener('online',function(){flush();pull()});
 /* the app went to the background: the camera closes */
 document.addEventListener('visibilitychange',function(){if(document.hidden){hidAt=Date.now();if(!$('cam').hidden){fromCam=false;stop()}}
   else if(AD.on&&hidAt&&Date.now()-hidAt>120000)admClose()});   /* the owner page locks itself after 2 minutes in the background */
-empBar();count(0);setQueue(queue());obHeal();flush();pulled=0;pull();setInterval(function(){if(!document.hidden){pulled=0;pull();flush()}},60000);
+empBar();bellUp();count(0);setQueue(queue());obHeal();flush();pulled=0;pull();setInterval(function(){if(!document.hidden){pulled=0;pull();flush()}},60000);
 if(testMode())$('mode').hidden=false;
 showLast();setTip();pull();
 /* load the reader early so the first scan is fast */
@@ -657,7 +752,7 @@ else{var q=new URLSearchParams(location.search).get('c');if(q){history.replaceSt
   if(!standalone&&!isIOS)b.hidden=false;
   window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;if(!standalone)b.hidden=false});
   b.addEventListener('click',function(){if(ev){ev.prompt();ev.userChoice.then(function(){b.hidden=true;ev=null});return}
-    ios.innerHTML='📲 عشان تثبّته: اضغط <b>⋮</b> فوق على اليمين في Chrome، بعدها <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>';ios.hidden=false;try{ios.scrollIntoView({block:'center'})}catch(x){}});
+    ios.innerHTML='📲 To install: tap <b>⋮</b> at the top right in Chrome, then <b>Install app</b> or <b>Add to Home screen</b>';ios.hidden=false;try{ios.scrollIntoView({block:'center'})}catch(x){}});
   window.addEventListener('appinstalled',function(){b.hidden=true;ios.hidden=true});
   if(!standalone&&isIOS)ios.hidden=false;})();
 </script>
