@@ -228,6 +228,16 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 #awb .tt b,#awb .tgo{color:#fff}
 #awb .tt em{color:rgba(255,255,255,.8)}
 .tgo svg{width:22px;height:22px;display:block}
+.tile.dim{opacity:.5}
+.tile.pick{opacity:1}
+.tgo .rd{width:26px;height:26px;border-radius:50%;border:2.5px solid currentColor;display:grid;place-items:center}
+.tile.pick .tgo .rd{background:#fff;border-color:#fff}
+.tile.pick .tgo .rd svg{width:16px;height:16px}
+#scan.pick .tgo .rd{color:var(--walnut)}
+#awb.pick .tgo .rd{color:#D7262E}
+#wood.pick .tgo .rd{background:var(--walnut);border-color:var(--walnut);color:#fff}
+.hint{margin:10px 18px 0;font-size:12px;font-weight:700;color:var(--mute)}
+
 #inst,#ios,#mode,#queue{margin-top:12px}
 #inst .dli{width:19px;height:23px;flex:none}
 .logc{margin:14px 14px 0}
@@ -314,6 +324,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
   <div class="hd"><div class="brow"><img class="logo" src="app-logo-128.png" alt=""><span class="bt"><b>MATEEN SCAN</b><small id="cyc">Cycles NOV.08 · NOV.09 · NOV.10</small></span><button type="button" class="bell" id="bell" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><i id="bellc" hidden>0</i></button></div>
     <div class="wg"><button type="button" class="sq empb" id="empb"></button>
       <button type="button" class="sq today" id="tdq"><span class="sqt"><small>Scan Done Today</small><b id="cnt">0</b></span><span class="sqb"><span class="dt" id="tday"></span><span class="pl">Days ›</span></span></button></div></div>
+  <div class="hint">Select what to scan, then tap the scan button below</div>
   <div class="tiles">
     <button type="button" class="tile main" id="scan"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V6a3 3 0 0 1 3-3h2M16 3h2a3 3 0 0 1 3 3v2M21 16v2a3 3 0 0 1-3 3h-2M8 21H6a3 3 0 0 1-3-3v-2M3 12h18"/></svg></span><span class="tt"><b>Scan Operations</b><em>Operation Barcodes</em></span><span class="tgo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></button>
     <button type="button" class="tile" id="awb"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 8V6a3 3 0 0 1 3-3h2M16 3h2a3 3 0 0 1 3 3v2M21 16v2a3 3 0 0 1-3 3h-2M8 21H6a3 3 0 0 1-3-3v-2"/><path d="M7.5 8v8M12 8v8M16.5 8v8" stroke-width="1.8"/></svg></span><span class="tt"><b>Scan BOLISA</b><em>Aramex Airwaybills</em></span><span class="tgo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></button>
@@ -849,10 +860,17 @@ $('adm').addEventListener('click',function(ev){var t=ev.target&&ev.target.closes
   if(a==='un'){admDo(v,true);return}});
 $('adm').addEventListener('input',function(ev){if(ev.target&&ev.target.id==='aq'){AD.q=ev.target.value;admFill()}});
 $('adm').addEventListener('submit',function(ev){ev.preventDefault();var id=ev.target&&ev.target.id;if(id==='lockf')unlock();else if(id==='pwf'&&AD.on)savePw()});
-$('scan').addEventListener('click',function(){if(curEmp()&&!grpOf(curSel()||'')){stgOpen();return}setSec('ops');start()});
+/* owner 05/12/2026: the three tiles only SELECT what to scan · the round scan button opens the camera for the selected one */
+function scanGo(m){if(m==='ops'&&curEmp()&&!grpOf(curSel()||'')){stgOpen();return}setSec(m);start()}
+var MODE=ls('mode')||'ops';
+function paintMode(){[['scan','ops'],['awb','awb'],['wood','wood']].forEach(function(x){var b=$(x[0]);if(!b)return;var on=MODE===x[1];b.classList.toggle('pick',on);b.classList.toggle('dim',!on);
+  var g=b.querySelector('.tgo');if(g)g.innerHTML='<span class="rd">'+(on?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'')+'</span>'})}
+function setMode(m){MODE=m;ls('mode',m);paintMode()}
+paintMode();
+$('scan').addEventListener('click',function(){setMode('ops')});
 $('empb').addEventListener('click',function(ev){if(ev.target&&ev.target.className==='ex'){setEmp(null);return}if(curEmp())stgOpen();else{setSec('ops');start()}});
 $('nstg').addEventListener('click',function(){if(curEmp())stgOpen();else{setSec('ops');start()}});
-$('nfab').addEventListener('click',function(){var s=curSel();if(curEmp()&&!grpOf(s||'')){stgOpen();return}setSec(s==='AWB'||s==='Shipping'?'awb':'ops');start()});
+$('nfab').addEventListener('click',function(){scanGo(MODE)});
 $('nrec').addEventListener('click',function(){var l=$('logc');if(l)l.scrollIntoView({behavior:'smooth',block:'start'})});
 $('nhome').addEventListener('click',function(){var h=$('home');if(h)h.scrollTop=0});
 $('bell').addEventListener('click',ntfOpen);
@@ -860,8 +878,8 @@ $('stg').addEventListener('click',function(ev){if(ev.target===$('stg')){stgClose
 $('ntf').addEventListener('click',function(ev){var t=ev.target.closest&&ev.target.closest('[data-n]');if(!t)return;if(t.getAttribute('data-n')==='clr'){ls('ntf','[]');ntfOpen();return}$('ntf').hidden=true});
 (function(){var d=new Date(),D=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],e=$('tday');if(e)e.innerHTML=D[d.getDay()]+'<br>'+('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear()})();
 
-$('awb').addEventListener('click',function(){setSec('awb');start()});
-$('wood').addEventListener('click',function(){setSec('wood');start()});
+$('awb').addEventListener('click',function(){setMode('awb')});
+$('wood').addEventListener('click',function(){setMode('wood')});
 $('close').addEventListener('click',function(){fromCam=false;stop()});
 $('logc').addEventListener('click',function(ev){var t=ev.target&&ev.target.closest?ev.target.closest('button.ub'):null;if(t)askUndo(t.getAttribute('data-c'))});
 $('res').addEventListener('click',function(ev){var t=ev.target&&ev.target.closest?ev.target.closest('button'):null,id=t&&t.id;
@@ -918,7 +936,7 @@ $('hist').addEventListener('click',function(ev){var t=ev.target.closest&&ev.targ
   if(!standalone&&isIOS)ios.hidden=false;})();
 
 /* owner 05/12/2026: the app updates itself · on open and when it comes back to the screen it asks the server for the newest page; if it is newer it reloads at once */
-var BUILD='20261205144804';
+var BUILD='20261205145319';
 (function(){var busy=0;function chk(){if(busy||!navigator.onLine)return;busy=1;
   fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){busy=0;var m=/var BUILD='(\d+)'/.exec(t);
     if(m&&m[1]!==BUILD&&+m[1]>+BUILD){var q=new URLSearchParams(location.search);q.set('b',m[1]);location.replace(location.pathname+'?'+q.toString())}}).catch(function(){busy=0})}
