@@ -284,7 +284,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
     <div class="cntw"><div><b id="cnt">0</b><small>DONE TODAY</small></div><div class="dt" id="tday"></div></div>
     <button type="button" class="empb" id="empb"></button></div>
   <div class="tiles">
-    <button type="button" class="tile main" id="scan"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V6a3 3 0 0 1 3-3h2M16 3h2a3 3 0 0 1 3 3v2M21 16v2a3 3 0 0 1-3 3h-2M8 21H6a3 3 0 0 1-3-3v-2M3 12h18"/></svg></span><span class="tt"><b>Scan operations</b><em>Operation Barcodes</em></span><span class="tgo">→</span></button>
+    <button type="button" class="tile main" id="scan"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V6a3 3 0 0 1 3-3h2M16 3h2a3 3 0 0 1 3 3v2M21 16v2a3 3 0 0 1-3 3h-2M8 21H6a3 3 0 0 1-3-3v-2M3 12h18"/></svg></span><span class="tt"><b>Scan Operations</b><em>Operation Barcodes</em></span><span class="tgo">→</span></button>
     <button type="button" class="tile" id="awb"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 8V6a3 3 0 0 1 3-3h2M16 3h2a3 3 0 0 1 3 3v2M21 16v2a3 3 0 0 1-3 3h-2M8 21H6a3 3 0 0 1-3-3v-2"/><path d="M7.5 8v8M12 8v8M16.5 8v8" stroke-width="1.8"/></svg></span><span class="tt"><b>Scan BOLISA</b><em>Aramex Airwaybills</em></span><span class="tgo">→</span></button>
     <button type="button" class="tile" id="wood"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 8V6a3 3 0 0 1 3-3h2M16 3h2a3 3 0 0 1 3 3v2M21 16v2a3 3 0 0 1-3 3h-2M8 21H6a3 3 0 0 1-3-3v-2"/><rect x="7" y="7.5" width="10" height="3" rx=".6"/><rect x="7" y="13.5" width="10" height="3" rx=".6"/></svg></span><span class="tt"><b>Wood check</b><em>Board receiving</em></span><span class="tgo">→</span></button>
   </div>
@@ -481,7 +481,7 @@ function showDone(p,msg,h,k){shown=p.code;scr(k||'ok',h||'Task done',p,msg,{prog
 /* one scan in «Scan BOLISA»: only an Aramex waybill number of a running cycle is accepted.
    One waybill covers all the order's boxes, so every scan marks the next box (W1, W2 …) until all are scanned (owner 29/11/2026). */
 function handleAwb(raw){var t=String(raw||'').trim().replace(/\s+/g,'');
-  if(!/^\d{10,12}$/.test(t)){beep(false);wrongSec('Scan BOLISA',parse(t)?'This is a stage code · scan it from Scan operations.':isWood(t.toUpperCase())?'This is a wood board code · scan it from Wood check.':'This is not an Aramex waybill barcode.');return}
+  if(!/^\d{10,12}$/.test(t)){beep(false);wrongSec('Scan BOLISA',parse(t)?'This is a stage code · scan it from Scan Operations.':isWood(t.toUpperCase())?'This is a wood board code · scan it from Wood check.':'This is not an Aramex waybill barcode.');return}
   var a=AWB[t];if(!a){beep(false);note('bad','BOLISA not found',null,'Waybill '+t+' is not in the running cycles.');return}
   var no=a[0],n=a[1],L=slog(),d=(DONE&&DONE.d&&DONE.d[no])||{},k;
   for(k=1;k<=n;k++){if(!d['W'+k]&&active(L,no+'.W'+k)<0)break}
@@ -496,13 +496,13 @@ function woodGot(cy){var G={},k,L=slog(),i,x,q;if(DONE&&DONE.d)for(k in DONE.d)i
   var n=0,d=0;for(k in BOARDS)if(BOARDS[k][0]===cy){n++;if(G[k])d++}return {d:d,n:n}}
 function woodMsg(no){var b=BOARDS[no];if(!b)return '';var g=woodGot(b[0]);return b[2]+' · '+WDT[b[1]]+' · '+b[3]+'/'+b[4]+'  —  received '+g.d+' of '+g.n+' boards · '+b[0]}
 function handleWood(raw){var t=String(raw||'').trim().toUpperCase().replace(/\s+/g,'');
-  if(!isWood(t)){beep(false);wrongSec('Wood check',parse(t)?'This is a stage code · scan it from Scan operations.':/^\d{10,12}$/.test(t)?'This is a waybill code · scan it from Scan BOLISA.':'This is not a wood board barcode.');return}
+  if(!isWood(t)){beep(false);wrongSec('Wood check',parse(t)?'This is a stage code · scan it from Scan Operations.':/^\d{10,12}$/.test(t)?'This is a waybill code · scan it from Scan BOLISA.':'This is not a wood board barcode.');return}
   if(!BOARDS[t]){beep(false);note('bad','Board not found',null,'Board '+t+' is not in the wood list.');return}
   handle(t+'.RC','wood')}
 /* one scan in «Scan operations»: only task codes ORDER.STAGE are accepted */
-function handle(raw,via){var p=parse(raw);if(!p){beep(false);wrongSec('Scan operations',isWood(String(raw||'').trim().toUpperCase())?'This is a wood board code · scan it from Wood check.':/^\d{10,12}$/.test(String(raw||'').trim())?'This is a waybill code · scan it from Scan BOLISA.':'This is not a stage code.');return}
-  if(!via&&p.st==='RC'){beep(false);wrongSec('Scan operations','This is a wood board code · scan it from Wood check.');return}
-  if(!via&&/^W\d$/.test(p.st)){beep(false);wrongSec('Scan operations','Waybill boxes are scanned from Scan BOLISA.');return}
+function handle(raw,via){var p=parse(raw);if(!p){beep(false);wrongSec('Scan Operations',isWood(String(raw||'').trim().toUpperCase())?'This is a wood board code · scan it from Wood check.':/^\d{10,12}$/.test(String(raw||'').trim())?'This is a waybill code · scan it from Scan BOLISA.':'This is not a stage code.');return}
+  if(!via&&p.st==='RC'){beep(false);wrongSec('Scan Operations','This is a wood board code · scan it from Wood check.');return}
+  if(!via&&/^W\d$/.test(p.st)){beep(false);wrongSec('Scan Operations','Waybill boxes are scanned from Scan BOLISA.');return}
   if(!empOk(p))return;
   var L=slog(),i=active(L,p.code);
   if(testMode()){
@@ -572,7 +572,7 @@ function flash(k,h,p,msg){if(k==='wait')return;var f=$('flash');if(!f){f=el('div
   try{if(navigator.vibrate)navigator.vibrate(k==='ok'?60:[90,60,90])}catch(e){}
   clearTimeout(flash.t);flash.t=setTimeout(function(){f.hidden=true},k==='ok'?1100:2200);
   showLast();setTimeout(function(){busy=false},k==='ok'?250:900)}
-function route(t){if(isEmp(t)){if(SEC==='wood'){beep(false);wrongSec('Wood check','The ID card is scanned from Scan operations or Scan BOLISA.');return}handleEmp(t);return}if(SEC==='awb')handleAwb(t);else if(SEC==='wood')handleWood(t);else handle(t)}
+function route(t){if(isEmp(t)){if(SEC==='wood'){beep(false);wrongSec('Wood check','The ID card is scanned from Scan Operations or Scan BOLISA.');return}handleEmp(t);return}if(SEC==='awb')handleAwb(t);else if(SEC==='wood')handleWood(t);else handle(t)}
 /* decoders: the phone's own BarcodeDetector (Android Chrome) + zxing-cpp (wasm) for iPhone and as a second try; jsQR (plain JS) if the wasm reader cannot load.
    Every reader returns a list of {t:text, p:[4 corners]} in the pixels of the picture it was given, so a tap can be matched to one code. */
 /* owner 29/11/2026: each section reads only its own barcode · «Scan operations» = our QR task codes (ORDER.STAGE) · «Scan BOLISA» = the Aramex waybill barcode (Code 128) */
