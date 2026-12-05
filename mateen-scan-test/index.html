@@ -864,6 +864,13 @@ else{var q=new URLSearchParams(location.search).get('c');if(q){history.replaceSt
     ios.innerHTML='📲 To install: tap <b>⋮</b> at the top right in Chrome, then <b>Install app</b> or <b>Add to Home screen</b>';ios.hidden=false;try{ios.scrollIntoView({block:'center'})}catch(x){}});
   window.addEventListener('appinstalled',function(){b.hidden=true;ios.hidden=true});
   if(!standalone&&isIOS)ios.hidden=false;})();
+
+/* owner 05/12/2026: the app updates itself · on open and when it comes back to the screen it asks the server for the newest page; if it is newer it reloads at once */
+var BUILD='20261205142301';
+(function(){var busy=0;function chk(){if(busy||!navigator.onLine)return;busy=1;
+  fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){busy=0;var m=/var BUILD='(\d+)'/.exec(t);
+    if(m&&m[1]!==BUILD&&+m[1]>+BUILD){var q=new URLSearchParams(location.search);q.set('b',m[1]);location.replace(location.pathname+'?'+q.toString())}}).catch(function(){busy=0})}
+  setTimeout(chk,1500);document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()})})();
 </script>
 </body>
 </html>
