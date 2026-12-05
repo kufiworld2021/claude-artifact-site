@@ -215,6 +215,9 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .empb .ex{position:absolute;top:10px;right:10px;font-size:11px;font-weight:800;padding:5px 9px;border-radius:99px;background:rgba(255,255,255,.14);color:#fff}
 .sq.today{background:var(--sand);color:var(--walnut)}
 .sq.today .sqt b{font-size:36px;line-height:1}
+.sq.today .sqt{transition:background .3s}
+.sq.today.has .sqt{background:#2E8B57}
+.sq.today.has .sqt small{color:rgba(255,255,255,.85)}
 .sq.today .dt{font-size:11.5px;font-weight:700;line-height:1.25;text-align:left;color:var(--walnut)}
 /* owner 05/12/2026: Scan BOLISA is Aramex red */
 #awb{background:#D7262E;border-color:#D7262E;box-shadow:0 8px 18px rgba(215,38,46,.25)}
@@ -349,7 +352,7 @@ function el(t,c){var e=document.createElement(t);if(c)e.className=c;return e}
 function gas(){return !!(window.google&&google.script&&google.script.run)}
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function today(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
-function count(add){var k='cnt.'+today(),n=Math.max(0,+(ls(k)||0)+(add||0));if(add)ls(k,String(n));$('cnt').textContent=n}
+function count(add){var k='cnt.'+today(),n=Math.max(0,+(ls(k)||0)+(add||0));if(add)ls(k,String(n));$('cnt').textContent=n;var q=$('tdq');if(q)q.classList.toggle('has',n>0)}/* owner 05/12/2026: dark while 0 · green from the first scan */
 function queue(){try{return JSON.parse(ls('queue')||'[]')}catch(e){return []}}
 function setQueue(q){ls('queue',JSON.stringify(q));$('queue').textContent=q.length?q.length+' update(s) saved on this phone · sending when online':''}
 function parse(t){t=String(t||'').trim().toUpperCase().replace(/\s+/g,'');var m=/^([A-Z0-9-]+)\.([A-Z0-9]{1,3})$/.exec(t);return m?{code:t,no:m[1],st:m[2]}:null}
@@ -906,7 +909,7 @@ $('hist').addEventListener('click',function(ev){var t=ev.target.closest&&ev.targ
   if(!standalone&&isIOS)ios.hidden=false;})();
 
 /* owner 05/12/2026: the app updates itself · on open and when it comes back to the screen it asks the server for the newest page; if it is newer it reloads at once */
-var BUILD='20261205142825';
+var BUILD='20261205143141';
 (function(){var busy=0;function chk(){if(busy||!navigator.onLine)return;busy=1;
   fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){busy=0;var m=/var BUILD='(\d+)'/.exec(t);
     if(m&&m[1]!==BUILD&&+m[1]>+BUILD){var q=new URLSearchParams(location.search);q.set('b',m[1]);location.replace(location.pathname+'?'+q.toString())}}).catch(function(){busy=0})}
