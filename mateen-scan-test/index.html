@@ -252,7 +252,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .nb .fab{width:62px;height:62px;border-radius:50%;background:var(--copper);color:#fff;display:grid;place-items:center;margin-top:-34px;border:5px solid var(--ivory);box-shadow:0 8px 18px rgba(94,61,39,.28);min-width:0}
 .nb .fab svg{width:27px;height:27px}
 /* notifications page */
-#ntf,#hist,#prg{background:var(--ivory);color:var(--ink);overflow-y:auto;direction:ltr}
+#ntf,#hist,#prg,#psd{background:var(--ivory);color:var(--ink);overflow-y:auto;direction:ltr}
 .hr{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 14px;margin-bottom:8px}
 .hr .d b{display:block;font-size:14.5px}.hr .d small{display:block;font-size:11px;color:var(--mute)}
 .hr .n{margin-left:auto;text-align:right}.hr .n b{display:block;font-size:20px;font-weight:800;color:var(--walnut)}.hr .n small{display:block;font-size:10.5px;color:var(--mute)}
@@ -322,6 +322,13 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .awx{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
 .awx div{background:rgba(255,255,255,.14);border-radius:12px;padding:8px 6px;text-align:center}
 .awx small{display:block;font-size:10.5px;font-weight:700;opacity:.85}.awx b{font-size:18px;font-weight:800}.awx span{font-size:11px;font-weight:700;opacity:.85;margin-left:2px}
+.pr{cursor:pointer}
+.sg2.no{color:#C8742F}
+.sl{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:7px}
+.sl .dt2{width:22px;height:22px;border-radius:50%;border:2px solid #C8742F;display:grid;place-items:center;flex:none;font-size:12px;font-weight:800;color:#fff}
+.sl.ok .dt2{background:#2E8B57;border-color:#2E8B57}
+.sl .sn b{display:block;font-size:14.5px;font-weight:800;letter-spacing:.02em}.sl .sn small{display:block;font-size:11px;color:var(--mute)}
+.sl .sw2{margin-left:auto;text-align:right;flex:none}.sl .sw2 b{display:block;font-size:13px}.sl .sw2 small{display:block;font-size:10.5px;color:var(--mute)}
 .spt .bk{width:42px;height:42px;min-height:42px;padding:0;border-radius:50%;background:#1E1A17;color:#fff;display:grid;place-items:center}
 .spt .bk svg{width:22px;height:22px}
 .spt button{min-height:40px;padding:0 6px;font-weight:700;color:var(--walnut)}
@@ -382,6 +389,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 <section id="ntf" class="full" hidden></section>
 <section id="hist" class="full" hidden></section>
 <section id="prg" class="full" hidden></section>
+<section id="psd" class="full" hidden></section>
 <section id="cam" class="full" hidden><video id="v" playsinline muted></video><canvas id="ov"></canvas>
   <div class="camh"><button id="close" type="button" aria-label="Back">←</button><span><span id="camsec">OPERATIONS</span><span id="camemp"></span></span></div>
   <div class="camb"><div class="tip" id="tip"></div><div class="lastc" id="lastc2"></div></div>
@@ -989,14 +997,14 @@ function histOpen(){var P={},A={},k,i,live=ROWS.length>0;
 var PGR=[['Cutting',['C1','C2','C3']],['Drilling',['D1']],['Balancing',['B1','B2','B3']],['Shoreet',['S1','S2','S3']],['Extras',['BIT','IK','LD','ACC']],['Packing',['K1','K2','K3','PKG']]];
 function ring(p,wh){var L=2*Math.PI*22,col=wh?'#fff':p>=75?'#6F7D5B':p>=40?'#C8742F':'#C9AF96';return '<svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="22" fill="none" stroke="'+(wh?'rgba(255,255,255,.28)':'#ECE6DC')+'" stroke-width="6"/>'+(p>0?'<circle cx="28" cy="28" r="22" fill="none" stroke="'+col+'" stroke-width="6" stroke-linecap="round" stroke-dasharray="'+(L*p/100).toFixed(1)+' '+L.toFixed(1)+'" transform="rotate(-90 28 28)"/>':'')+'<text x="28" y="32" text-anchor="middle" font-size="11.5" font-weight="800" fill="'+(wh?'#fff':'#3B2A1E')+'">'+p+'%</text></svg>'}
 function progPaint(){var D={},n=0,d=0;
-  ROWS.slice().sort(function(a,b){return Date.parse(a.t)-Date.parse(b.t)}).forEach(function(r){var m=D[r.order]=D[r.order]||{};if(r.status==='done')m[r.stage]=1;else delete m[r.stage]});
+  PDI={};ROWS.slice().sort(function(a,b){return Date.parse(a.t)-Date.parse(b.t)}).forEach(function(r){var m=D[r.order]=D[r.order]||{},q=PDI[r.order]=PDI[r.order]||{};if(r.status==='done'){m[r.stage]=1;q[r.stage]={t:Date.parse(r.t),w:r.w,by:r.by}}else{delete m[r.stage];delete q[r.stage]}});PD=D;
   if(!ROWS.length&&DONE&&DONE.d)D=DONE.d;
   function pc(k){var need=0,ok=0;ORD.forEach(function(o){var st=k[1].filter(function(s){return o.ap.indexOf(s)>=0});if(!st.length)return;need++;if(st.every(function(s){return D[o.no]&&D[o.no][s]}))ok++});return {p:need?Math.round(ok*100/need):0,ok:ok,need:need}}
   ORD.forEach(function(o){o.ap.forEach(function(s){n++;if(D[o.no]&&D[o.no][s])d++})});var all=n?Math.round(d*100/n):0;
   var cy=ORD.map(function(o){return o.cy}).filter(function(c,i,s){return c&&s.indexOf(c)===i}).join(' · ');
   $('prg').innerHTML='<div class="sp"><div class="spt"><button type="button" data-g="x" class="bk" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><span>Stages</span><span style="width:42px"></span></div>'
    +'<div class="pgc"><div class="r"><b>'+esc(cy||'Cycle')+'</b><span>'+all+'%</span></div><div class="bar2"><i style="width:'+all+'%"></i></div><small>'+ORD.length+' orders · '+d+' / '+n+' stage scans'+(ROWS.length?'':' · loading…')+'</small></div>'
-   +PGR.map(function(g){return '<div class="sg2">'+g[0].toUpperCase()+'</div><div class="pgg">'+g[1].map(function(x){var k=skKey(x);if(!k)return '';var r=pc(k);return '<div class="pr">'+ring(r.p)+'<b>'+k[0]+'</b><small>'+esc(k[2])+'</small><em><b>'+r.ok+'</b> / '+r.need+' orders</em></div>'}).join('')+'</div>'}).join('')+awbCard(D)+'</div>';
+   +PGR.map(function(g){return '<div class="sg2">'+g[0].toUpperCase()+'</div><div class="pgg">'+g[1].map(function(x){var k=skKey(x);if(!k)return '';var r=pc(k);return '<div class="pr" data-s="'+k[0]+'">'+ring(r.p)+'<b>'+k[0]+'</b><small>'+esc(k[2])+'</small><em><b>'+r.ok+'</b> / '+r.need+' orders</em></div>'}).join('')+'</div>'}).join('')+awbCard(D)+'</div>';
   $('prg').hidden=false}
 /* owner 05/12/2026: shipping gets its own red card, like an Aramex waybill */
 /* owner 05/12/2026: waybill boxes by what is inside · W1 TAB · W2 BODY · W3 PKG · the rest are extra boxes */
@@ -1011,6 +1019,18 @@ function awbCard(D){var on=0,need=0,bx=0,bd=0,B={},ORDR=['TAB','BODY','PKG','FUL
    +'<div class="awx">'+ks.map(function(s){var b=B[s];return '<div><small>'+s+'</small><b>'+b.d+'</b><span>/ '+b.n+'</span></div>'}).join('')+'</div></div>'}
 function progOpen(){progPaint();$('prg').scrollTop=0;fetch(READ_API+'?rows=1').then(function(r){return r.json()}).then(function(j){if(j&&j.ok&&j.rows){ROWS=j.rows;if(!$('prg').hidden)progPaint()}}).catch(function(){})}
 $('prg').addEventListener('click',function(ev){var t=ev.target.closest&&ev.target.closest('[data-g]');if(t)$('prg').hidden=true});
+/* owner 05/12/2026: tap a stage → every order of the cycle for it · not done first, then done (with time and worker) */
+var PD={},PDI={};
+function stageList(key){var k=skKey(key);if(!k)return;var N=[],Y=[];
+  ORD.forEach(function(o){var st=k[1].filter(function(s){return o.ap.indexOf(s)>=0});if(!st.length)return;var ok=st.every(function(s){return PD[o.no]&&PD[o.no][s]});(ok?Y:N).push({o:o,i:(PDI[o.no]||{})[st[st.length-1]]})});
+  function row(x,done){var o=x.o,i=x.i,w=i&&EMP[i.w]?EMP[i.w][0]:'';return '<div class="sl'+(done?' ok':'')+'"><span class="dt2">'+(done?'✓':'')+'</span><span class="sn"><b>'+esc(o.no)+'</b><small>'+esc(o.sku+' · '+o.size+' · '+o.body+' · '+o.city)+'</small></span>'+(done&&i?'<span class="sw2"><b>'+hhmm(i.t)+'</b><small>'+esc((dm(i.t))+(w?' · '+w:''))+'</small></span>':'')+'</div>'}
+  $('psd').innerHTML='<div class="sp"><div class="spt"><button type="button" data-q="x" class="bk" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><span>'+k[0]+' · '+esc(k[2])+'</span><span style="width:42px"></span></div>'
+   +'<div class="pgc"><div class="r"><b>'+Y.length+' / '+(Y.length+N.length)+' orders done</b><span>'+((Y.length+N.length)?Math.round(Y.length*100/(Y.length+N.length)):0)+'%</span></div></div>'
+   +'<div class="sg2 no">NOT DONE · '+N.length+'</div>'+(N.length?N.map(function(x){return row(x,0)}).join(''):'<div class="spe">All orders are done ✓</div>')
+   +'<div class="sg2">DONE · '+Y.length+'</div>'+(Y.length?Y.sort(function(a,b){return ((b.i&&b.i.t)||0)-((a.i&&a.i.t)||0)}).map(function(x){return row(x,1)}).join(''):'<div class="spe">Nothing done yet</div>')+'</div>';
+  $('psd').hidden=false;$('psd').scrollTop=0}
+$('prg').addEventListener('click',function(ev){var c=ev.target.closest&&ev.target.closest('[data-s]');if(c)stageList(c.getAttribute('data-s'))});
+$('psd').addEventListener('click',function(ev){var c=ev.target.closest&&ev.target.closest('[data-q]');if(c)$('psd').hidden=true});
 $('tdq').addEventListener('click',function(){histOpen();Promise.all([fetch(READ_API+'?rows=1').then(function(r){return r.json()}).then(function(j){if(j&&j.ok&&j.rows)ROWS=j.rows}),fetch(READ_API+'?att=1').then(function(r){return r.json()}).then(function(a){if(a&&a.ok&&a.att)ATTROWS=a.att})].map(function(p){return p.catch(function(){})})).then(function(){if(!$('hist').hidden)histOpen()})});
 $('hist').addEventListener('click',function(ev){var t=ev.target.closest&&ev.target.closest('[data-h]');if(t)$('hist').hidden=true});
 })();
@@ -1035,7 +1055,7 @@ $('hist').addEventListener('click',function(ev){var t=ev.target.closest&&ev.targ
   if(!standalone&&isIOS)ios.hidden=false;})();
 
 /* owner 05/12/2026: the app updates itself · on open and when it comes back to the screen it asks the server for the newest page; if it is newer it reloads at once */
-var BUILD='20261205155308';
+var BUILD='20261205160254';
 (function(){var busy=0;function chk(){if(busy||!navigator.onLine)return;busy=1;
   fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){busy=0;var m=/var BUILD='(\d+)'/.exec(t);
     if(m&&m[1]!==BUILD&&+m[1]>+BUILD){var q=new URLSearchParams(location.search);q.set('b',m[1]);location.replace(location.pathname+'?'+q.toString())}}).catch(function(){busy=0})}
