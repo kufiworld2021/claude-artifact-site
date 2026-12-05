@@ -410,9 +410,9 @@ function punch(c,kind){if(!c)return;var A=attL(),d=today(),r=(A[d]=A[d]||{})[c]=
 var ATT_SYNC=true;/* the sheet saves punches on its «الحضور» tab (Apps Script v2, 05/12/2026) */
 function sendAtt(c,kind,at){if(!ATT_SYNC||testMode()||gas())return;try{fetch(API,{method:'POST',body:JSON.stringify({action:'att',card:c,name:EMP[c][0],kind:kind,at:new Date(at).toISOString(),device:(curEmp()?curEmp()+' '+EMP[curEmp()][0]+' · ':'')+(navigator.userAgent||'').slice(0,50)})}).catch(function(){})}catch(e){}}
 function clock(c){var A=attL(),d=today(),r=(A[d]=A[d]||{})[c]=A[d][c]||{},now=Date.now(),n=EMP[c][0];
-  if(!r.i){r.i=now;ls('att',JSON.stringify(A));sendAtt(c,'in',now);beep(true);note('ok','IN · '+n,null,'Start time '+hhmm(now)+' saved.','⏱');return}
-  if(now-r.i<30*60000&&!r.o){beep(false);note('warn','Already in · '+n,null,n+' came in at '+hhmm(r.i)+'.','⏱');return}
-  r.o=now;ls('att',JSON.stringify(A));sendAtt(c,'out',now);beep(true);note('ok','OUT · '+n,null,'In '+hhmm(r.i)+' · Out '+hhmm(now)+' saved.','⏱')}
+  if(!r.i){r.i=now;ls('att',JSON.stringify(A));sendAtt(c,'in',now);beep(true);note('ok','STARTED · '+n,null,'Started work at '+hhmm(now)+'.','⏱');return}
+  if(now-r.i<30*60000&&!r.o){beep(false);note('warn','Already working · '+n,null,n+' started at '+hhmm(r.i)+'.','⏱');return}
+  r.o=now;ls('att',JSON.stringify(A));sendAtt(c,'out',now);beep(true);note('ok','STOPPED · '+n,null,'Start '+hhmm(r.i)+' · Stop '+hhmm(now)+'.','⏱')}
 function inAt(c){var r=(attL()[today()]||{})[c];return r&&r.i?hhmm(r.i):''}
 function curFor(){var e=empRec();return e?(e.f&&EMP[e.f]?e.f:e.c):null}
 function defFor(c,key){var g=grpOf(key),L=g?grpWho(g):(asg()[key]||[]);return L.length?'MT-EMP-'+L[0]:c}
@@ -424,7 +424,7 @@ function whoOf(key){return (asg()[key]||[]).map(function(id){var e=EMP['MT-EMP-'
 function left(k){var D=(DONE&&DONE.d)||{},n=0;ORD.forEach(function(o){var need=k[1].filter(function(st){return o.ap.indexOf(st)>=0});if(!need.length)return;if(need.some(function(st){return !(D[o.no]&&D[o.no][st])}))n++});return n}
 /* owner 05/12/2026: the ID card is a square widget · dark top, coloured bottom */
 function empBar(){var b=$('empb');if(!b)return;var c=curEmp(),sel=curSel(),ship=MODE==='awb',fo=ship?c:curFor(),sg=grpOf(sel||'');b.className='sq empb'+(c?' on':'')+(c&&ship?' ship':'');/* owner 05/12/2026: with Scan BOLISA selected the card shows Shipping */
-  if(c){b.innerHTML='<span class="sqt"><span class="av">'+initials(EMP[c][0])+'</span><b>'+esc(EMP[c][0])+'</b><small>'+(inAt(c)?'In '+inAt(c):'')+(fo&&fo!==c?(inAt(c)?' · ':'')+'for '+esc(EMP[fo][0]):'')+'</small></span>'
+  if(c){b.innerHTML='<span class="sqt"><span class="av">'+initials(EMP[c][0])+'</span><b>'+esc(EMP[c][0])+'</b><small>'+(inAt(c)?'Start '+inAt(c):'')+(fo&&fo!==c?(inAt(c)?' · ':'')+'for '+esc(EMP[fo][0]):'')+'</small></span>'
     +'<span class="sqb"><span class="op">'+(ship?'Shipping':sg?esc(sg[0]):'Choose operation')+'</span></span><span class="ex">✕ End</span>'}
   else b.innerHTML='<span class="sqt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="12" r="2.3"/><path d="M14 10h4M14 14h3"/></svg><b>Scan your<br>ID card</b></span><span class="sqb"><span class="op">Tap to start</span><span class="pl">ID</span></span>';
   var h=$('camemp');if(h)h.textContent=c?' · '+EMP[c][0]+(sg?' · '+sg[0]:''):'';if(typeof MODE!=='undefined')paintMode()}
@@ -447,7 +447,7 @@ function stgOpen(){var c=curEmp();if(!c){note('bad','Scan your ID card first',nu
    +'<label class="shq" for="stgsel">Operation</label>'
    +'<div class="dd"><select id="stgsel">'+(first?'':'<option value="" selected disabled>Choose operation</option>')+GRP.map(op).join('')+'</select><span class="ddc">▾</span></div>'
    +(isSup(c)?'<label class="shq" for="stgwho">Worker</label><div class="dd"><select id="stgwho">'+Object.keys(EMP).map(function(id){return '<option value="'+id+'">'+esc(EMP[id][0]+(id===c?'  (me)':'')+' · '+EMP[id][1])+'</option>'}).join('')+'</select><span class="ddc">▾</span></div>':'')
-   +'<button type="button" class="shgo" data-k="_go">✓ Save</button><button type="button" class="shat" data-k="_att">⏱ Workers attendance · scan their ID cards</button></div>';
+   +'<button type="button" class="shgo" data-k="_go">✓ Save</button><button type="button" class="shat" data-k="_att">⏱ Start / stop work · scan worker ID</button></div>';
   if(first)$('stgsel').value=first;
   var wh=$('stgwho');if(wh){wh.value=(sel&&curFor())||defFor(c,first||'');if(!wh.value)wh.value=c}
   /* choosing does not open the camera · Save closes the list, then the worker taps «Scan operations» */
@@ -937,13 +937,13 @@ var ROWS=[],ATTROWS=[];
 function dmy(k){var a=k.split('-');return ('0'+a[2]).slice(-2)+'/'+('0'+a[1]).slice(-2)+'/'+a[0]}
 function attAll(){var A=JSON.parse(JSON.stringify(attL()));ATTROWS.forEach(function(r){var t=new Date(r.t);if(isNaN(t)||!EMP[r.card])return;var d=t.getFullYear()+'-'+(t.getMonth()+1)+'-'+t.getDate(),x=(A[d]=A[d]||{})[r.card]=A[d][r.card]||{},ms=+t;if(r.kind==='out'){if(!x.o||ms>x.o)x.o=ms}else{if(!x.i||ms<x.i)x.i=ms}});return A}
 function attRows(d){var R=attAll()[d]||{},ks=Object.keys(R).filter(function(c){return EMP[c]}).sort(function(a,b){return (R[a].i||0)-(R[b].i||0)});if(!ks.length)return '';
-  return '<div class="att">'+ks.map(function(c){var r=R[c];return '<div><b>'+esc(EMP[c][0])+'</b><span>In '+(r.i?hhmm(r.i):'—')+'</span><span>Out '+(r.o?hhmm(r.o):'—')+'</span></div>'}).join('')+'</div>'}
+  return '<div class="att">'+ks.map(function(c){var r=R[c];return '<div><b>'+esc(EMP[c][0])+'</b><span>Start '+(r.i?hhmm(r.i):'—')+'</span><span>Stop '+(r.o?hhmm(r.o):'—')+'</span></div>'}).join('')+'</div>'}
 function histOpen(){var P={},A={},k,i,live=!testMode()&&ROWS.length;
   try{Object.keys(attAll()).forEach(function(d){if(!(d in P))P[d]=+(ls('cnt.'+d)||0)})}catch(e){}
   try{for(i=0;i<localStorage.length;i++){k=localStorage.key(i);if(k&&k.indexOf('cnt.')===0)P[k.slice(4)]=+localStorage.getItem(k)||0}}catch(e){}
   if(live)ROWS.forEach(function(r){if(r.status!=='done')return;var t=new Date(r.t);if(isNaN(t))return;var d=t.getFullYear()+'-'+(t.getMonth()+1)+'-'+t.getDate();A[d]=(A[d]||0)+1});
   var days=Object.keys(P).concat(Object.keys(A)).filter(function(d,j,s){return s.indexOf(d)===j}).sort(function(a,b){return new Date(b.replace(/-/g,'/'))-new Date(a.replace(/-/g,'/'))}),W=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],td=today();
-  $('hist').innerHTML='<div class="sp"><div class="spt"><button type="button" data-h="x">← Back</button><span>Scans &amp; attendance</span><span style="width:60px"></span></div>'
+  $('hist').innerHTML='<div class="sp"><div class="spt"><button type="button" data-h="x">← Back</button><span>Scans &amp; work times</span><span style="width:60px"></span></div>'
    +'<div class="hh"><span>THIS PHONE</span>'+(live?'<span>ALL PHONES</span>':'')+'</div>'
    +(days.length?days.map(function(d){var w=W[new Date(d.replace(/-/g,'/')).getDay()];return '<div class="hr'+(d===td?' td':'')+'"><span class="d"><b>'+dmy(d)+'</b><small>'+w+(d===td?' · today':'')+'</small></span>'
      +'<span class="n"><b>'+(P[d]||0)+'</b><small>scans</small></span>'+(live?'<span class="n"><b>'+(A[d]||0)+'</b><small>scans</small></span>':'')+'</div>'+attRows(d)}).join(''):'<div class="spe">No scans yet</div>')
@@ -973,7 +973,7 @@ $('hist').addEventListener('click',function(ev){var t=ev.target.closest&&ev.targ
   if(!standalone&&isIOS)ios.hidden=false;})();
 
 /* owner 05/12/2026: the app updates itself · on open and when it comes back to the screen it asks the server for the newest page; if it is newer it reloads at once */
-var BUILD='20261205152147';
+var BUILD='20261205152224';
 (function(){var busy=0;function chk(){if(busy||!navigator.onLine)return;busy=1;
   fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){busy=0;var m=/var BUILD='(\d+)'/.exec(t);
     if(m&&m[1]!==BUILD&&+m[1]>+BUILD){var q=new URLSearchParams(location.search);q.set('b',m[1]);location.replace(location.pathname+'?'+q.toString())}}).catch(function(){busy=0})}
