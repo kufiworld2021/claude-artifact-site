@@ -329,6 +329,11 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .sg2.no{color:#C8742F}
 .awbc{cursor:pointer}
 .awp{border-color:#E41E26}
+.sl.mkc{background:#111;border-color:#111;color:#fff}
+.sl.mkc .sn small,.sl.mkc .sw2 small{color:rgba(255,255,255,.7)}
+.sl.mkc .mk{background:#fff;color:#111}
+.sl.mkc .bx{border-color:#fff;color:#fff}.sl.mkc .bx.y{background:#fff;color:#111}
+.sl.mkc .dt2{border-color:#fff}
 .mkr{display:flex;align-items:center;gap:10px;background:#111;border-radius:12px;padding:9px 12px;margin-top:12px}
 .mkr .mk{margin:0;background:#fff;color:#111}
 .mkr span{font-size:12.5px;font-weight:700}.mkr b{font-size:14px;font-weight:800}
@@ -1039,7 +1044,7 @@ $('prg').addEventListener('click',function(ev){var t=ev.target.closest&&ev.targe
 var PD={},PDI={};
 function stageList(key){var k=skKey(key);if(!k)return;var N=[],Y=[];
   ORD.forEach(function(o){var st=k[1].filter(function(s){return o.ap.indexOf(s)>=0});if(!st.length)return;var ok=st.every(function(s){return PD[o.no]&&PD[o.no][s]});(ok?Y:N).push({o:o,i:(PDI[o.no]||{})[st[st.length-1]]})});
-  function row(x,done){var o=x.o,i=x.i,w=i&&EMP[i.w]?EMP[i.w][0]:'';return '<div class="sl'+(done?' ok':'')+'"><span class="dt2">'+(done?'✓':'')+'</span><span class="sn"><b>'+esc(o.no)+(/makk?ah|مكة/i.test(o.city)?'<i class="mk">MAKKAH DELIVERY</i>':'')+'</b><small>'+esc(o.sku+' · '+o.size+' · '+o.body+' · '+o.city)+'</small></span>'+(done&&i?'<span class="sw2"><b>'+hhmm(i.t)+'</b><small>'+esc((dm(i.t))+(w?' · '+w:''))+'</small></span>':'')+'</div>'}
+  function row(x,done){var o=x.o,i=x.i,w=i&&EMP[i.w]?EMP[i.w][0]:'';return '<div class="sl'+(done?' ok':'')+(isMk(o)?' mkc':'')+'"><span class="dt2">'+(done?'✓':'')+'</span><span class="sn"><b>'+esc(o.no)+(isMk(o)?'<i class="mk">MAKKAH DELIVERY</i>':'')+'</b><small>'+esc(o.sku+' · '+o.size+' · '+o.body+' · '+o.city)+'</small></span>'+(done&&i?'<span class="sw2"><b>'+hhmm(i.t)+'</b><small>'+esc((dm(i.t))+(w?' · '+w:''))+'</small></span>':'')+'</div>'}
   $('psd').innerHTML='<div class="sp"><div class="spt"><button type="button" data-q="x" class="bk" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><span>'+k[0]+' · '+esc(k[2])+'</span><span style="width:42px"></span></div>'
    +'<div class="pgc"><div class="r"><b>'+Y.length+' / '+(Y.length+N.length)+' orders done</b><span>'+((Y.length+N.length)?Math.round(Y.length*100/(Y.length+N.length)):0)+'%</span></div></div>'
    +'<div class="sg2 no">NOT DONE · '+N.length+'</div>'+(N.length?N.map(function(x){return row(x,0)}).join(''):'<div class="spe">All orders are done ✓</div>')
@@ -1049,7 +1054,7 @@ function stageList(key){var k=skKey(key);if(!k)return;var N=[],Y=[];
 function awbList(f){var N=[],Y=[];
   ORD.forEach(function(o){if(f==='MAKKAH'&&!isMk(o))return;var L=boxLabels(o),W=Object.keys(L).filter(function(s){return !f||f==='MAKKAH'||L[s]===f});if(!W.length)return;var B=W.map(function(s){var i=(PDI[o.no]||{})[s];return {s:s,l:L[s],ok:!!(PD[o.no]&&PD[o.no][s]),i:i}}),all=B.every(function(b){return b.ok});(all?Y:N).push({o:o,B:B})});
   function row(x,done){var o=x.o,last=x.B.filter(function(b){return b.i}).sort(function(a,b){return b.i.t-a.i.t})[0];
-    return '<div class="sl'+(done?' ok':'')+'"><span class="dt2">'+(done?'✓':'')+'</span><span class="sn"><b>'+esc(o.no)+(/makk?ah|مكة/i.test(o.city)?'<i class="mk">MAKKAH DELIVERY</i>':'')+'</b><small>'+esc(o.sku+' · '+o.size+' · '+o.body+' · '+o.city)+'</small><span class="bxs">'+x.B.map(function(b){return '<i class="bx'+(b.ok?' y':'')+'">'+b.l+'</i>'}).join('')+'</span></span>'+(last?'<span class="sw2"><b>'+hhmm(last.i.t)+'</b><small>'+dm(last.i.t)+'</small></span>':'')+'</div>'}
+    return '<div class="sl'+(done?' ok':'')+(isMk(o)?' mkc':'')+'"><span class="dt2">'+(done?'✓':'')+'</span><span class="sn"><b>'+esc(o.no)+(isMk(o)?'<i class="mk">MAKKAH DELIVERY</i>':'')+'</b><small>'+esc(o.sku+' · '+o.size+' · '+o.body+' · '+o.city)+'</small><span class="bxs">'+x.B.map(function(b){return '<i class="bx'+(b.ok?' y':'')+'">'+b.l+'</i>'}).join('')+'</span></span>'+(last?'<span class="sw2"><b>'+hhmm(last.i.t)+'</b><small>'+dm(last.i.t)+'</small></span>':'')+'</div>'}
   $('psd').innerHTML='<div class="sp"><div class="spt"><button type="button" data-q="x" class="bk" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><span>'+(f==='MAKKAH'?'Makkah delivery':'Aramex · '+(f||'All boxes'))+'</span><span style="width:42px"></span></div>'
    +'<div class="pgc awp"><div class="r"><b>'+Y.length+' / '+(Y.length+N.length)+' orders done</b><span>'+((Y.length+N.length)?Math.round(Y.length*100/(Y.length+N.length)):0)+'%</span></div></div>'
    +'<div class="sg2 no">NOT DONE · '+N.length+'</div>'+(N.length?N.map(function(x){return row(x,0)}).join(''):'<div class="spe">All boxes are scanned ✓</div>')
@@ -1081,7 +1086,7 @@ $('hist').addEventListener('click',function(ev){var t=ev.target.closest&&ev.targ
   if(!standalone&&isIOS)ios.hidden=false;})();
 
 /* owner 05/12/2026: the app updates itself · on open and when it comes back to the screen it asks the server for the newest page; if it is newer it reloads at once */
-var BUILD='20261205160949';
+var BUILD='20261205161046';
 (function(){var busy=0;function chk(){if(busy||!navigator.onLine)return;busy=1;
   fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){busy=0;var m=/var BUILD='(\d+)'/.exec(t);
     if(m&&m[1]!==BUILD&&+m[1]>+BUILD){var q=new URLSearchParams(location.search);q.set('b',m[1]);location.replace(location.pathname+'?'+q.toString())}}).catch(function(){busy=0})}
