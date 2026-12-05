@@ -344,7 +344,7 @@ var SUP={'MT-EMP-04':1,'MT-EMP-02':1};
 function isSup(c){return !!SUP[c]}
 function setEmp(c,sel,f){ls('emp',c?JSON.stringify({c:c,d:today(),s:sel||null,f:(f&&f!==c&&isSup(c)&&EMP[f])?f:null,t:Date.now()}):'');empBar()}
 function curFor(){var e=empRec();return e?(e.f&&EMP[e.f]?e.f:e.c):null}
-function defFor(c,key){var L=asg()[key]||[];return L.length?'MT-EMP-'+L[0]:c}
+function defFor(c,key){var g=grpOf(key),L=g?grpWho(g):(asg()[key]||[]);return L.length?'MT-EMP-'+L[0]:c}
 function mine(c){var id=c.slice(-2),m=asg();return SK.filter(function(k){return (m[k[0]]||[]).indexOf(id)>=0})}
 function openSK(){var m=asg();return SK.filter(function(k){return !(m[k[0]]||[]).length})}
 /* owner 05/12/2026: the stage list is a DEFAULT, not a lock · any worker may scan any stage (it is saved with his name) */
@@ -353,7 +353,7 @@ function whoOf(key){return (asg()[key]||[]).map(function(id){var e=EMP['MT-EMP-'
 function left(k){var D=(DONE&&DONE.d)||{},n=0;ORD.forEach(function(o){var need=k[1].filter(function(st){return o.ap.indexOf(st)>=0});if(!need.length)return;if(need.some(function(st){return !(D[o.no]&&D[o.no][st])}))n++});return n}
 function empBar(){var b=$('empb');if(!b)return;var c=curEmp(),sel=curSel();b.className='empb'+(c?' on':'');b.textContent='';
   var i=el('span','ei'),t=el('span','et');i.textContent=c?'👷':'🪪';b.appendChild(i);
-  if(c){var fo=curFor();t.textContent=EMP[c][0]+(sel?' · '+sel+(fo!==c?' · for '+EMP[fo][0]:' '+(skKey(sel)||[,,''])[2]):' · choose your operation');b.appendChild(t);var x=el('span','ex');x.textContent='✕ End';b.appendChild(x)}
+  if(c){var fo=curFor();var sg=grpOf(sel||'');t.textContent=EMP[c][0]+(sel?' · '+(sg?sg[0]:sel)+(fo!==c?' · for '+EMP[fo][0]:''):' · choose your operation');b.appendChild(t);var x=el('span','ex');x.textContent='✕ End';b.appendChild(x)}
   else{t.textContent='Scan your ID card to start';b.appendChild(t)}
   var h=$('camemp');if(h)h.textContent=c?' · '+EMP[c][0]+(sel?' · '+sel:''):''}
 function skKey(key){for(var i=0;i<SK.length;i++)if(SK[i][0]===key)return SK[i];return null}
@@ -361,25 +361,28 @@ function initials(n){var a=n.split(/[\s-]+/);return (a[0].charAt(0)+(a[1]?a[1].c
 /* the stage list right after the card (owner 03/12/2026: «يفتح له القائمة المراحل بالطول») */
 function wrongSec(sec,msg){ntfAdd('bad','Wrong section · '+sec,msg+' Nothing was saved.');note('bad','Wrong section',null,msg+' Nothing was saved.')}
 /* owner 05/12/2026: after the ID card a list slides up from the bottom (like a drop-down) · the worker's own stages first, then every other stage with who is in charge of it */
-/* owner 05/12/2026: the drop-down is grouped by department in production order · ★ = the worker's own stages */
-var GRP=[['CUTTING',['C1','C2','C3']],['DRILLING',['D1']],['BALANCING',['B1','B2','B3']],['SHOREET',['S1','S2','S3']],['EXTRAS',['BIT','IK','LD','ACC']],['PACKING',['K1','K2','K3','PKG']],['SHIPPING',['AWB']]];
-function stgOpen(){var c=curEmp();if(!c){note('bad','Scan your ID card first',null,'Scan the ID card, then choose your stage.');return}
-  if(!$('cam').hidden){fromCam=false;stop()}home();var e=EMP[c],sel=curSel(),M=mine(c),O=SK.filter(function(k){return M.indexOf(k)<0}),T=slog().filter(function(x){return (x.w===c||x.by===c)&&new Date(x.t).toDateString()===new Date().toDateString()&&(x.s==='ok'||x.s==='queued')}).length;
-    function op(k,mineRow){var w=whoOf(k[0]);return '<option value="'+k[0]+'"'+(sel===k[0]?' selected':'')+'>'+esc((mineRow?'★ ':'')+k[0]+' · '+k[2]+(mineRow||isSup(c)?'':(w?'  —  '+w:'')))+'</option>'}
-  var first=sel||(M[0]&&M[0][0])||'';
+/* owner 05/12/2026: the worker picks only the MAIN operation (Cutting, Balancing …) · the app knows the exact sub-stage (B1/B2/B3 …) from each barcode */
+var GRP=[['Cutting',['C1','C2','C3']],['Drilling',['D1']],['Balancing',['B1','B2','B3']],['Shoreet',['S1','S2','S3']],['Extras',['BIT','IK','LD','ACC']],['Packing',['K1','K2','K3','PKG']],['Shipping',['AWB']]];
+function grpOf(key){for(var i=0;i<GRP.length;i++)if(GRP[i][1].indexOf(key)>=0||GRP[i][0]===key)return GRP[i];return null}
+function grpWho(g){var s={},L=[];g[1].forEach(function(x){(asg()[x]||[]).forEach(function(id){if(!s[id]){s[id]=1;L.push(id)}})});return L}
+function stgOpen(){var c=curEmp();if(!c){note('bad','Scan your ID card first',null,'Scan the ID card, then choose your operation.');return}
+  if(!$('cam').hidden){fromCam=false;stop()}home();var e=EMP[c],cg=grpOf(curSel()||''),sel=cg?cg[0]:null,myid=c.slice(-2),T=slog().filter(function(x){return (x.w===c||x.by===c)&&new Date(x.t).toDateString()===new Date().toDateString()&&(x.s==='ok'||x.s==='queued')}).length;
+  var MG=GRP.filter(function(g){return grpWho(g).indexOf(myid)>=0});
+  function op(g){var mine=MG.indexOf(g)>=0,w=grpWho(g).map(function(id){var x=EMP['MT-EMP-'+id];return x?x[0]:id}).join(' / ');
+    return '<option value="'+g[0]+'">'+esc((mine?'★ ':'')+g[0]+'  ('+g[1].join(' · ')+')'+(mine||isSup(c)||!w?'':'  —  '+w))+'</option>'}
+  var first=sel||(MG[0]&&MG[0][0])||'';
   $('stg').innerHTML='<div class="sh"><i class="grab"></i><div class="shh"><span class="spav">'+initials(e[0])+'</span><span class="shn"><b>'+esc(e[0])+'</b><small>'+(isSup(c)?'Supervisor · ':'')+esc(e[1])+' · '+T+' scans today</small></span><button type="button" class="shx" data-k="_end">✕ End</button></div>'
    +'<label class="shq" for="stgsel">Operation</label>'
-   +'<div class="dd"><select id="stgsel">'+(first?'':'<option value="" selected disabled>Choose operation</option>')
-   +GRP.map(function(g){return '<optgroup label="'+g[0]+'">'+g[1].map(function(x){var k=skKey(x);return k?op(k,M.indexOf(k)>=0):''}).join('')+'</optgroup>'}).join('')+'</select><span class="ddc">▾</span></div>'
+   +'<div class="dd"><select id="stgsel">'+(first?'':'<option value="" selected disabled>Choose operation</option>')+GRP.map(op).join('')+'</select><span class="ddc">▾</span></div>'
    +(isSup(c)?'<label class="shq" for="stgwho">Worker</label><div class="dd"><select id="stgwho">'+Object.keys(EMP).map(function(id){return '<option value="'+id+'">'+esc(EMP[id][0]+(id===c?'  (me)':'')+' · '+EMP[id][1])+'</option>'}).join('')+'</select><span class="ddc">▾</span></div>':'')
    +'<button type="button" class="shgo" data-k="_go">✓ Save</button></div>';
   if(first)$('stgsel').value=first;
   var wh=$('stgwho');if(wh){wh.value=(sel&&curFor())||defFor(c,first||'');if(!wh.value)wh.value=c}
-  /* owner 05/12/2026: choosing does not open the camera · Save closes the list, then the worker taps «Scan operations» */
+  /* choosing does not open the camera · Save closes the list, then the worker taps «Scan operations» */
   $('stgsel').addEventListener('change',function(){if(!this.value)return;if(wh)wh.value=defFor(c,this.value)});
   $('stg').hidden=false}
 function stgClose(){$('stg').hidden=true}
-function stgPick(key,f,stay){var c=curEmp();if(!c)return;if(!canDo(c,key)){ntfAdd('bad','Not your stage',key+' belongs to '+whoOf(key));return}setEmp(c,key,f);stgClose();setSec(key==='AWB'?'awb':'ops');if(stay){home();return}start()}
+function stgPick(key,f,stay){var c=curEmp();if(!c)return;if(!canDo(c,key)){ntfAdd('bad','Not your stage',key+' belongs to '+whoOf(key));return}setEmp(c,key,f);stgClose();setSec(key==='AWB'||key==='Shipping'?'awb':'ops');if(stay){home();return}start()}
 function handleEmp(raw){var c=String(raw||'').trim().toUpperCase().replace(/\s+/g,'');
   if(!EMP[c]){beep(false);ntfAdd('bad','Unknown card',c+' is not registered in the app.');note('bad','Unknown card',null,c+' is not registered in the app.');return}
   beep(true);setEmp(c,c===curEmp()?curSel():null);stgOpen()}
@@ -388,7 +391,7 @@ function empOk(p){if(!p||p.st==='RC')return true;var c=curEmp(),sel=curSel(),k=s
   if(!c){beep(false);ntfAdd('bad','No ID card',p.no+' · '+nc(p.st)+' was not saved · scan the ID card first.');note('bad','Scan your ID card first',p,'Scan the ID card, choose the stage, then scan the stage code.');return false}
   if(!k){beep(false);note('bad','Unknown stage',p,'This stage code is not in the app.');return false}
   /* owner 05/12/2026: a code of another stage is not refused · the worker is moved to that stage and the scan is saved with his name */
-  if(k[0]!==sel){var nf=isSup(c)?defFor(c,k[0]):null;ntfAdd('warn','Stage changed',EMP[c][0]+' · '+(sel||'—')+' → '+k[0]+' ('+k[2]+')'+(nf&&nf!==c?' · for '+EMP[nf][0]:'')+' · '+p.no);setEmp(c,k[0],nf)}
+  var kg=grpOf(k[0]),gn=kg?kg[0]:k[0],sg=grpOf(sel||'');if(!sg||sg[0]!==gn){var nf=isSup(c)?defFor(c,gn):null;ntfAdd('warn','Operation changed',EMP[c][0]+' · '+(sg?sg[0]:'—')+' → '+gn+(nf&&nf!==c?' · for '+EMP[nf][0]:'')+' · '+p.no);setEmp(c,gn,nf)}
   return true}
 /* notifications (bell) · blocked scans, unknown cards, saves that came back */
 function ntfL(){try{return JSON.parse(ls('ntf')||'[]')}catch(e){return []}}
@@ -809,7 +812,7 @@ $('adm').addEventListener('submit',function(ev){ev.preventDefault();var id=ev.ta
 $('scan').addEventListener('click',function(){setSec('ops');start()});
 $('empb').addEventListener('click',function(ev){if(ev.target&&ev.target.className==='ex'){setEmp(null);return}if(curEmp())stgOpen();else{setSec('ops');start()}});
 $('nstg').addEventListener('click',function(){if(curEmp())stgOpen();else{setSec('ops');start()}});
-$('nfab').addEventListener('click',function(){var s=curSel();setSec(s==='AWB'?'awb':'ops');start()});
+$('nfab').addEventListener('click',function(){var s=curSel();setSec(s==='AWB'||s==='Shipping'?'awb':'ops');start()});
 $('nrec').addEventListener('click',function(){var l=$('logc');if(l)l.scrollIntoView({behavior:'smooth',block:'start'})});
 $('nhome').addEventListener('click',function(){var h=$('home');if(h)h.scrollTop=0});
 $('bell').addEventListener('click',ntfOpen);
