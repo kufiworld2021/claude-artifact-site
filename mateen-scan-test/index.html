@@ -234,7 +234,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .tgo .rd.lk{border:0;width:auto;height:auto}
 .tgo .rd.lk svg{width:22px;height:22px}
 @keyframes nudge{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-.empb.nudge{animation:nudge .3s 2}
+.empb.nudge,.tile.nudge{animation:nudge .3s 2}
 .tile.pick{opacity:1}
 .tgo .rd{width:26px;height:26px;border-radius:50%;border:2.5px solid currentColor;display:grid;place-items:center}
 .tile.pick .tgo .rd{background:#fff;border-color:#fff}
@@ -441,7 +441,7 @@ function stgClose(){$('stg').hidden=true}
 function stgPick(key,f,stay){var c=curEmp();if(!c)return;if(!canDo(c,key)){ntfAdd('bad','Not your stage',key+' belongs to '+whoOf(key));return}setEmp(c,key,f);stgClose();setSec(key==='AWB'||key==='Shipping'?'awb':'ops');if(stay){home();return}start()}
 function handleEmp(raw){var c=String(raw||'').trim().toUpperCase().replace(/\s+/g,'');
   if(!EMP[c]){beep(false);ntfAdd('bad','Unknown card',c+' is not registered in the app.');note('bad','Unknown card',null,c+' is not registered in the app.');return}
-  beep(true);setEmp(c,c===curEmp()?curSel():null);stgOpen()}
+  beep(true);var same=c===curEmp();setEmp(c,same?curSel():null);if(!same&&typeof setMode==='function')setMode('');stop();home()}/* owner 05/12/2026: after the card nothing is chosen · the worker taps a tile himself, then the round button */
 /* the lock: true = may save */
 function empOk(p){if(!p||p.st==='RC')return true;var c=curEmp(),sel=curSel(),k=skOf(p.st);
   if(!c){beep(false);ntfAdd('bad','No ID card',p.no+' · '+nc(p.st)+' was not saved · scan the ID card first.');note('bad','Scan your ID card first',p,'Scan the ID card, choose the stage, then scan the stage code.');return false}
@@ -870,18 +870,19 @@ $('adm').addEventListener('input',function(ev){if(ev.target&&ev.target.id==='aq'
 $('adm').addEventListener('submit',function(ev){ev.preventDefault();var id=ev.target&&ev.target.id;if(id==='lockf')unlock();else if(id==='pwf'&&AD.on)savePw()});
 /* owner 05/12/2026: the three tiles only SELECT what to scan · the round scan button opens the camera for the selected one */
 function scanGo(m){if(m==='ops'&&curEmp()&&!grpOf(curSel()||'')){stgOpen();return}setSec(m);start()}
-var MODE=ls('mode')==='awb'?'awb':'ops';/* owner 05/12/2026: Wood check is not part of the selection · it opens the camera itself */
+var MODE=curEmp()?(ls('mode')||''):'';/* owner 05/12/2026: Wood check is not part of the selection · it opens the camera itself */
 /* owner 05/12/2026: nothing can be selected until the worker's ID card is scanned */
-function paintMode(){var lk=!curEmp(),h=document.querySelector('.hint');if(h)h.textContent=lk?'Scan your ID card first to unlock':'Select what to scan, then tap the scan button below';
+function paintMode(){var lk=!curEmp(),h=document.querySelector('.hint');if(h)h.textContent=lk?'Scan your ID card first to unlock':MODE?'Tap the round scan button below to scan':'Select what to scan, then tap the round scan button';
   [['scan','ops'],['awb','awb']].forEach(function(x){var b=$(x[0]);if(!b)return;var on=!lk&&MODE===x[1];b.classList.toggle('locked',lk);b.classList.toggle('pick',on);b.classList.toggle('dim',!on);
   var g=b.querySelector('.tgo');if(g)g.innerHTML='<span class="rd">'+(on?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'')+'</span>';if(lk&&g)g.innerHTML='<span class="rd lk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>'})}
 function needCard(){var b=$('empb');if(b){b.classList.remove('nudge');void b.offsetWidth;b.classList.add('nudge')}beep(false)}/* owner 05/12/2026: locked = nothing opens, not even the camera · only the ID card square starts */
 function setMode(m){MODE=m;ls('mode',m);paintMode();empBar()}
 paintMode();
-$('scan').addEventListener('click',function(){if(!curEmp()){needCard();return}setMode('ops')});
-$('empb').addEventListener('click',function(ev){if(ev.target&&ev.target.className==='ex'){setEmp(null);return}if(curEmp())stgOpen();else{setSec('ops');start()}});
+$('scan').addEventListener('click',function(){if(!curEmp()){needCard();return}setMode('ops');if(!grpOf(curSel()||''))stgOpen()});
+$('empb').addEventListener('click',function(ev){if(ev.target&&ev.target.className==='ex'){setEmp(null);setMode('');return}if(curEmp())stgOpen();else{setSec('ops');start()}});
 $('nstg').addEventListener('click',function(){if(curEmp())stgOpen();else{setSec('ops');start()}});
-$('nfab').addEventListener('click',function(){if(!curEmp()){needCard();return}scanGo(MODE)});
+$('nfab').addEventListener('click',function(){if(!curEmp()){needCard();return}if(!MODE){pickNudge();return}scanGo(MODE)});
+function pickNudge(){beep(false);['scan','awb'].forEach(function(id){var b=$(id);if(b){b.classList.remove('nudge');void b.offsetWidth;b.classList.add('nudge')}})}
 $('nrec').addEventListener('click',function(){var l=$('logc');if(l)l.scrollIntoView({behavior:'smooth',block:'start'})});
 $('nhome').addEventListener('click',function(){var h=$('home');if(h)h.scrollTop=0});
 $('bell').addEventListener('click',ntfOpen);
@@ -947,7 +948,7 @@ $('hist').addEventListener('click',function(ev){var t=ev.target.closest&&ev.targ
   if(!standalone&&isIOS)ios.hidden=false;})();
 
 /* owner 05/12/2026: the app updates itself · on open and when it comes back to the screen it asks the server for the newest page; if it is newer it reloads at once */
-var BUILD='20261205150711';
+var BUILD='20261205150919';
 (function(){var busy=0;function chk(){if(busy||!navigator.onLine)return;busy=1;
   fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){busy=0;var m=/var BUILD='(\d+)'/.exec(t);
     if(m&&m[1]!==BUILD&&+m[1]>+BUILD){var q=new URLSearchParams(location.search);q.set('b',m[1]);location.replace(location.pathname+'?'+q.toString())}}).catch(function(){busy=0})}
