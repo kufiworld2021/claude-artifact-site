@@ -875,7 +875,7 @@ var MODE=ls('mode')==='awb'?'awb':'ops';/* owner 05/12/2026: Wood check is not p
 function paintMode(){var lk=!curEmp(),h=document.querySelector('.hint');if(h)h.textContent=lk?'Scan your ID card first to unlock':'Select what to scan, then tap the scan button below';
   [['scan','ops'],['awb','awb']].forEach(function(x){var b=$(x[0]);if(!b)return;var on=!lk&&MODE===x[1];b.classList.toggle('locked',lk);b.classList.toggle('pick',on);b.classList.toggle('dim',!on);
   var g=b.querySelector('.tgo');if(g)g.innerHTML='<span class="rd">'+(on?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'')+'</span>';if(lk&&g)g.innerHTML='<span class="rd lk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>'})}
-function needCard(){var b=$('empb');if(b){b.classList.remove('nudge');void b.offsetWidth;b.classList.add('nudge')}setSec('ops');start()}
+function needCard(){var b=$('empb');if(b){b.classList.remove('nudge');void b.offsetWidth;b.classList.add('nudge')}beep(false)}/* owner 05/12/2026: locked = nothing opens, not even the camera · only the ID card square starts */
 function setMode(m){MODE=m;ls('mode',m);paintMode();empBar()}
 paintMode();
 $('scan').addEventListener('click',function(){if(!curEmp()){needCard();return}setMode('ops')});
@@ -947,7 +947,7 @@ $('hist').addEventListener('click',function(ev){var t=ev.target.closest&&ev.targ
   if(!standalone&&isIOS)ios.hidden=false;})();
 
 /* owner 05/12/2026: the app updates itself · on open and when it comes back to the screen it asks the server for the newest page; if it is newer it reloads at once */
-var BUILD='20261205150536';
+var BUILD='20261205150711';
 (function(){var busy=0;function chk(){if(busy||!navigator.onLine)return;busy=1;
   fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){busy=0;var m=/var BUILD='(\d+)'/.exec(t);
     if(m&&m[1]!==BUILD&&+m[1]>+BUILD){var q=new URLSearchParams(location.search);q.set('b',m[1]);location.replace(location.pathname+'?'+q.toString())}}).catch(function(){busy=0})}
