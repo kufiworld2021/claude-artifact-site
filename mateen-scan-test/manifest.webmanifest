@@ -30,5 +30,11 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://kufiworld2021.github.io/claude-artifact-site/mateen-scan-test/manifest.webmanifest"
+    }
   ]
 }

@@ -901,15 +901,20 @@ $('hist').addEventListener('click',function(ev){var t=ev.target.closest&&ev.targ
   if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
   /* owner 02/12/2026: the install button is always shown in the browser (not only when Chrome offers it); without Chrome's offer it shows the steps */
   var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
-  if(!standalone&&!isIOS)b.hidden=false;
-  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;if(!standalone)b.hidden=false});
+  /* owner 05/12/2026: the download button hides once the app is installed on this phone, and comes back if the app is removed */
+  function inst(v){try{localStorage.setItem('pwa',v?'1':'')}catch(x){}}
+  function wasInst(){try{return localStorage.getItem('pwa')==='1'}catch(x){return false}}
+  if(standalone)inst(true);
+  else if(!isIOS){b.hidden=wasInst();
+    if(navigator.getInstalledRelatedApps)navigator.getInstalledRelatedApps().then(function(L){var on=L&&L.length>0;inst(on);if(!ev)b.hidden=on}).catch(function(){});}
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;inst(false);if(!standalone)b.hidden=false});
   b.addEventListener('click',function(){if(ev){ev.prompt();ev.userChoice.then(function(){b.hidden=true;ev=null});return}
     ios.innerHTML='📲 To install: tap <b>⋮</b> at the top right in Chrome, then <b>Install app</b> or <b>Add to Home screen</b>';ios.hidden=false;try{ios.scrollIntoView({block:'center'})}catch(x){}});
-  window.addEventListener('appinstalled',function(){b.hidden=true;ios.hidden=true});
+  window.addEventListener('appinstalled',function(){inst(true);b.hidden=true;ios.hidden=true});
   if(!standalone&&isIOS)ios.hidden=false;})();
 
 /* owner 05/12/2026: the app updates itself · on open and when it comes back to the screen it asks the server for the newest page; if it is newer it reloads at once */
-var BUILD='20261205144057';
+var BUILD='20261205144158';
 (function(){var busy=0;function chk(){if(busy||!navigator.onLine)return;busy=1;
   fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){busy=0;var m=/var BUILD='(\d+)'/.exec(t);
     if(m&&m[1]!==BUILD&&+m[1]>+BUILD){var q=new URLSearchParams(location.search);q.set('b',m[1]);location.replace(location.pathname+'?'+q.toString())}}).catch(function(){busy=0})}
