@@ -363,16 +363,15 @@ function wrongSec(sec,msg){ntfAdd('bad','Wrong section · '+sec,msg+' Nothing wa
 /* owner 05/12/2026: after the ID card a list slides up from the bottom (like a drop-down) · the worker's own stages first, then every other stage with who is in charge of it */
 function stgOpen(){var c=curEmp();if(!c){note('bad','Scan your ID card first',null,'Scan the ID card, then choose your stage.');return}
   if(!$('cam').hidden){fromCam=false;stop()}home();var e=EMP[c],sel=curSel(),M=mine(c),O=SK.filter(function(k){return M.indexOf(k)<0}),T=slog().filter(function(x){return (x.w===c||x.by===c)&&new Date(x.t).toDateString()===new Date().toDateString()&&(x.s==='ok'||x.s==='queued')}).length;
-  function arOf(k){return k[0]==='AWB'?'البوليصة':(STG[k[1][0]]?STG[k[1][0]][1]:'')}
-  function op(k,mineRow){var w=whoOf(k[0]);return '<option value="'+k[0]+'"'+(sel===k[0]?' selected':'')+'>'+esc(k[0]+' · '+arOf(k)+' · '+k[2]+(mineRow||isSup(c)?'':(w?'  —  '+w:'')))+'</option>'}
+    function op(k,mineRow){var w=whoOf(k[0]);return '<option value="'+k[0]+'"'+(sel===k[0]?' selected':'')+'>'+esc(k[0]+' · '+k[2]+(mineRow||isSup(c)?'':(w?'  —  '+w:'')))+'</option>'}
   var first=sel||(M[0]&&M[0][0])||'';
   $('stg').innerHTML='<div class="sh"><i class="grab"></i><div class="shh"><span class="spav">'+initials(e[0])+'</span><span class="shn"><b>'+esc(e[0])+'</b><small>'+(isSup(c)?'Supervisor · ':'')+esc(e[1])+' · '+T+' scans today</small></span><button type="button" class="shx" data-k="_end">✕ End</button></div>'
-   +'<label class="shq" for="stgsel">Stage · <span class="ar">المرحلة</span></label>'
-   +'<div class="dd"><select id="stgsel">'+(first?'':'<option value="" selected disabled>Choose stage · اختر المرحلة</option>')
-   +(M.length?'<optgroup label="★ My stages · مراحلي">'+M.map(function(k){return op(k,1)}).join('')+'</optgroup>':'')
-   +'<optgroup label="All stages · كل المراحل">'+O.map(function(k){return op(k,0)}).join('')+'</optgroup></select><span class="ddc">▾</span></div>'
-   +(isSup(c)?'<label class="shq" for="stgwho">Worker in charge · <span class="ar">المسؤول</span></label><div class="dd"><select id="stgwho">'+Object.keys(EMP).map(function(id){return '<option value="'+id+'">'+esc(EMP[id][0]+(id===c?'  (me)':'')+' · '+EMP[id][1])+'</option>'}).join('')+'</select><span class="ddc">▾</span></div>':'')
-   +'<button type="button" class="shgo" data-k="_go">⌖ Start scanning · <span class="ar">ابدأ المسح</span></button></div>';
+   +'<label class="shq" for="stgsel">Stage</label>'
+   +'<div class="dd"><select id="stgsel">'+(first?'':'<option value="" selected disabled>Choose stage</option>')
+   +(M.length?'<optgroup label="★ My stages">'+M.map(function(k){return op(k,1)}).join('')+'</optgroup>':'')
+   +'<optgroup label="All stages">'+O.map(function(k){return op(k,0)}).join('')+'</optgroup></select><span class="ddc">▾</span></div>'
+   +(isSup(c)?'<label class="shq" for="stgwho">Worker in charge</label><div class="dd"><select id="stgwho">'+Object.keys(EMP).map(function(id){return '<option value="'+id+'">'+esc(EMP[id][0]+(id===c?'  (me)':'')+' · '+EMP[id][1])+'</option>'}).join('')+'</select><span class="ddc">▾</span></div>':'')
+   +'<button type="button" class="shgo" data-k="_go">⌖ Start scanning</button></div>';
   if(first)$('stgsel').value=first;
   var wh=$('stgwho');if(wh){wh.value=(sel&&curFor())||defFor(c,first||'');if(!wh.value)wh.value=c}
   $('stgsel').addEventListener('change',function(){if(!this.value)return;if(wh){wh.value=defFor(c,this.value);return}stgPick(this.value)});
