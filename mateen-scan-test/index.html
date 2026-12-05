@@ -308,6 +308,10 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .pr{background:#fff;border-radius:16px;padding:10px 6px;text-align:center;border:1px solid var(--line)}
 .pr svg{width:56px;height:56px;display:block;margin:0 auto}
 .pr b{display:block;font-size:13px;margin-top:2px}.pr small{display:block;font-size:10px;color:var(--mute);line-height:1.2;min-height:24px}.pr em{display:block;font-style:normal;font-size:11.5px;color:var(--walnut);font-weight:700;margin-top:3px}.pr em b{display:inline;font-size:14px;font-weight:800;margin:0}
+.live{display:inline-block;width:8px;height:8px;border-radius:50%;background:#39FF14;margin-left:7px;vertical-align:1px;box-shadow:0 0 6px #39FF14,0 0 12px rgba(57,255,20,.6);position:relative;animation:livep 1.4s ease-in-out infinite}
+.live:after{content:'';position:absolute;inset:-4px;border-radius:50%;border:2px solid #39FF14;opacity:0;animation:livr 1.4s ease-out infinite}
+@keyframes livep{0%,100%{opacity:1}50%{opacity:.55}}
+@keyframes livr{0%{transform:scale(.6);opacity:.9}100%{transform:scale(1.8);opacity:0}}
 .spt .bk{width:42px;height:42px;min-height:42px;padding:0;border-radius:50%;background:#1E1A17;color:#fff;display:grid;place-items:center}
 .spt .bk svg{width:22px;height:22px}
 .spt button{min-height:40px;padding:0 6px;font-weight:700;color:var(--walnut)}
@@ -347,7 +351,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 <body>
 <div class="app" id="app">
 <div class="view home" id="home">
-  <div class="hd"><div class="brow"><img class="logo" src="app-logo-128.png" alt=""><span class="bt"><b>MATEEN SCAN</b><small id="cyc">Cycle NOV.10</small></span><button type="button" class="bell" id="bell" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><i id="bellc" hidden>0</i></button></div>
+  <div class="hd"><div class="brow"><img class="logo" src="app-logo-128.png" alt=""><span class="bt"><b>MATEEN SCAN</b><small id="cyc">Cycle NOV.10<i class="live" aria-label="live"></i></small></span><button type="button" class="bell" id="bell" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><i id="bellc" hidden>0</i></button></div>
     <div class="wg"><button type="button" class="sq empb" id="empb"></button>
       <button type="button" class="sq today" id="tdq"><span class="sqt"><small>Scan Done Today</small><b id="cnt">0</b></span><span class="sqb"><span class="dt" id="tday"></span><span class="pl">Days ›</span></span></button></div></div>
   <div class="hint">Select what to scan, then tap the scan button below</div>
@@ -1010,7 +1014,7 @@ $('hist').addEventListener('click',function(ev){var t=ev.target.closest&&ev.targ
   if(!standalone&&isIOS)ios.hidden=false;})();
 
 /* owner 05/12/2026: the app updates itself · on open and when it comes back to the screen it asks the server for the newest page; if it is newer it reloads at once */
-var BUILD='20261205153414';
+var BUILD='20261205153612';
 (function(){var busy=0;function chk(){if(busy||!navigator.onLine)return;busy=1;
   fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){busy=0;var m=/var BUILD='(\d+)'/.exec(t);
     if(m&&m[1]!==BUILD&&+m[1]>+BUILD){var q=new URLSearchParams(location.search);q.set('b',m[1]);location.replace(location.pathname+'?'+q.toString())}}).catch(function(){busy=0})}
