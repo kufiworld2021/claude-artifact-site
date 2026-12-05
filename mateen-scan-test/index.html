@@ -864,8 +864,8 @@ $('adm').addEventListener('input',function(ev){if(ev.target&&ev.target.id==='aq'
 $('adm').addEventListener('submit',function(ev){ev.preventDefault();var id=ev.target&&ev.target.id;if(id==='lockf')unlock();else if(id==='pwf'&&AD.on)savePw()});
 /* owner 05/12/2026: the three tiles only SELECT what to scan · the round scan button opens the camera for the selected one */
 function scanGo(m){if(m==='ops'&&curEmp()&&!grpOf(curSel()||'')){stgOpen();return}setSec(m);start()}
-var MODE=ls('mode')||'ops';
-function paintMode(){[['scan','ops'],['awb','awb'],['wood','wood']].forEach(function(x){var b=$(x[0]);if(!b)return;var on=MODE===x[1];b.classList.toggle('pick',on);b.classList.toggle('dim',!on);
+var MODE=ls('mode')==='awb'?'awb':'ops';/* owner 05/12/2026: Wood check is not part of the selection · it opens the camera itself */
+function paintMode(){[['scan','ops'],['awb','awb']].forEach(function(x){var b=$(x[0]);if(!b)return;var on=MODE===x[1];b.classList.toggle('pick',on);b.classList.toggle('dim',!on);
   var g=b.querySelector('.tgo');if(g)g.innerHTML='<span class="rd">'+(on?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'')+'</span>'})}
 function setMode(m){MODE=m;ls('mode',m);paintMode()}
 paintMode();
@@ -881,7 +881,7 @@ $('ntf').addEventListener('click',function(ev){var t=ev.target.closest&&ev.targe
 (function(){var d=new Date(),D=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],e=$('tday');if(e)e.innerHTML=D[d.getDay()]+'<br>'+('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear()})();
 
 $('awb').addEventListener('click',function(){setMode('awb')});
-$('wood').addEventListener('click',function(){setMode('wood')});
+$('wood').addEventListener('click',function(){setSec('wood');start()});
 $('close').addEventListener('click',function(){fromCam=false;stop()});
 $('logc').addEventListener('click',function(ev){var t=ev.target&&ev.target.closest?ev.target.closest('button.ub'):null;if(t)askUndo(t.getAttribute('data-c'))});
 $('res').addEventListener('click',function(ev){var t=ev.target&&ev.target.closest?ev.target.closest('button'):null,id=t&&t.id;
@@ -938,7 +938,7 @@ $('hist').addEventListener('click',function(ev){var t=ev.target.closest&&ev.targ
   if(!standalone&&isIOS)ios.hidden=false;})();
 
 /* owner 05/12/2026: the app updates itself · on open and when it comes back to the screen it asks the server for the newest page; if it is newer it reloads at once */
-var BUILD='20261205145721';
+var BUILD='20261205145928';
 (function(){var busy=0;function chk(){if(busy||!navigator.onLine)return;busy=1;
   fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){busy=0;var m=/var BUILD='(\d+)'/.exec(t);
     if(m&&m[1]!==BUILD&&+m[1]>+BUILD){var q=new URLSearchParams(location.search);q.set('b',m[1]);location.replace(location.pathname+'?'+q.toString())}}).catch(function(){busy=0})}
