@@ -299,6 +299,8 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 
 .sp{max-width:480px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px))}
 .spt{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:700}
+.spt .bk{width:42px;height:42px;min-height:42px;padding:0;border-radius:50%;background:#1E1A17;color:#fff;display:grid;place-items:center}
+.spt .bk svg{width:22px;height:22px}
 .spt button{min-height:40px;padding:0 6px;font-weight:700;color:var(--walnut)}
 .spw{display:flex;align-items:center;gap:14px;margin-top:14px}
 .spav{width:60px;height:60px;border-radius:18px;background:var(--walnut);color:#fff;display:grid;place-items:center;font-size:22px;font-weight:800;flex:none}
@@ -478,7 +480,7 @@ function empOk(p){if(!p||p.st==='RC')return true;var c=curEmp(),sel=curSel(),k=s
 function ntfL(){try{return JSON.parse(ls('ntf')||'[]')}catch(e){return []}}
 function ntfAdd(k,h,m){var L=ntfL();L.unshift({k:k,h:h,m:m,t:Date.now(),u:1});ls('ntf',JSON.stringify(L.slice(0,40)));bellUp()}
 function bellUp(){var n=ntfL().filter(function(x){return x.u}).length,b=$('bellc');if(!b)return;b.textContent=n>9?'9+':n;b.hidden=!n}
-function ntfOpen(){var L=ntfL();$('ntf').innerHTML='<div class="sp"><div class="spt"><button type="button" data-n="x">← Back</button><span>Notifications</span><button type="button" data-n="clr">Clear</button></div><div style="height:14px"></div>'
+function ntfOpen(){var L=ntfL();$('ntf').innerHTML='<div class="sp"><div class="spt"><button type="button" data-n="x" class="bk" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><span>Notifications</span><button type="button" data-n="clr">Clear</button></div><div style="height:14px"></div>'
   +(L.length?L.map(function(x){return '<div class="nt '+x.k+'"><i>'+(x.k==='ok'?'✓':'!')+'</i><span><b>'+esc(x.h)+'</b><small>'+esc(x.m||'')+'</small></span><em>'+when(x.t)+'</em></div>'}).join(''):'<div class="spe">No notifications</div>')+'</div>';
   $('ntf').hidden=false;L.forEach(function(x){x.u=0});ls('ntf',JSON.stringify(L));bellUp()}
 function en(s){return STG[s]?STG[s][0]:s}
@@ -953,7 +955,7 @@ function histOpen(){var P={},A={},k,i,live=ROWS.length>0;
   try{for(i=0;i<localStorage.length;i++){k=localStorage.key(i);if(k&&k.indexOf('cnt.')===0)P[k.slice(4)]=+localStorage.getItem(k)||0}}catch(e){}
   if(live)ROWS.forEach(function(r){if(r.status!=='done')return;var t=new Date(r.t);if(isNaN(t))return;var d=t.getFullYear()+'-'+(t.getMonth()+1)+'-'+t.getDate();A[d]=(A[d]||0)+1});
   var days=Object.keys(P).concat(Object.keys(A)).filter(function(d,j,s){return s.indexOf(d)===j}).sort(function(a,b){return new Date(b.replace(/-/g,'/'))-new Date(a.replace(/-/g,'/'))}),W=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],td=today();
-  $('hist').innerHTML='<div class="sp"><div class="spt"><button type="button" data-h="x">← Back</button><span>Scans &amp; work times</span><span style="width:60px"></span></div>'
+  $('hist').innerHTML='<div class="sp"><div class="spt"><button type="button" data-h="x" class="bk" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><span>Scans &amp; work times</span><span style="width:60px"></span></div>'
    +'<div class="hh"><span>THIS PHONE</span>'+(live?'<span>BOTH PHONES</span>':'')+'</div>'
    +(days.length?days.map(function(d){var w=W[new Date(d.replace(/-/g,'/')).getDay()];return '<div class="hr'+(d===td?' td':'')+'"><span class="d"><b>'+dmy(d)+'</b><small>'+w+(d===td?' · today':'')+'</small></span>'
      +'<span class="n"><b>'+(P[d]||0)+'</b><small>scans</small></span>'+(live?'<span class="n"><b>'+(A[d]||0)+'</b><small>scans</small></span>':'')+'</div>'+attRows(d)+workRows(d)}).join(''):'<div class="spe">No scans yet</div>')
@@ -983,7 +985,7 @@ $('hist').addEventListener('click',function(ev){var t=ev.target.closest&&ev.targ
   if(!standalone&&isIOS)ios.hidden=false;})();
 
 /* owner 05/12/2026: the app updates itself · on open and when it comes back to the screen it asks the server for the newest page; if it is newer it reloads at once */
-var BUILD='20261205153039';
+var BUILD='20261205153139';
 (function(){var busy=0;function chk(){if(busy||!navigator.onLine)return;busy=1;
   fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){busy=0;var m=/var BUILD='(\d+)'/.exec(t);
     if(m&&m[1]!==BUILD&&+m[1]>+BUILD){var q=new URLSearchParams(location.search);q.set('b',m[1]);location.replace(location.pathname+'?'+q.toString())}}).catch(function(){busy=0})}
