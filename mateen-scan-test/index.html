@@ -213,7 +213,8 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .empb.sq.on{background:#8BD35B;color:#1E3A0E}
 .empb .av{width:28px;height:28px;border-radius:9px;background:#F2B47A;color:#1E1A17;display:grid;place-items:center;font-weight:800;font-size:13px;margin-bottom:auto}
 .empb .ex{position:absolute;top:10px;right:10px;font-size:11px;font-weight:800;padding:5px 9px;border-radius:99px;background:rgba(255,255,255,.14);color:#fff}
-.sq.today{background:var(--sand);color:var(--walnut)}
+.sq.today{background:rgba(201,175,150,.32);color:var(--walnut);box-shadow:0 6px 16px rgba(40,25,15,.08)}
+.sq.today .pl{background:#1E1A17;color:#fff}
 .sq.today .sqt b{font-size:36px;line-height:1}
 .sq.today .sqt{transition:background .3s}
 .sq.today.has .sqt{background:#2E8B57}
@@ -915,7 +916,7 @@ $('hist').addEventListener('click',function(ev){var t=ev.target.closest&&ev.targ
   if(!standalone&&isIOS)ios.hidden=false;})();
 
 /* owner 05/12/2026: the app updates itself · on open and when it comes back to the screen it asks the server for the newest page; if it is newer it reloads at once */
-var BUILD='20261205144320';
+var BUILD='20261205144453';
 (function(){var busy=0;function chk(){if(busy||!navigator.onLine)return;busy=1;
   fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){busy=0;var m=/var BUILD='(\d+)'/.exec(t);
     if(m&&m[1]!==BUILD&&+m[1]>+BUILD){var q=new URLSearchParams(location.search);q.set('b',m[1]);location.replace(location.pathname+'?'+q.toString())}}).catch(function(){busy=0})}
