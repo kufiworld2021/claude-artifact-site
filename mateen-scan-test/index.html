@@ -353,7 +353,7 @@ function whoOf(key){return (asg()[key]||[]).map(function(id){var e=EMP['MT-EMP-'
 function left(k){var D=(DONE&&DONE.d)||{},n=0;ORD.forEach(function(o){var need=k[1].filter(function(st){return o.ap.indexOf(st)>=0});if(!need.length)return;if(need.some(function(st){return !(D[o.no]&&D[o.no][st])}))n++});return n}
 function empBar(){var b=$('empb');if(!b)return;var c=curEmp(),sel=curSel();b.className='empb'+(c?' on':'');b.textContent='';
   var i=el('span','ei'),t=el('span','et');i.textContent=c?'👷':'🪪';b.appendChild(i);
-  if(c){var fo=curFor();t.textContent=EMP[c][0]+(sel?' · '+sel+' '+(skKey(sel)||[,,''])[2]:' · choose your stage')+(fo!==c?' · for '+EMP[fo][0]:'');b.appendChild(t);var x=el('span','ex');x.textContent='✕ End';b.appendChild(x)}
+  if(c){var fo=curFor();t.textContent=EMP[c][0]+(sel?' · '+sel+(fo!==c?' · for '+EMP[fo][0]:' '+(skKey(sel)||[,,''])[2]):' · choose your operation');b.appendChild(t);var x=el('span','ex');x.textContent='✕ End';b.appendChild(x)}
   else{t.textContent='Scan your ID card to start';b.appendChild(t)}
   var h=$('camemp');if(h)h.textContent=c?' · '+EMP[c][0]+(sel?' · '+sel:''):''}
 function skKey(key){for(var i=0;i<SK.length;i++)if(SK[i][0]===key)return SK[i];return null}
@@ -372,13 +372,14 @@ function stgOpen(){var c=curEmp();if(!c){note('bad','Scan your ID card first',nu
    +'<div class="dd"><select id="stgsel">'+(first?'':'<option value="" selected disabled>Choose operation</option>')
    +GRP.map(function(g){return '<optgroup label="'+g[0]+'">'+g[1].map(function(x){var k=skKey(x);return k?op(k,M.indexOf(k)>=0):''}).join('')+'</optgroup>'}).join('')+'</select><span class="ddc">▾</span></div>'
    +(isSup(c)?'<label class="shq" for="stgwho">Worker</label><div class="dd"><select id="stgwho">'+Object.keys(EMP).map(function(id){return '<option value="'+id+'">'+esc(EMP[id][0]+(id===c?'  (me)':'')+' · '+EMP[id][1])+'</option>'}).join('')+'</select><span class="ddc">▾</span></div>':'')
-   +'<button type="button" class="shgo" data-k="_go">⌖ Start scanning</button></div>';
+   +'<button type="button" class="shgo" data-k="_go">✓ Save</button></div>';
   if(first)$('stgsel').value=first;
   var wh=$('stgwho');if(wh){wh.value=(sel&&curFor())||defFor(c,first||'');if(!wh.value)wh.value=c}
-  $('stgsel').addEventListener('change',function(){if(!this.value)return;if(wh){wh.value=defFor(c,this.value);return}stgPick(this.value)});
+  /* owner 05/12/2026: choosing does not open the camera · Save closes the list, then the worker taps «Scan operations» */
+  $('stgsel').addEventListener('change',function(){if(!this.value)return;if(wh)wh.value=defFor(c,this.value)});
   $('stg').hidden=false}
 function stgClose(){$('stg').hidden=true}
-function stgPick(key,f){var c=curEmp();if(!c)return;if(!canDo(c,key)){ntfAdd('bad','Not your stage',key+' belongs to '+whoOf(key));return}setEmp(c,key,f);stgClose();setSec(key==='AWB'?'awb':'ops');start()}
+function stgPick(key,f,stay){var c=curEmp();if(!c)return;if(!canDo(c,key)){ntfAdd('bad','Not your stage',key+' belongs to '+whoOf(key));return}setEmp(c,key,f);stgClose();setSec(key==='AWB'?'awb':'ops');if(stay){home();return}start()}
 function handleEmp(raw){var c=String(raw||'').trim().toUpperCase().replace(/\s+/g,'');
   if(!EMP[c]){beep(false);ntfAdd('bad','Unknown card',c+' is not registered in the app.');note('bad','Unknown card',null,c+' is not registered in the app.');return}
   beep(true);setEmp(c,c===curEmp()?curSel():null);stgOpen()}
@@ -812,7 +813,7 @@ $('nfab').addEventListener('click',function(){var s=curSel();setSec(s==='AWB'?'a
 $('nrec').addEventListener('click',function(){var l=$('logc');if(l)l.scrollIntoView({behavior:'smooth',block:'start'})});
 $('nhome').addEventListener('click',function(){var h=$('home');if(h)h.scrollTop=0});
 $('bell').addEventListener('click',ntfOpen);
-$('stg').addEventListener('click',function(ev){if(ev.target===$('stg')){stgClose();return}var t=ev.target.closest&&ev.target.closest('[data-k]');if(!t)return;var k=t.getAttribute('data-k');if(k==='_back'){stgClose();return}if(k==='_go'){var s=$('stgsel'),w=$('stgwho');if(s&&s.value)stgPick(s.value,w?w.value:null);return}if(k==='_end'){setEmp(null);stgClose();return}stgPick(k)});
+$('stg').addEventListener('click',function(ev){if(ev.target===$('stg')){stgClose();return}var t=ev.target.closest&&ev.target.closest('[data-k]');if(!t)return;var k=t.getAttribute('data-k');if(k==='_back'){stgClose();return}if(k==='_go'){var s=$('stgsel'),w=$('stgwho');if(s&&s.value)stgPick(s.value,w?w.value:null,true);return}if(k==='_end'){setEmp(null);stgClose();return}stgPick(k)});
 $('ntf').addEventListener('click',function(ev){var t=ev.target.closest&&ev.target.closest('[data-n]');if(!t)return;if(t.getAttribute('data-n')==='clr'){ls('ntf','[]');ntfOpen();return}$('ntf').hidden=true});
 (function(){var d=new Date(),D=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],e=$('tday');if(e)e.innerHTML=D[d.getDay()]+'<br>'+('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear()})();
 
