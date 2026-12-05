@@ -217,7 +217,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .sq.today .pl{background:#1E1A17;color:#fff}
 .sq.today .sqt b{font-size:40px;line-height:1;text-align:center;margin:auto 0}
 .sq.today .sqt{justify-content:center;align-items:stretch}
-.sq.today .sqt small{position:absolute;top:10px;right:12px;text-align:right}
+.sq.today .sqt small{position:absolute;bottom:9px;right:12px;text-align:right}
 .sq.today .sqt{transition:background .3s}
 .sq.today.has .sqt{background:#2E8B57}
 .sq.today.has .sqt small{color:rgba(255,255,255,.85)}
@@ -918,7 +918,7 @@ $('hist').addEventListener('click',function(ev){var t=ev.target.closest&&ev.targ
   if(!standalone&&isIOS)ios.hidden=false;})();
 
 /* owner 05/12/2026: the app updates itself · on open and when it comes back to the screen it asks the server for the newest page; if it is newer it reloads at once */
-var BUILD='20261205144616';
+var BUILD='20261205144702';
 (function(){var busy=0;function chk(){if(busy||!navigator.onLine)return;busy=1;
   fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){busy=0;var m=/var BUILD='(\d+)'/.exec(t);
     if(m&&m[1]!==BUILD&&+m[1]>+BUILD){var q=new URLSearchParams(location.search);q.set('b',m[1]);location.replace(location.pathname+'?'+q.toString())}}).catch(function(){busy=0})}
