@@ -230,6 +230,11 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 #awb .tt em{color:rgba(255,255,255,.8)}
 .tgo svg{width:22px;height:22px;display:block}
 .tile.dim{opacity:.5}
+.tile.locked{opacity:.32;filter:grayscale(.6)}
+.tgo .rd.lk{border:0;width:auto;height:auto}
+.tgo .rd.lk svg{width:22px;height:22px}
+@keyframes nudge{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.empb.nudge{animation:nudge .3s 2}
 .tile.pick{opacity:1}
 .tgo .rd{width:26px;height:26px;border-radius:50%;border:2.5px solid currentColor;display:grid;place-items:center}
 .tile.pick .tgo .rd{background:#fff;border-color:#fff}
@@ -406,7 +411,7 @@ function empBar(){var b=$('empb');if(!b)return;var c=curEmp(),sel=curSel(),ship=
   if(c){b.innerHTML='<span class="sqt"><span class="av">'+initials(EMP[c][0])+'</span><b>'+esc(EMP[c][0])+'</b><small>'+(fo&&fo!==c?'for '+esc(EMP[fo][0]):(isSup(c)?'Supervisor':esc(EMP[c][1])))+'</small></span>'
     +'<span class="sqb"><span class="op">'+(ship?'Shipping':sg?esc(sg[0]):'Choose operation')+'</span></span><span class="ex">✕ End</span>'}
   else b.innerHTML='<span class="sqt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="12" r="2.3"/><path d="M14 10h4M14 14h3"/></svg><b>Scan your<br>ID card</b></span><span class="sqb"><span class="op">Tap to start</span><span class="pl">ID</span></span>';
-  var h=$('camemp');if(h)h.textContent=c?' · '+EMP[c][0]+(sg?' · '+sg[0]:''):''}
+  var h=$('camemp');if(h)h.textContent=c?' · '+EMP[c][0]+(sg?' · '+sg[0]:''):'';if(typeof MODE!=='undefined')paintMode()}
 function skKey(key){for(var i=0;i<SK.length;i++)if(SK[i][0]===key)return SK[i];return null}
 function initials(n){return String(n).charAt(0).toUpperCase()}/* owner 05/12/2026: one letter only */
 /* the stage list right after the card (owner 03/12/2026: «يفتح له القائمة المراحل بالطول») */
@@ -866,14 +871,17 @@ $('adm').addEventListener('submit',function(ev){ev.preventDefault();var id=ev.ta
 /* owner 05/12/2026: the three tiles only SELECT what to scan · the round scan button opens the camera for the selected one */
 function scanGo(m){if(m==='ops'&&curEmp()&&!grpOf(curSel()||'')){stgOpen();return}setSec(m);start()}
 var MODE=ls('mode')==='awb'?'awb':'ops';/* owner 05/12/2026: Wood check is not part of the selection · it opens the camera itself */
-function paintMode(){[['scan','ops'],['awb','awb']].forEach(function(x){var b=$(x[0]);if(!b)return;var on=MODE===x[1];b.classList.toggle('pick',on);b.classList.toggle('dim',!on);
-  var g=b.querySelector('.tgo');if(g)g.innerHTML='<span class="rd">'+(on?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'')+'</span>'})}
+/* owner 05/12/2026: nothing can be selected until the worker's ID card is scanned */
+function paintMode(){var lk=!curEmp(),h=document.querySelector('.hint');if(h)h.textContent=lk?'Scan your ID card first to unlock':'Select what to scan, then tap the scan button below';
+  [['scan','ops'],['awb','awb']].forEach(function(x){var b=$(x[0]);if(!b)return;var on=!lk&&MODE===x[1];b.classList.toggle('locked',lk);b.classList.toggle('pick',on);b.classList.toggle('dim',!on);
+  var g=b.querySelector('.tgo');if(g)g.innerHTML='<span class="rd">'+(on?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'')+'</span>';if(lk&&g)g.innerHTML='<span class="rd lk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>'})}
+function needCard(){var b=$('empb');if(b){b.classList.remove('nudge');void b.offsetWidth;b.classList.add('nudge')}setSec('ops');start()}
 function setMode(m){MODE=m;ls('mode',m);paintMode();empBar()}
 paintMode();
-$('scan').addEventListener('click',function(){setMode('ops')});
+$('scan').addEventListener('click',function(){if(!curEmp()){needCard();return}setMode('ops')});
 $('empb').addEventListener('click',function(ev){if(ev.target&&ev.target.className==='ex'){setEmp(null);return}if(curEmp())stgOpen();else{setSec('ops');start()}});
 $('nstg').addEventListener('click',function(){if(curEmp())stgOpen();else{setSec('ops');start()}});
-$('nfab').addEventListener('click',function(){scanGo(MODE)});
+$('nfab').addEventListener('click',function(){if(!curEmp()){needCard();return}scanGo(MODE)});
 $('nrec').addEventListener('click',function(){var l=$('logc');if(l)l.scrollIntoView({behavior:'smooth',block:'start'})});
 $('nhome').addEventListener('click',function(){var h=$('home');if(h)h.scrollTop=0});
 $('bell').addEventListener('click',ntfOpen);
@@ -881,7 +889,7 @@ $('stg').addEventListener('click',function(ev){if(ev.target===$('stg')){stgClose
 $('ntf').addEventListener('click',function(ev){var t=ev.target.closest&&ev.target.closest('[data-n]');if(!t)return;if(t.getAttribute('data-n')==='clr'){ls('ntf','[]');ntfOpen();return}$('ntf').hidden=true});
 (function(){var d=new Date(),D=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],e=$('tday');if(e)e.innerHTML=D[d.getDay()]+'<br>'+('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear()})();
 
-$('awb').addEventListener('click',function(){setMode('awb')});
+$('awb').addEventListener('click',function(){if(!curEmp()){needCard();return}setMode('awb')});
 $('wood').addEventListener('click',function(){setSec('wood');start()});
 $('close').addEventListener('click',function(){fromCam=false;stop()});
 $('logc').addEventListener('click',function(ev){var t=ev.target&&ev.target.closest?ev.target.closest('button.ub'):null;if(t)askUndo(t.getAttribute('data-c'))});
@@ -939,7 +947,7 @@ $('hist').addEventListener('click',function(ev){var t=ev.target.closest&&ev.targ
   if(!standalone&&isIOS)ios.hidden=false;})();
 
 /* owner 05/12/2026: the app updates itself · on open and when it comes back to the screen it asks the server for the newest page; if it is newer it reloads at once */
-var BUILD='20261205150108';
+var BUILD='20261205150536';
 (function(){var busy=0;function chk(){if(busy||!navigator.onLine)return;busy=1;
   fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){busy=0;var m=/var BUILD='(\d+)'/.exec(t);
     if(m&&m[1]!==BUILD&&+m[1]>+BUILD){var q=new URLSearchParams(location.search);q.set('b',m[1]);location.replace(location.pathname+'?'+q.toString())}}).catch(function(){busy=0})}
