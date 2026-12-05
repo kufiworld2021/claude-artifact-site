@@ -313,7 +313,8 @@ function curSel(){var e=empRec();return e&&e.s?e.s:null}
 function setEmp(c,sel){ls('emp',c?JSON.stringify({c:c,d:today(),s:sel||null,t:Date.now()}):'');empBar()}
 function mine(c){var id=c.slice(-2),m=asg();return SK.filter(function(k){return (m[k[0]]||[]).indexOf(id)>=0})}
 function openSK(){var m=asg();return SK.filter(function(k){return !(m[k[0]]||[]).length})}
-function canDo(c,key){var L=asg()[key]||[];return !L.length||L.indexOf(c.slice(-2))>=0}
+/* owner 05/12/2026: the stage list is a DEFAULT, not a lock · any worker may scan any stage (it is saved with his name) */
+function canDo(c,key){return true}
 function whoOf(key){return (asg()[key]||[]).map(function(id){var e=EMP['MT-EMP-'+id];return e?e[0]:id}).join(' / ')}
 function left(k){var D=(DONE&&DONE.d)||{},n=0;ORD.forEach(function(o){var need=k[1].filter(function(st){return o.ap.indexOf(st)>=0});if(!need.length)return;if(need.some(function(st){return !(D[o.no]&&D[o.no][st])}))n++});return n}
 function empBar(){var b=$('empb');if(!b)return;var c=curEmp(),sel=curSel();b.className='empb'+(c?' on':'');b.textContent='';
@@ -326,13 +327,13 @@ function initials(n){var a=n.split(/[\s-]+/);return (a[0].charAt(0)+(a[1]?a[1].c
 /* the stage list right after the card (owner 03/12/2026: «يفتح له القائمة المراحل بالطول») */
 function wrongSec(sec,msg){ntfAdd('bad','Wrong section · '+sec,msg+' Nothing was saved.');note('bad','Wrong section',null,msg+' Nothing was saved.')}
 function stgOpen(){var c=curEmp();if(!c){note('bad','Scan your ID card first',null,'Scan the ID card, then choose your stage.');return}
-  if(!$('cam').hidden){fromCam=false;stop()}home();var e=EMP[c],sel=curSel(),M=mine(c),O=openSK(),T=slog().filter(function(x){return x.w===c&&new Date(x.t).toDateString()===new Date().toDateString()&&(x.s==='ok'||x.s==='queued')}).length;
+  if(!$('cam').hidden){fromCam=false;stop()}home();var e=EMP[c],sel=curSel(),M=mine(c),O=SK.filter(function(k){return M.indexOf(k)<0}),T=slog().filter(function(x){return x.w===c&&new Date(x.t).toDateString()===new Date().toDateString()&&(x.s==='ok'||x.s==='queued')}).length;
   function it(k,op){var n=left(k);return '<button type="button" class="si'+(sel===k[0]?' on':'')+(op?' open':'')+'" data-k="'+k[0]+'"><span class="cd">'+k[0]+'</span><span><b>'+esc(k[2])+'</b><small>'+(n?n+' orders left':'No orders left')+'</small></span><span class="go">›</span></button>'}
   $('stg').innerHTML='<div class="sp"><div class="spt"><button type="button" data-k="_back">← Back</button><span>Choose stage</span><button type="button" data-k="_end">✕ End</button></div>'
    +'<div class="spw"><span class="spav">'+initials(e[0])+'</span><span><b>'+esc(e[0])+'</b><small>'+esc(e[1])+' · '+c+'</small></span></div>'
    +'<div class="spc"><div><b>'+T+'</b>scans today</div><div><b>'+M.length+'</b>my stages</div><div><b>'+(sel||'—')+'</b>now</div></div>'
-   +'<div class="spg">MY STAGES</div>'+(M.length?M.map(function(k){return it(k,0)}).join(''):'<div class="spe">No stages assigned to you · pick an open stage below.</div>')
-   +(O.length?'<div class="spg">OPEN STAGES · ANY WORKER</div>'+O.map(function(k){return it(k,1)}).join(''):'')+'</div>';
+   +'<div class="spg">MY STAGES</div>'+(M.length?M.map(function(k){return it(k,0)}).join(''):'<div class="spe">No default stages for you · pick any stage below.</div>')
+   +(O.length?'<div class="spg">ALL OTHER STAGES · ANY WORKER</div>'+O.map(function(k){return it(k,1)}).join(''):'')+'</div>';
   $('stg').hidden=false;$('stg').scrollTop=0}
 function stgClose(){$('stg').hidden=true}
 function stgPick(key){var c=curEmp();if(!c)return;if(!canDo(c,key)){ntfAdd('bad','Not your stage',key+' belongs to '+whoOf(key));return}setEmp(c,key);stgClose();setSec(key==='AWB'?'awb':'ops');start()}
@@ -342,9 +343,9 @@ function handleEmp(raw){var c=String(raw||'').trim().toUpperCase().replace(/\s+/
 /* the lock: true = may save */
 function empOk(p){if(!p||p.st==='RC')return true;var c=curEmp(),sel=curSel(),k=skOf(p.st);
   if(!c){beep(false);ntfAdd('bad','No ID card',p.no+' · '+nc(p.st)+' was not saved · scan the ID card first.');note('bad','Scan your ID card first',p,'Scan the ID card, choose the stage, then scan the stage code.');return false}
-  if(!sel){beep(false);note('bad','Choose your stage first',p,'Tap Stages and choose what you are working on.');return false}
-  if(!k||k[0]!==sel){beep(false);ntfAdd('bad','Wrong stage',p.no+' · '+nc(p.st)+' scanned while '+EMP[c][0]+' is on '+sel+'.');note('bad','Not your stage',p,'This code is '+nc(p.st)+' · you chose '+sel+'. Change the stage from Stages.');return false}
-  if(!canDo(c,sel)){beep(false);note('bad','Not your stage',p,sel+' belongs to '+whoOf(sel)+'.');return false}
+  if(!k){beep(false);note('bad','Unknown stage',p,'This stage code is not in the app.');return false}
+  /* owner 05/12/2026: a code of another stage is not refused · the worker is moved to that stage and the scan is saved with his name */
+  if(k[0]!==sel){ntfAdd('warn','Stage changed',EMP[c][0]+' · '+(sel||'—')+' → '+k[0]+' ('+k[2]+') · '+p.no);setEmp(c,k[0])}
   return true}
 /* notifications (bell) · blocked scans, unknown cards, saves that came back */
 function ntfL(){try{return JSON.parse(ls('ntf')||'[]')}catch(e){return []}}
@@ -696,8 +697,8 @@ function recList(){var R=(AD.rows||[]).slice().reverse().slice(0,300);if(!R.leng
       +(off?'':'<button type="button" class="ub" data-a="un" data-v="'+esc(c)+'"'+(b?' disabled':'')+'>'+(b?'…':'Undo')+'</button>')+'</div>'}).join('')}
 /* owner 03/12/2026: «Assign» — who scans each stage · nobody = OPEN (any worker) · a draft until Save, Defaults brings the owner's list back */
 function asgHTML(){var m=AD.ag,ids=Object.keys(EMP),dirty=JSON.stringify(m)!==JSON.stringify(asg());
-  return '<div class="asgw"><p class="meta">Choose who scans each stage. A stage with nobody is OPEN for any worker. Changes apply after Save.</p>'
-   +SK.map(function(k){var on=m[k[0]]||[];return '<div class="asgr'+(on.length?'':' open')+'"><div class="asgh"><i>'+k[0]+'</i><b>'+esc(k[2])+'</b><small>'+(on.length?on.length+' assigned':'OPEN · any worker')+'</small></div><div class="asgc">'
+  return '<div class="asgw"><p class="meta">Default stages: each worker sees his stages first in his list. This is not a lock · any worker can still scan any stage, and the scan is saved with his name. Changes apply after Save.</p>'
+   +SK.map(function(k){var on=m[k[0]]||[];return '<div class="asgr'+(on.length?'':' open')+'"><div class="asgh"><i>'+k[0]+'</i><b>'+esc(k[2])+'</b><small>'+(on.length?on.length+' default':'No default · any worker')+'</small></div><div class="asgc">'
      +ids.map(function(c){var id=c.slice(-2);return '<button type="button" data-a="ag" data-v="'+k[0]+'|'+id+'"'+(on.indexOf(id)>=0?' class="on"':'')+'>'+esc(EMP[c][0])+'</button>'}).join('')+'</div></div>'}).join('')
    +'<div class="asgb"><button type="button" class="btn pri" data-a="agsave"'+(dirty?'':' disabled')+'>'+(dirty?'Save':'Saved')+'</button><button type="button" class="btn sec" data-a="agdef">Defaults</button></div></div>'}
 function admView(){$('adm').innerHTML='<div class="adm"><div class="ah"><button type="button" class="ic" data-a="x" aria-label="Back">←</button><div class="at"><b>Admin</b><small id="asub"></small></div>'
