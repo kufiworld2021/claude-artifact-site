@@ -1031,8 +1031,8 @@ function boxName(no,st){var o=null;for(var i=0;i<ORD.length;i++)if(ORD[i].no===n
 function isMk(o){return /makk?ah|مكة/i.test(o.city||'')}
 function awbCard(D){var on=0,need=0,bx=0,bd=0,B={},ORDR=['TAB','BODY','PKG','FULL'];ORD.forEach(function(o){var L=boxLabels(o),W=Object.keys(L);if(!W.length)return;need++;bx+=W.length;var k=0;W.forEach(function(s){var b=B[L[s]]=B[L[s]]||{d:0,n:0};b.n++;if(D[o.no]&&D[o.no][s]){b.d++;k++}});bd+=k;if(k===W.length)on++});
   var p=need?Math.round(on*100/need):0,ks=Object.keys(B).sort(function(a,b){return ORDR.indexOf(a)-ORDR.indexOf(b)}),mo=0,mb=0,md=0;ORD.forEach(function(o){if(!isMk(o))return;var L=boxLabels(o),W=Object.keys(L);mo++;mb+=W.length;md+=W.filter(function(s){return PD[o.no]&&PD[o.no][s]}).length});
-  return '<div class="sg2">SHIPPING</div><div class="awbc" data-a2=""><div class="awh"><img src="aramex-w.png" alt="aramex"><span>Airwaybills</span></div><div class="awm"><div class="awr">'+ring(p,1)+'</div><div class="awt"><em><b>'+on+'</b> / '+need+' orders</em><em><b>'+bd+'</b> / '+bx+' boxes</em></div></div>'
-   +(mo?'<div class="mkr" data-a2="MAKKAH"><i class="mk">MAKKAH DELIVERY</i><span><b>'+mo+'</b> '+(mo>1?'orders':'order')+' · <b>'+md+'</b> / '+mb+' boxes</span></div>':'')+'<div class="awx">'+ks.map(function(s){var b=B[s];return '<div data-a2="'+s+'"><small>'+s+'</small><b>'+b.d+'</b><span>/ '+b.n+'</span></div>'}).join('')+'</div></div>'}
+  return '<div class="sg2">SHIPPING</div><div class="awbc" data-a2=""><div class="awh"><img src="aramex-w.png" alt="aramex"><span>Airwaybills</span></div><div class="awm"><div class="awr">'+ring(p,1)+'</div><div class="awt"><em><b>'+on+'</b> / '+need+' orders</em><em><b>'+bd+'</b> / '+bx+' Pieces</em></div></div>'
+   +(mo?'<div class="mkr" data-a2="MAKKAH"><i class="mk">MAKKAH DELIVERY</i><span><b>'+mo+'</b> '+(mo>1?'orders':'order')+' · <b>'+md+'</b> / '+mb+' Pieces</span></div>':'')+'<div class="awx">'+ks.map(function(s){var b=B[s];return '<div data-a2="'+s+'"><small>'+s+'</small><b>'+b.d+'</b><span>/ '+b.n+'</span></div>'}).join('')+'</div></div>'}
 function progOpen(){progPaint();$('prg').scrollTop=0;fetch(READ_API+'?rows=1').then(function(r){return r.json()}).then(function(j){if(j&&j.ok&&j.rows){ROWS=j.rows;if(!$('prg').hidden)progPaint()}}).catch(function(){})}
 $('prg').addEventListener('click',function(ev){var t=ev.target.closest&&ev.target.closest('[data-g]');if(t)$('prg').hidden=true});
 /* owner 05/12/2026: tap a stage → every order of the cycle for it · not done first, then done (with time and worker) */
@@ -1081,7 +1081,7 @@ $('hist').addEventListener('click',function(ev){var t=ev.target.closest&&ev.targ
   if(!standalone&&isIOS)ios.hidden=false;})();
 
 /* owner 05/12/2026: the app updates itself · on open and when it comes back to the screen it asks the server for the newest page; if it is newer it reloads at once */
-var BUILD='20261205160938';
+var BUILD='20261205160949';
 (function(){var busy=0;function chk(){if(busy||!navigator.onLine)return;busy=1;
   fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){busy=0;var m=/var BUILD='(\d+)'/.exec(t);
     if(m&&m[1]!==BUILD&&+m[1]>+BUILD){var q=new URLSearchParams(location.search);q.set('b',m[1]);location.replace(location.pathname+'?'+q.toString())}}).catch(function(){busy=0})}
