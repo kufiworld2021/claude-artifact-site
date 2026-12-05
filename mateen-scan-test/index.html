@@ -465,7 +465,7 @@ function hhmm(t){var d=new Date(t);return ('0'+d.getHours()).slice(-2)+':'+('0'+
 function beep(ok){try{var a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=ok?1250:330;o.connect(g);g.connect(a.destination);g.gain.value=.18;o.start();o.stop(a.currentTime+(ok?.12:.35))}catch(e){}if(navigator.vibrate)navigator.vibrate(ok?90:[60,60,60])}
 /* no bridge link yet (and not opened from Apps Script) → TEST MODE: scans are kept on this phone only */
 function testMode(){return !gas()&&API.indexOf('https://')!==0}
-function send(p){var ce=curEmp(),fo=forOf(p),dev=(ce&&p.st!=='RC'?fo+' '+EMP[fo][0]+' · '+(fo!==ce?'by '+ce+' '+EMP[ce][0]+' · ':''):'')+(navigator.userAgent||'').slice(0,60);
+function send(p){var ce=curEmp(),fo=forOf(p),dev=(ce?(p.st==='RC'?ce+' '+EMP[ce][0]+' · ':fo+' '+EMP[fo][0]+' · '+(fo!==ce?'by '+ce+' '+EMP[ce][0]+' · ':'')):'')+(navigator.userAgent||'').slice(0,60);
   if(gas())return new Promise(function(ok,no){google.script.run.withSuccessHandler(ok).withFailureHandler(no).saveScan(p.code,dev)});
   if(API.indexOf('https://')!==0)return Promise.resolve({setup:true});
   return fetch(API,{method:'POST',body:JSON.stringify({code:p.code,device:dev})}).then(function(r){return r.json()})}
@@ -477,12 +477,12 @@ function sendUndo(code){var dev=(navigator.userAgent||'').slice(0,60);
 function slog(){try{var L=JSON.parse(ls('scanlog')||'null');if(L)return L;return JSON.parse(ls('testlog')||'[]').map(function(x){return {c:x.c,t:x.t,s:'ok',m:'test'}})}catch(e){return []}}
 function setLog(L){ls('scanlog',JSON.stringify(L.slice(0,300)));showLast()}
 function active(L,code){for(var i=0;i<L.length;i++)if(L[i].c===code&&(L[i].s==='ok'||L[i].s==='queued'))return i;return -1}
-function addLog(code,st){var L=slog(),q=parse(code);L.unshift({c:code,t:Date.now(),s:st,m:testMode()?'test':'live',w:q&&q.st!=='RC'?forOf(q):null,by:q&&q.st!=='RC'&&forOf(q)!==curEmp()?curEmp():null});setLog(L)}
+function addLog(code,st){var L=slog(),q=parse(code);L.unshift({c:code,t:Date.now(),s:st,m:testMode()?'test':'live',w:q?(q.st==='RC'?curEmp():forOf(q)):null,by:q&&q.st!=='RC'&&forOf(q)!==curEmp()?curEmp():null});setLog(L)}
 /* the last scan card (home and scanner): the newest scan of this phone that still counts */
 function lastCard(box){var m=testMode()?'test':'live',L=slog().filter(function(x){return (x.m||'test')===m&&(x.s==='ok'||x.s==='queued')}),x=L[0],q=x&&parse(x.c),h=el('small');
   box.textContent='';h.textContent='LAST SCAN';box.appendChild(h);
   if(!q){var e=el('div','meta');e.style.marginTop='6px';e.textContent='No scans yet';box.appendChild(e);return}
-  var r=el('div','lrow'),c=el('span','chk s'),w=el('div'),b=el('b'),d=el('div','meta');c.textContent='✓';b.textContent=q.no+' · '+q.st;
+  var r=el('div','lrow'),c=el('span','chk s'),w=el('div'),b=el('b'),d=el('div','meta');c.textContent='✓';b.textContent=q.st==='RC'?noOf(q):q.no+' · '+q.st;
   d.appendChild(document.createTextNode(STG[q.st]?en(q.st)+' · ':''));if(ar(q.st)){var a=el('span','ar');a.textContent=ar(q.st);d.appendChild(a);d.appendChild(document.createTextNode(' · '))}
   d.appendChild(document.createTextNode(hhmm(x.t)+(x.s==='queued'?' · waiting':'')));w.appendChild(b);w.appendChild(d);r.appendChild(c);r.appendChild(w);box.appendChild(r)}
 function dm(t){var d=new Date(t);return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)}
@@ -491,8 +491,8 @@ function showLog(){var box=$('logc'),m=testMode()?'test':'live',L=slog().filter(
   box.textContent='';h.appendChild(document.createTextNode('RECORDS'));box.appendChild(h);
   if(!L.length){var e=el('div','meta');e.style.margin='6px 0 8px';e.textContent='No scans yet';box.appendChild(e);return}
   L.forEach(function(x){var q=parse(x.c),off=x.s==='undone'||x.s==='undoq',r=el('div','lrow'+(off?' off':'')),c=el('span','chk s'+(off?' x':'')),w=el('div','lw'),b=el('b'),d=el('div','meta');
-    c.textContent=off?'↩':'✓';b.textContent=q?q.no+' · '+nc(q.st):x.c;
-    if(q&&STG[q.st]){d.appendChild(document.createTextNode(en(q.st)+' · '));var s=el('span','ar');s.textContent=ar(q.st);d.appendChild(s);d.appendChild(document.createTextNode(' · '))}
+    c.textContent=off?'↩':'✓';b.textContent=q?(q.st==='RC'?noOf(q):q.no+' · '+nc(q.st)):x.c;
+    if(q&&STG[q.st]){d.appendChild(document.createTextNode(en(q.st)+' · '));if(ar(q.st)){var s=el('span','ar');s.textContent=ar(q.st);d.appendChild(s);d.appendChild(document.createTextNode(' · '))}}
     d.appendChild(document.createTextNode((x.w&&EMP[x.w]?EMP[x.w][0]+(x.by&&EMP[x.by]?' (by '+EMP[x.by][0]+')':'')+' · ':'')+(new Date(x.t).toDateString()===td?'':dm(x.t)+' ')+hhmm(x.t)+(x.s==='undone'?' · UNDONE':x.s==='undoq'?' · undo waiting':x.s==='queued'?' · waiting':'')));
     w.appendChild(b);w.appendChild(d);r.appendChild(c);r.appendChild(w);
     if(!off){var u=el('button','ub'),ua=el('span','ar');u.type='button';u.setAttribute('data-c',x.c);u.appendChild(document.createTextNode('Undo'));r.appendChild(u)}
@@ -514,7 +514,7 @@ function scr(k,h,p,msg,o){if(camLive()){flash(k,h,p,msg);return}o=o||{};var r=$(
   clearTimeout(back);clearTimeout(cd);r.className='full '+k;r.textContent='';
   ic.textContent=o.ic||(k==='ok'?'✓':k==='warn'?'!':k==='wait'?'…':'✕');t.textContent=h;b.appendChild(ic);b.appendChild(t);
   if(p){var c=el('div','rc'),n=el('div','no'),e=el('div','en'),a=el('div','arn ar'),g=o.prog?prog(p):null;
-    n.textContent=p.no;e.textContent=nc(p.st)+(STG[p.st]?' · '+en(p.st):'');a.textContent=ar(p.st);c.appendChild(n);c.appendChild(e);if(ar(p.st))c.appendChild(a);
+    n.textContent=noOf(p);e.textContent=nc(p.st)+(STG[p.st]?' · '+en(p.st):'');a.textContent=ar(p.st);c.appendChild(n);c.appendChild(e);if(ar(p.st))c.appendChild(a);
     if(g){var bar=el('div','bar'),bi=el('i'),nx=el('div','nx');bi.style.width=Math.round(g.d/g.n*100)+'%';bar.appendChild(bi);nx.textContent=g.d+' / '+g.n+' tasks · '+(g.nx?'Next: '+en(g.nx):'All tasks done');c.appendChild(bar);c.appendChild(nx)}
     b.appendChild(c)}
   if(msg){var m=el('p','msg');m.textContent=msg;b.appendChild(m)}
@@ -546,8 +546,10 @@ function isWood(t){return /^WD\d{2}-[BSD]-[A-Z]{3}-\d{2}$/.test(t)}
 function woodGot(cy){var G={},k,L=slog(),i,x,q;if(DONE&&DONE.d)for(k in DONE.d)if(DONE.d[k].RC)G[k]=1;
   for(i=L.length-1;i>=0;i--){x=L[i];q=parse(x.c);if(!q||q.st!=='RC'||(x.m||'test')!=='live')continue;if(x.s==='ok'||x.s==='queued')G[q.no]=1;else delete G[q.no]}
   var n=0,d=0;for(k in BOARDS)if(BOARDS[k][0]===cy){n++;if(G[k])d++}return {d:d,n:n}}
+/* owner 05/12/2026: never show board codes like WD10-B-BRN-12 · show «Body · Brown · Board 12/42» */
+function noOf(q){var b=q&&q.st==='RC'&&BOARDS[q.no];if(!b)return q?q.no:'';var c=String(b[2]||'');var w=String(WDT[b[1]]||'');return w.charAt(0)+w.slice(1).toLowerCase()+' · '+c.charAt(0)+c.slice(1).toLowerCase()+' · Board '+b[3]+'/'+b[4]}
 function woodMsg(no){var b=BOARDS[no];if(!b)return '';var g=woodGot(b[0]);return b[2]+' · '+WDT[b[1]]+' · '+b[3]+'/'+b[4]+'  —  received '+g.d+' of '+g.n+' boards · '+b[0]}
-function handleWood(raw){var t=String(raw||'').trim().toUpperCase().replace(/\s+/g,'');
+function handleWood(raw){var t=String(raw||'').trim().toUpperCase().replace(/\s+/g,'');if(!curEmp()){beep(false);note('bad','Scan your ID card first',null,'Boards are received with the name of the card holder.');return}
   if(!isWood(t)){beep(false);wrongSec('Wood check',parse(t)?'This is a stage code · scan it from Scan Operations.':/^\d{10,12}$/.test(t)?'This is a waybill code · scan it from Scan BOLISA.':'This is not a wood board barcode.');return}
   if(!BOARDS[t]){beep(false);note('bad','Board not found',null,'Board '+t+' is not in the wood list.');return}
   handle(t+'.RC','wood')}
@@ -619,7 +621,7 @@ function hit(t){if(busy)return;busy=true;fromCam=true;
 function camLive(){return !!stream&&!$('cam').hidden}
 function flash(k,h,p,msg){if(k==='wait')return;var f=$('flash');if(!f){f=el('div','flash');f.id='flash';$('cam').appendChild(f)}
   f.className='flash '+(k==='ok'?'ok':k==='warn'?'warn':'bad');f.textContent='';
-  var a=el('b'),b=el('span');a.textContent=(k==='ok'?'✓ ':k==='warn'?'! ':'✕ ')+(p?p.no+' · '+nc(p.st):h);b.textContent=p?(k==='ok'?(en(p.st)||h):h+(msg?' · '+msg:'')):(msg||'');
+  var a=el('b'),b=el('span');a.textContent=(k==='ok'?'✓ ':k==='warn'?'! ':'✕ ')+(p?(p.st==='RC'?noOf(p):p.no+' · '+nc(p.st)):h);b.textContent=p?(k==='ok'?(en(p.st)||h):h+(msg?' · '+msg:'')):(msg||'');
   f.appendChild(a);if(b.textContent)f.appendChild(b);f.hidden=false;
   try{if(navigator.vibrate)navigator.vibrate(k==='ok'?60:[90,60,90])}catch(e){}
   clearTimeout(flash.t);flash.t=setTimeout(function(){f.hidden=true},k==='ok'?1100:2200);
@@ -872,9 +874,10 @@ $('adm').addEventListener('submit',function(ev){ev.preventDefault();var id=ev.ta
 function scanGo(m){if(m==='ops'&&curEmp()&&!grpOf(curSel()||'')){stgOpen();return}setSec(m);start()}
 var MODE=curEmp()?(ls('mode')||''):'';/* owner 05/12/2026: Wood check is not part of the selection · it opens the camera itself */
 /* owner 05/12/2026: nothing can be selected until the worker's ID card is scanned */
-function paintMode(){var lk=!curEmp(),h=document.querySelector('.hint');if(h)h.textContent=lk?'Scan your ID card first to unlock':MODE?'Tap the round scan button below to scan':'Select what to scan, then tap the round scan button';
+function paintMode(){var lk=!curEmp(),h=document.querySelector('.hint');paintWood(lk);if(h)h.textContent=lk?'Scan your ID card first to unlock':MODE?'Tap the round scan button below to scan':'Select what to scan, then tap the round scan button';
   [['scan','ops'],['awb','awb']].forEach(function(x){var b=$(x[0]);if(!b)return;var on=!lk&&MODE===x[1];b.classList.toggle('locked',lk);b.classList.toggle('pick',on);b.classList.toggle('dim',!on);
   var g=b.querySelector('.tgo');if(g)g.innerHTML='<span class="rd">'+(on?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'')+'</span>';if(lk&&g)g.innerHTML='<span class="rd lk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>'})}
+function paintWood(lk){var w=$('wood');if(!w)return;w.classList.toggle('locked',lk);var g=w.querySelector('.tgo');if(g)g.innerHTML=lk?'<span class="rd lk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>'}
 function needCard(){var b=$('empb');if(b){b.classList.remove('nudge');void b.offsetWidth;b.classList.add('nudge')}beep(false)}/* owner 05/12/2026: locked = nothing opens, not even the camera · only the ID card square starts */
 function setMode(m){MODE=m;ls('mode',m);paintMode();empBar()}
 paintMode();
@@ -891,7 +894,7 @@ $('ntf').addEventListener('click',function(ev){var t=ev.target.closest&&ev.targe
 (function(){var d=new Date(),D=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],e=$('tday');if(e)e.innerHTML=D[d.getDay()]+'<br>'+('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear()})();
 
 $('awb').addEventListener('click',function(){if(!curEmp()){needCard();return}setMode('awb')});
-$('wood').addEventListener('click',function(){setSec('wood');start()});
+$('wood').addEventListener('click',function(){if(!curEmp()){needCard();return}setSec('wood');start()});
 $('close').addEventListener('click',function(){fromCam=false;stop()});
 $('logc').addEventListener('click',function(ev){var t=ev.target&&ev.target.closest?ev.target.closest('button.ub'):null;if(t)askUndo(t.getAttribute('data-c'))});
 $('res').addEventListener('click',function(ev){var t=ev.target&&ev.target.closest?ev.target.closest('button'):null,id=t&&t.id;
@@ -948,7 +951,7 @@ $('hist').addEventListener('click',function(ev){var t=ev.target.closest&&ev.targ
   if(!standalone&&isIOS)ios.hidden=false;})();
 
 /* owner 05/12/2026: the app updates itself · on open and when it comes back to the screen it asks the server for the newest page; if it is newer it reloads at once */
-var BUILD='20261205150919';
+var BUILD='20261205151246';
 (function(){var busy=0;function chk(){if(busy||!navigator.onLine)return;busy=1;
   fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){busy=0;var m=/var BUILD='(\d+)'/.exec(t);
     if(m&&m[1]!==BUILD&&+m[1]>+BUILD){var q=new URLSearchParams(location.search);q.set('b',m[1]);location.replace(location.pathname+'?'+q.toString())}}).catch(function(){busy=0})}
