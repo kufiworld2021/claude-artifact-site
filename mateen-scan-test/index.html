@@ -281,6 +281,9 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .shq{padding:8px 18px 6px;font-size:13px;font-weight:700;color:var(--walnut)}
 .dd{position:relative;margin:2px 16px 0}
 .dd select{width:100%;appearance:none;-webkit-appearance:none;font:inherit;font-size:16px;font-weight:700;color:var(--walnut);background:#fff;border:2px solid var(--walnut);border-radius:14px;padding:14px 44px 14px 14px}
+.dd #stgsel{color:transparent}
+.ddv{position:absolute;left:16px;right:44px;top:50%;transform:translateY(-50%);pointer-events:none;font-size:16px;font-weight:700;color:var(--walnut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rs{font-style:normal;color:#D7262E;margin-right:4px}
 .ddc{position:absolute;right:16px;top:50%;transform:translateY(-50%);color:var(--walnut);font-size:18px;pointer-events:none}
 .shat{display:block;width:calc(100% - 32px);margin:-6px 16px 18px;min-height:46px;border-radius:14px;background:#fff;border:1.5px solid var(--walnut);color:var(--walnut);font-weight:800;font-size:14px}
 .shgo{display:block;width:calc(100% - 32px);margin:14px 16px 18px;min-height:54px;border-radius:16px;background:var(--walnut);color:#fff;font-weight:800;font-size:16px}
@@ -492,10 +495,12 @@ function stgOpen(){var c=curEmp();if(!c){note('bad','Scan your ID card first',nu
   var first=sel||(MG[0]&&MG[0][0])||'';
   $('stg').innerHTML='<div class="sh"><i class="grab"></i><div class="shh"><span class="spav">'+initials(e[0])+'</span><span class="shn"><b>'+esc(e[0])+'</b><small>'+(isSup(c)?'Supervisor · ':'')+esc(e[1])+' · '+T+' scans today</small></span><button type="button" class="shx" data-k="_end">■ Stop</button></div>'
    +'<label class="shq" for="stgsel">Operation</label>'
-   +'<div class="dd"><select id="stgsel">'+(first?'':'<option value="" selected disabled>Choose operation</option>')+GRP.map(op).join('')+'</select><span class="ddc">▾</span></div>'
+   +'<div class="dd"><select id="stgsel">'+(first?'':'<option value="" selected disabled>Choose operation</option>')+GRP.map(op).join('')+'</select><span class="ddv" id="stgv"></span><span class="ddc">▾</span></div>'
    +(isSup(c)?'<label class="shq" for="stgwho">Worker</label><div class="dd"><select id="stgwho">'+Object.keys(EMP).map(function(id){return '<option value="'+id+'">'+esc(EMP[id][0]+(id===c?'  (me)':'')+' · '+EMP[id][1])+'</option>'}).join('')+'</select><span class="ddc">▾</span></div>':'')
    +'<button type="button" class="shgo" data-k="_go">✓ Save</button></div>';
   if(first)$('stgsel').value=first;
+  /* owner 05/12/2026: the ★ of the worker's own operation is red (shown over the closed drop-down) */
+  function showV(){var s=$('stgsel'),o=s.options[s.selectedIndex],x=o?o.textContent:'';$('stgv').innerHTML=x.charAt(0)==='★'?'<i class="rs">★</i>'+esc(x.slice(1)):esc(x)}showV();$('stgsel').addEventListener('change',showV);
   var wh=$('stgwho');if(wh){wh.value=(sel&&curFor())||defFor(c,first||'');if(!wh.value)wh.value=c}
   /* choosing does not open the camera · Save closes the list, then the worker taps «Scan operations» */
   $('stgsel').addEventListener('change',function(){if(!this.value)return;if(wh)wh.value=defFor(c,this.value)});
@@ -1076,7 +1081,7 @@ $('hist').addEventListener('click',function(ev){var t=ev.target.closest&&ev.targ
   if(!standalone&&isIOS)ios.hidden=false;})();
 
 /* owner 05/12/2026: the app updates itself · on open and when it comes back to the screen it asks the server for the newest page; if it is newer it reloads at once */
-var BUILD='20261205160833';
+var BUILD='20261205160938';
 (function(){var busy=0;function chk(){if(busy||!navigator.onLine)return;busy=1;
   fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){busy=0;var m=/var BUILD='(\d+)'/.exec(t);
     if(m&&m[1]!==BUILD&&+m[1]>+BUILD){var q=new URLSearchParams(location.search);q.set('b',m[1]);location.replace(location.pathname+'?'+q.toString())}}).catch(function(){busy=0})}
