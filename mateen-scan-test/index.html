@@ -391,6 +391,7 @@ function curSel(){var e=empRec();return e&&e.s?e.s:null}
 var SUP={'MT-EMP-04':1,'MT-EMP-02':1};
 function isSup(c){return !!SUP[c]}
 function setEmp(c,sel,f){ls('emp',c?JSON.stringify({c:c,d:today(),s:sel||null,f:(f&&f!==c&&isSup(c)&&EMP[f])?f:null,t:Date.now()}):'');empBar()}
+function forOf(p){return p&&/^W\d$/.test(p.st)?curEmp():curFor()}/* waybill boxes count for the card holder */
 function curFor(){var e=empRec();return e?(e.f&&EMP[e.f]?e.f:e.c):null}
 function defFor(c,key){var g=grpOf(key),L=g?grpWho(g):(asg()[key]||[]);return L.length?'MT-EMP-'+L[0]:c}
 function mine(c){var id=c.slice(-2),m=asg();return SK.filter(function(k){return (m[k[0]]||[]).indexOf(id)>=0})}
@@ -411,7 +412,7 @@ function initials(n){return String(n).charAt(0).toUpperCase()}/* owner 05/12/202
 function wrongSec(sec,msg){ntfAdd('bad','Wrong section · '+sec,msg+' Nothing was saved.');note('bad','Wrong section',null,msg+' Nothing was saved.')}
 /* owner 05/12/2026: after the ID card a list slides up from the bottom (like a drop-down) · the worker's own stages first, then every other stage with who is in charge of it */
 /* owner 05/12/2026: the worker picks only the MAIN operation (Cutting, Balancing …) · the app knows the exact sub-stage (B1/B2/B3 …) from each barcode */
-var GRP=[['Cutting',['C1','C2','C3']],['Drilling',['D1']],['Balancing',['B1','B2','B3']],['Shoreet',['S1','S2','S3']],['Extras',['BIT','IK','LD','ACC']],['Packing',['K1','K2','K3','PKG']],['Shipping',['AWB']]];
+var GRP=[['Cutting',['C1','C2','C3']],['Drilling',['D1']],['Balancing',['B1','B2','B3']],['Shoreet',['S1','S2','S3']],['Extras',['BIT','IK','LD','ACC']],['Packing',['K1','K2','K3','PKG']]];
 function grpOf(key){for(var i=0;i<GRP.length;i++)if(GRP[i][1].indexOf(key)>=0||GRP[i][0]===key)return GRP[i];return null}
 function grpWho(g){var s={},L=[];g[1].forEach(function(x){(asg()[x]||[]).forEach(function(id){if(!s[id]){s[id]=1;L.push(id)}})});return L}
 function stgOpen(){var c=curEmp();if(!c){note('bad','Scan your ID card first',null,'Scan the ID card, then choose your operation.');return}
@@ -440,6 +441,7 @@ function empOk(p){if(!p||p.st==='RC')return true;var c=curEmp(),sel=curSel(),k=s
   if(!c){beep(false);ntfAdd('bad','No ID card',p.no+' · '+nc(p.st)+' was not saved · scan the ID card first.');note('bad','Scan your ID card first',p,'Scan the ID card, choose the stage, then scan the stage code.');return false}
   if(!k){beep(false);note('bad','Unknown stage',p,'This stage code is not in the app.');return false}
   /* owner 05/12/2026: the worker must choose the right MAIN operation first · any sub-stage of it is accepted (B1/B2/B3 …), a code of another operation is refused */
+  if(k[0]==='AWB')return true;/* owner 05/12/2026: BOLISA is chosen with its own tile · no operation needed */
   var kg=grpOf(k[0]),gn=kg?kg[0]:k[0],sg=grpOf(sel||'');
   if(!sg){beep(false);note('bad','Choose your operation first',p,'Tap your name on the home page and choose the operation.');return false}
   if(sg[0]!==gn){beep(false);ntfAdd('bad','Wrong operation',p.no+' · '+nc(p.st)+' is '+gn+' · '+EMP[c][0]+' chose '+sg[0]+'.');note('bad','Wrong operation',p,'This code is '+gn+' ('+nc(p.st)+') · you chose '+sg[0]+'. Change the operation first.');return false}
@@ -457,7 +459,7 @@ function hhmm(t){var d=new Date(t);return ('0'+d.getHours()).slice(-2)+':'+('0'+
 function beep(ok){try{var a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=ok?1250:330;o.connect(g);g.connect(a.destination);g.gain.value=.18;o.start();o.stop(a.currentTime+(ok?.12:.35))}catch(e){}if(navigator.vibrate)navigator.vibrate(ok?90:[60,60,60])}
 /* no bridge link yet (and not opened from Apps Script) → TEST MODE: scans are kept on this phone only */
 function testMode(){return !gas()&&API.indexOf('https://')!==0}
-function send(p){var ce=curEmp(),fo=curFor(),dev=(ce&&p.st!=='RC'?fo+' '+EMP[fo][0]+' · '+(fo!==ce?'by '+ce+' '+EMP[ce][0]+' · ':''):'')+(navigator.userAgent||'').slice(0,60);
+function send(p){var ce=curEmp(),fo=forOf(p),dev=(ce&&p.st!=='RC'?fo+' '+EMP[fo][0]+' · '+(fo!==ce?'by '+ce+' '+EMP[ce][0]+' · ':''):'')+(navigator.userAgent||'').slice(0,60);
   if(gas())return new Promise(function(ok,no){google.script.run.withSuccessHandler(ok).withFailureHandler(no).saveScan(p.code,dev)});
   if(API.indexOf('https://')!==0)return Promise.resolve({setup:true});
   return fetch(API,{method:'POST',body:JSON.stringify({code:p.code,device:dev})}).then(function(r){return r.json()})}
@@ -469,7 +471,7 @@ function sendUndo(code){var dev=(navigator.userAgent||'').slice(0,60);
 function slog(){try{var L=JSON.parse(ls('scanlog')||'null');if(L)return L;return JSON.parse(ls('testlog')||'[]').map(function(x){return {c:x.c,t:x.t,s:'ok',m:'test'}})}catch(e){return []}}
 function setLog(L){ls('scanlog',JSON.stringify(L.slice(0,300)));showLast()}
 function active(L,code){for(var i=0;i<L.length;i++)if(L[i].c===code&&(L[i].s==='ok'||L[i].s==='queued'))return i;return -1}
-function addLog(code,st){var L=slog(),q=parse(code);L.unshift({c:code,t:Date.now(),s:st,m:testMode()?'test':'live',w:q&&q.st!=='RC'?curFor():null,by:q&&q.st!=='RC'&&curFor()!==curEmp()?curEmp():null});setLog(L)}
+function addLog(code,st){var L=slog(),q=parse(code);L.unshift({c:code,t:Date.now(),s:st,m:testMode()?'test':'live',w:q&&q.st!=='RC'?forOf(q):null,by:q&&q.st!=='RC'&&forOf(q)!==curEmp()?curEmp():null});setLog(L)}
 /* the last scan card (home and scanner): the newest scan of this phone that still counts */
 function lastCard(box){var m=testMode()?'test':'live',L=slog().filter(function(x){return (x.m||'test')===m&&(x.s==='ok'||x.s==='queued')}),x=L[0],q=x&&parse(x.c),h=el('small');
   box.textContent='';h.textContent='LAST SCAN';box.appendChild(h);
@@ -936,7 +938,7 @@ $('hist').addEventListener('click',function(ev){var t=ev.target.closest&&ev.targ
   if(!standalone&&isIOS)ios.hidden=false;})();
 
 /* owner 05/12/2026: the app updates itself · on open and when it comes back to the screen it asks the server for the newest page; if it is newer it reloads at once */
-var BUILD='20261205145319';
+var BUILD='20261205145721';
 (function(){var busy=0;function chk(){if(busy||!navigator.onLine)return;busy=1;
   fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){busy=0;var m=/var BUILD='(\d+)'/.exec(t);
     if(m&&m[1]!==BUILD&&+m[1]>+BUILD){var q=new URLSearchParams(location.search);q.set('b',m[1]);location.replace(location.pathname+'?'+q.toString())}}).catch(function(){busy=0})}
