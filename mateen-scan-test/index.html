@@ -279,6 +279,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .dd{position:relative;margin:2px 16px 0}
 .dd select{width:100%;appearance:none;-webkit-appearance:none;font:inherit;font-size:16px;font-weight:700;color:var(--walnut);background:#fff;border:2px solid var(--walnut);border-radius:14px;padding:14px 44px 14px 14px}
 .ddc{position:absolute;right:16px;top:50%;transform:translateY(-50%);color:var(--walnut);font-size:18px;pointer-events:none}
+.shat{display:block;width:calc(100% - 32px);margin:-6px 16px 18px;min-height:46px;border-radius:14px;background:#fff;border:1.5px solid var(--walnut);color:var(--walnut);font-weight:800;font-size:14px}
 .shgo{display:block;width:calc(100% - 32px);margin:14px 16px 18px;min-height:54px;border-radius:16px;background:var(--walnut);color:#fff;font-weight:800;font-size:16px}
 .shl{overflow-y:auto;margin:0 12px 14px;background:#fff;border:1px solid var(--line);border-radius:16px}
 .sg{position:sticky;top:0;z-index:1;background:#F3ECE1;font-size:10.5px;font-weight:800;letter-spacing:.1em;color:var(--mute);padding:7px 12px}
@@ -405,7 +406,13 @@ function setEmp(c,sel,f){ls('emp',c?JSON.stringify({c:c,d:today(),s:sel||null,f:
 function forOf(p){return p&&/^W\d$/.test(p.st)?curEmp():curFor()}/* waybill boxes count for the card holder */
 /* owner 05/12/2026: the ID card is the punch clock · the first card scan of the day is the start time (hour:minute), End is the leave time */
 function attL(){try{return JSON.parse(ls('att')||'{}')}catch(e){return {}}}
-function punch(c,kind){if(!c)return;var A=attL(),d=today(),r=(A[d]=A[d]||{})[c]=A[d][c]||{};if(kind==='in'){if(!r.i)r.i=Date.now()}else r.o=Date.now();ls('att',JSON.stringify(A))}
+function punch(c,kind){if(!c)return;var A=attL(),d=today(),r=(A[d]=A[d]||{})[c]=A[d][c]||{},now=Date.now();if(kind==='in'){if(r.i)return;r.i=now}else r.o=now;ls('att',JSON.stringify(A));sendAtt(c,kind,now)}
+var ATT_SYNC=false;/* turns on once the sheet has the «الحضور» tab */
+function sendAtt(c,kind,at){if(!ATT_SYNC||testMode()||gas())return;try{fetch(API,{method:'POST',body:JSON.stringify({action:'att',card:c,name:EMP[c][0],kind:kind,at:new Date(at).toISOString(),device:(curEmp()?curEmp()+' '+EMP[curEmp()][0]+' · ':'')+(navigator.userAgent||'').slice(0,50)})}).catch(function(){})}catch(e){}}
+function clock(c){var A=attL(),d=today(),r=(A[d]=A[d]||{})[c]=A[d][c]||{},now=Date.now(),n=EMP[c][0];
+  if(!r.i){r.i=now;ls('att',JSON.stringify(A));sendAtt(c,'in',now);beep(true);note('ok','IN · '+n,null,'Start time '+hhmm(now)+' saved.','⏱');return}
+  if(now-r.i<30*60000&&!r.o){beep(false);note('warn','Already in · '+n,null,n+' came in at '+hhmm(r.i)+'.','⏱');return}
+  r.o=now;ls('att',JSON.stringify(A));sendAtt(c,'out',now);beep(true);note('ok','OUT · '+n,null,'In '+hhmm(r.i)+' · Out '+hhmm(now)+' saved.','⏱')}
 function inAt(c){var r=(attL()[today()]||{})[c];return r&&r.i?hhmm(r.i):''}
 function curFor(){var e=empRec();return e?(e.f&&EMP[e.f]?e.f:e.c):null}
 function defFor(c,key){var g=grpOf(key),L=g?grpWho(g):(asg()[key]||[]);return L.length?'MT-EMP-'+L[0]:c}
@@ -440,7 +447,7 @@ function stgOpen(){var c=curEmp();if(!c){note('bad','Scan your ID card first',nu
    +'<label class="shq" for="stgsel">Operation</label>'
    +'<div class="dd"><select id="stgsel">'+(first?'':'<option value="" selected disabled>Choose operation</option>')+GRP.map(op).join('')+'</select><span class="ddc">▾</span></div>'
    +(isSup(c)?'<label class="shq" for="stgwho">Worker</label><div class="dd"><select id="stgwho">'+Object.keys(EMP).map(function(id){return '<option value="'+id+'">'+esc(EMP[id][0]+(id===c?'  (me)':'')+' · '+EMP[id][1])+'</option>'}).join('')+'</select><span class="ddc">▾</span></div>':'')
-   +'<button type="button" class="shgo" data-k="_go">✓ Save</button></div>';
+   +'<button type="button" class="shgo" data-k="_go">✓ Save</button><button type="button" class="shat" data-k="_att">⏱ Workers attendance · scan their ID cards</button></div>';
   if(first)$('stgsel').value=first;
   var wh=$('stgwho');if(wh){wh.value=(sel&&curFor())||defFor(c,first||'');if(!wh.value)wh.value=c}
   /* choosing does not open the camera · Save closes the list, then the worker taps «Scan operations» */
@@ -450,6 +457,8 @@ function stgClose(){$('stg').hidden=true}
 function stgPick(key,f,stay){var c=curEmp();if(!c)return;if(!canDo(c,key)){ntfAdd('bad','Not your stage',key+' belongs to '+whoOf(key));return}setEmp(c,key,f);stgClose();setSec(key==='AWB'||key==='Shipping'?'awb':'ops');if(stay){home();return}start()}
 function handleEmp(raw){var c=String(raw||'').trim().toUpperCase().replace(/\s+/g,'');
   if(!EMP[c]){beep(false);ntfAdd('bad','Unknown card',c+' is not registered in the app.');note('bad','Unknown card',null,c+' is not registered in the app.');return}
+  /* owner 05/12/2026: only two phones (SUHAIL, MUHEEM) · their card logs in · every other worker's card is only the punch clock (first scan In, later scan Out) and never logs the supervisor out */
+  if(!isSup(c)){clock(c);return}
   beep(true);punch(c,'in');var same=c===curEmp();setEmp(c,same?curSel():null);if(!same&&typeof setMode==='function')setMode('');stop();home()}/* owner 05/12/2026: after the card nothing is chosen · the worker taps a tile himself, then the round button */
 /* the lock: true = may save */
 function empOk(p){if(!p||p.st==='RC')return true;var c=curEmp(),sel=curSel(),k=skOf(p.st);
@@ -635,7 +644,7 @@ function flash(k,h,p,msg){if(k==='wait')return;var f=$('flash');if(!f){f=el('div
   try{if(navigator.vibrate)navigator.vibrate(k==='ok'?60:[90,60,90])}catch(e){}
   clearTimeout(flash.t);flash.t=setTimeout(function(){f.hidden=true},k==='ok'?1100:2200);
   showLast();setTimeout(function(){busy=false},k==='ok'?250:900)}
-function route(t){if(isEmp(t)){if(SEC==='wood'){beep(false);wrongSec('Wood check','The ID card is scanned from Scan Operations or Scan BOLISA.');return}handleEmp(t);return}if(SEC==='awb')handleAwb(t);else if(SEC==='wood')handleWood(t);else handle(t)}
+function route(t){if(isEmp(t)){handleEmp(t);return}if(SEC==='awb')handleAwb(t);else if(SEC==='wood')handleWood(t);else handle(t)}
 /* decoders: the phone's own BarcodeDetector (Android Chrome) + zxing-cpp (wasm) for iPhone and as a second try; jsQR (plain JS) if the wasm reader cannot load.
    Every reader returns a list of {t:text, p:[4 corners]} in the pixels of the picture it was given, so a tap can be matched to one code. */
 /* owner 29/11/2026: each section reads only its own barcode · «Scan operations» = our QR task codes (ORDER.STAGE) · «Scan BOLISA» = the Aramex waybill barcode (Code 128) */
@@ -898,7 +907,7 @@ function pickNudge(){beep(false);['scan','awb'].forEach(function(id){var b=$(id)
 $('nrec').addEventListener('click',function(){var l=$('logc');if(l)l.scrollIntoView({behavior:'smooth',block:'start'})});
 $('nhome').addEventListener('click',function(){var h=$('home');if(h)h.scrollTop=0});
 $('bell').addEventListener('click',ntfOpen);
-$('stg').addEventListener('click',function(ev){if(ev.target===$('stg')){stgClose();return}var t=ev.target.closest&&ev.target.closest('[data-k]');if(!t)return;var k=t.getAttribute('data-k');if(k==='_back'){stgClose();return}if(k==='_go'){var s=$('stgsel'),w=$('stgwho');if(s&&s.value)stgPick(s.value,w?w.value:null,true);return}if(k==='_end'){setEmp(null);stgClose();return}stgPick(k)});
+$('stg').addEventListener('click',function(ev){if(ev.target===$('stg')){stgClose();return}var t=ev.target.closest&&ev.target.closest('[data-k]');if(!t)return;var k=t.getAttribute('data-k');if(k==='_back'){stgClose();return}if(k==='_att'){stgClose();setSec('ops');start();return}if(k==='_go'){var s=$('stgsel'),w=$('stgwho');if(s&&s.value)stgPick(s.value,w?w.value:null,true);return}if(k==='_end'){setEmp(null);stgClose();return}stgPick(k)});
 $('ntf').addEventListener('click',function(ev){var t=ev.target.closest&&ev.target.closest('[data-n]');if(!t)return;if(t.getAttribute('data-n')==='clr'){ls('ntf','[]');ntfOpen();return}$('ntf').hidden=true});
 (function(){var d=new Date(),D=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],e=$('tday');if(e)e.innerHTML=D[d.getDay()]+'<br>'+('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear()})();
 
@@ -963,7 +972,7 @@ $('hist').addEventListener('click',function(ev){var t=ev.target.closest&&ev.targ
   if(!standalone&&isIOS)ios.hidden=false;})();
 
 /* owner 05/12/2026: the app updates itself · on open and when it comes back to the screen it asks the server for the newest page; if it is newer it reloads at once */
-var BUILD='20261205151404';
+var BUILD='20261205151710';
 (function(){var busy=0;function chk(){if(busy||!navigator.onLine)return;busy=1;
   fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){busy=0;var m=/var BUILD='(\d+)'/.exec(t);
     if(m&&m[1]!==BUILD&&+m[1]>+BUILD){var q=new URLSearchParams(location.search);q.set('b',m[1]);location.replace(location.pathname+'?'+q.toString())}}).catch(function(){busy=0})}
