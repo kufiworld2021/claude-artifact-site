@@ -205,8 +205,33 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .nb button svg{width:21px;height:21px}.nb button.on{color:var(--walnut);font-weight:800}
 .nb .fab{width:62px;height:62px;border-radius:50%;background:var(--copper);color:#fff;display:grid;place-items:center;margin-top:-34px;border:5px solid var(--ivory);box-shadow:0 8px 18px rgba(94,61,39,.28);min-width:0}
 .nb .fab svg{width:27px;height:27px}
-/* stage picker after the ID card */
-#stg,#ntf{background:var(--ivory);color:var(--ink);overflow-y:auto;direction:ltr}
+/* notifications page */
+#ntf{background:var(--ivory);color:var(--ink);overflow-y:auto;direction:ltr}
+/* stage list · slides up from the bottom (owner 05/12/2026) */
+#stg{background:rgba(35,22,12,.45);overflow:hidden;direction:ltr}
+#stg:not([hidden]){display:flex;flex-direction:column;justify-content:flex-end}
+.sh{width:100%;max-width:520px;margin:0 auto;max-height:84vh;display:flex;flex-direction:column;background:var(--ivory);color:var(--ink);border-radius:26px 26px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.25);animation:shup .22s ease-out;padding-bottom:env(safe-area-inset-bottom,0px)}
+@keyframes shup{from{transform:translateY(60%);opacity:.4}to{transform:none;opacity:1}}
+.grab{display:block;width:44px;height:5px;border-radius:9px;background:var(--beige);margin:10px auto 4px}
+.shh{display:flex;align-items:center;gap:12px;padding:8px 16px 4px}
+.shh .spav{width:46px;height:46px;border-radius:14px;font-size:17px}
+.shn b{display:block;font-size:19px;font-weight:800}
+.shn small{display:block;font-size:11.5px;color:var(--mute)}
+.shx{margin-left:auto;min-height:38px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--walnut);font-weight:700;font-size:13px}
+.shq{padding:8px 18px 6px;font-size:13px;font-weight:700;color:var(--walnut)}
+.shl{overflow-y:auto;margin:0 12px 14px;background:#fff;border:1px solid var(--line);border-radius:16px}
+.sg{position:sticky;top:0;z-index:1;background:#F3ECE1;font-size:10.5px;font-weight:800;letter-spacing:.1em;color:var(--mute);padding:7px 12px}
+.so{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-bottom:1px solid #F1EADF;text-align:left;background:#fff}
+.so .cd{min-width:44px;height:32px;border-radius:9px;background:var(--soft);color:var(--walnut);display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
+.so .nm b{display:block;font-size:14px;font-weight:700}
+.so .nm small{display:block;font-size:11.5px;color:var(--mute)}
+.so .rt{margin-left:auto;text-align:right;flex:none}
+.so .rt em{display:block;font-style:normal;font-size:11.5px;font-weight:700;color:var(--walnut)}
+.so .rt small{display:block;font-size:10.5px;color:var(--mute);margin-top:2px}
+.so.on{background:var(--walnut);color:#fff}
+.so.on .cd{background:rgba(255,255,255,.18);color:#fff}
+.so.on .nm small,.so.on .rt em,.so.on .rt small{color:rgba(255,255,255,.8)}
+
 .sp{max-width:480px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px))}
 .spt{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:700}
 .spt button{min-height:40px;padding:0 6px;font-weight:700;color:var(--walnut)}
@@ -326,15 +351,17 @@ function skKey(key){for(var i=0;i<SK.length;i++)if(SK[i][0]===key)return SK[i];r
 function initials(n){var a=n.split(/[\s-]+/);return (a[0].charAt(0)+(a[1]?a[1].charAt(0):a[0].charAt(1))).toUpperCase()}
 /* the stage list right after the card (owner 03/12/2026: «يفتح له القائمة المراحل بالطول») */
 function wrongSec(sec,msg){ntfAdd('bad','Wrong section · '+sec,msg+' Nothing was saved.');note('bad','Wrong section',null,msg+' Nothing was saved.')}
+/* owner 05/12/2026: after the ID card a list slides up from the bottom (like a drop-down) · the worker's own stages first, then every other stage with who is in charge of it */
 function stgOpen(){var c=curEmp();if(!c){note('bad','Scan your ID card first',null,'Scan the ID card, then choose your stage.');return}
   if(!$('cam').hidden){fromCam=false;stop()}home();var e=EMP[c],sel=curSel(),M=mine(c),O=SK.filter(function(k){return M.indexOf(k)<0}),T=slog().filter(function(x){return x.w===c&&new Date(x.t).toDateString()===new Date().toDateString()&&(x.s==='ok'||x.s==='queued')}).length;
-  function it(k,op){var n=left(k);return '<button type="button" class="si'+(sel===k[0]?' on':'')+(op?' open':'')+'" data-k="'+k[0]+'"><span class="cd">'+k[0]+'</span><span><b>'+esc(k[2])+'</b><small>'+(n?n+' orders left':'No orders left')+'</small></span><span class="go">›</span></button>'}
-  $('stg').innerHTML='<div class="sp"><div class="spt"><button type="button" data-k="_back">← Back</button><span>Choose stage</span><button type="button" data-k="_end">✕ End</button></div>'
-   +'<div class="spw"><span class="spav">'+initials(e[0])+'</span><span><b>'+esc(e[0])+'</b><small>'+esc(e[1])+' · '+c+'</small></span></div>'
-   +'<div class="spc"><div><b>'+T+'</b>scans today</div><div><b>'+M.length+'</b>my stages</div><div><b>'+(sel||'—')+'</b>now</div></div>'
-   +'<div class="spg">MY STAGES</div>'+(M.length?M.map(function(k){return it(k,0)}).join(''):'<div class="spe">No default stages for you · pick any stage below.</div>')
-   +(O.length?'<div class="spg">ALL OTHER STAGES · ANY WORKER</div>'+O.map(function(k){return it(k,1)}).join(''):'')+'</div>';
-  $('stg').hidden=false;$('stg').scrollTop=0}
+  function arOf(k){return k[0]==='AWB'?'البوليصة':(STG[k[1][0]]?STG[k[1][0]][1]:'')}
+  function it(k,mineRow){var n=left(k),w=whoOf(k[0]);return '<button type="button" class="so'+(sel===k[0]?' on':'')+'" data-k="'+k[0]+'"><span class="cd">'+k[0]+'</span><span class="nm"><b>'+esc(k[2])+'</b><small class="ar">'+esc(arOf(k))+'</small></span>'
+    +'<span class="rt"><em>'+(n?n+' left':'✓ done')+'</em><small>'+(mineRow?'★ yours':(w?'👤 '+esc(w):'open'))+'</small></span></button>'}
+  $('stg').innerHTML='<div class="sh"><i class="grab"></i><div class="shh"><span class="spav">'+initials(e[0])+'</span><span class="shn"><b>'+esc(e[0])+'</b><small>'+esc(e[1])+' · '+T+' scans today</small></span><button type="button" class="shx" data-k="_end">✕ End</button></div>'
+   +'<div class="shq">Choose your stage · <span class="ar">اختر المرحلة</span></div>'
+   +'<div class="shl">'+(M.length?'<div class="sg">★ YOUR STAGES · <span class="ar">مسؤوليتك</span></div>'+M.map(function(k){return it(k,1)}).join(''):'')
+   +'<div class="sg">ALL STAGES · <span class="ar">كل المراحل</span></div>'+O.map(function(k){return it(k,0)}).join('')+'</div></div>';
+  $('stg').hidden=false;var on=$('stg').querySelector('.so.on');if(on)on.scrollIntoView({block:'center'})}
 function stgClose(){$('stg').hidden=true}
 function stgPick(key){var c=curEmp();if(!c)return;if(!canDo(c,key)){ntfAdd('bad','Not your stage',key+' belongs to '+whoOf(key));return}setEmp(c,key);stgClose();setSec(key==='AWB'?'awb':'ops');start()}
 function handleEmp(raw){var c=String(raw||'').trim().toUpperCase().replace(/\s+/g,'');
@@ -770,7 +797,7 @@ $('nfab').addEventListener('click',function(){var s=curSel();setSec(s==='AWB'?'a
 $('nrec').addEventListener('click',function(){var l=$('logc');if(l)l.scrollIntoView({behavior:'smooth',block:'start'})});
 $('nhome').addEventListener('click',function(){var h=$('home');if(h)h.scrollTop=0});
 $('bell').addEventListener('click',ntfOpen);
-$('stg').addEventListener('click',function(ev){var t=ev.target.closest&&ev.target.closest('[data-k]');if(!t)return;var k=t.getAttribute('data-k');if(k==='_back'){stgClose();return}if(k==='_end'){setEmp(null);stgClose();return}stgPick(k)});
+$('stg').addEventListener('click',function(ev){if(ev.target===$('stg')){stgClose();return}var t=ev.target.closest&&ev.target.closest('[data-k]');if(!t)return;var k=t.getAttribute('data-k');if(k==='_back'){stgClose();return}if(k==='_end'){setEmp(null);stgClose();return}stgPick(k)});
 $('ntf').addEventListener('click',function(ev){var t=ev.target.closest&&ev.target.closest('[data-n]');if(!t)return;if(t.getAttribute('data-n')==='clr'){ls('ntf','[]');ntfOpen();return}$('ntf').hidden=true});
 (function(){var d=new Date(),D=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],e=$('tday');if(e)e.innerHTML=D[d.getDay()]+'<br>'+('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear()})();
 

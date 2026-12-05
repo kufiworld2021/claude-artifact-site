@@ -1,6 +1,6 @@
 {
   "name": "MATEEN SCAN TEST",
-  "short_name": "MATEEN SCAN",
+  "short_name": "TEST SCAN",
   "description": "مسح باركود مهام الإنتاج في مصنع متين",
   "id": "./",
   "start_url": "./?app=1",
