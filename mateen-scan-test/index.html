@@ -390,8 +390,10 @@ function handleEmp(raw){var c=String(raw||'').trim().toUpperCase().replace(/\s+/
 function empOk(p){if(!p||p.st==='RC')return true;var c=curEmp(),sel=curSel(),k=skOf(p.st);
   if(!c){beep(false);ntfAdd('bad','No ID card',p.no+' · '+nc(p.st)+' was not saved · scan the ID card first.');note('bad','Scan your ID card first',p,'Scan the ID card, choose the stage, then scan the stage code.');return false}
   if(!k){beep(false);note('bad','Unknown stage',p,'This stage code is not in the app.');return false}
-  /* owner 05/12/2026: a code of another stage is not refused · the worker is moved to that stage and the scan is saved with his name */
-  var kg=grpOf(k[0]),gn=kg?kg[0]:k[0],sg=grpOf(sel||'');if(!sg||sg[0]!==gn){var nf=isSup(c)?defFor(c,gn):null;ntfAdd('warn','Operation changed',EMP[c][0]+' · '+(sg?sg[0]:'—')+' → '+gn+(nf&&nf!==c?' · for '+EMP[nf][0]:'')+' · '+p.no);setEmp(c,gn,nf)}
+  /* owner 05/12/2026: the worker must choose the right MAIN operation first · any sub-stage of it is accepted (B1/B2/B3 …), a code of another operation is refused */
+  var kg=grpOf(k[0]),gn=kg?kg[0]:k[0],sg=grpOf(sel||'');
+  if(!sg){beep(false);note('bad','Choose your operation first',p,'Tap your name on the home page and choose the operation.');return false}
+  if(sg[0]!==gn){beep(false);ntfAdd('bad','Wrong operation',p.no+' · '+nc(p.st)+' is '+gn+' · '+EMP[c][0]+' chose '+sg[0]+'.');note('bad','Wrong operation',p,'This code is '+gn+' ('+nc(p.st)+') · you chose '+sg[0]+'. Change the operation first.');return false}
   return true}
 /* notifications (bell) · blocked scans, unknown cards, saves that came back */
 function ntfL(){try{return JSON.parse(ls('ntf')||'[]')}catch(e){return []}}
@@ -809,10 +811,10 @@ $('adm').addEventListener('click',function(ev){var t=ev.target&&ev.target.closes
   if(a==='un'){admDo(v,true);return}});
 $('adm').addEventListener('input',function(ev){if(ev.target&&ev.target.id==='aq'){AD.q=ev.target.value;admFill()}});
 $('adm').addEventListener('submit',function(ev){ev.preventDefault();var id=ev.target&&ev.target.id;if(id==='lockf')unlock();else if(id==='pwf'&&AD.on)savePw()});
-$('scan').addEventListener('click',function(){setSec('ops');start()});
+$('scan').addEventListener('click',function(){if(curEmp()&&!grpOf(curSel()||'')){stgOpen();return}setSec('ops');start()});
 $('empb').addEventListener('click',function(ev){if(ev.target&&ev.target.className==='ex'){setEmp(null);return}if(curEmp())stgOpen();else{setSec('ops');start()}});
 $('nstg').addEventListener('click',function(){if(curEmp())stgOpen();else{setSec('ops');start()}});
-$('nfab').addEventListener('click',function(){var s=curSel();setSec(s==='AWB'||s==='Shipping'?'awb':'ops');start()});
+$('nfab').addEventListener('click',function(){var s=curSel();if(curEmp()&&!grpOf(s||'')){stgOpen();return}setSec(s==='AWB'||s==='Shipping'?'awb':'ops');start()});
 $('nrec').addEventListener('click',function(){var l=$('logc');if(l)l.scrollIntoView({behavior:'smooth',block:'start'})});
 $('nhome').addEventListener('click',function(){var h=$('home');if(h)h.scrollTop=0});
 $('bell').addEventListener('click',ntfOpen);
