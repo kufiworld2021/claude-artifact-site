@@ -262,6 +262,10 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .att div{display:flex;gap:12px;font-size:12.5px;padding:5px 0;border-bottom:1px solid #F3ECE1}
 .att div:last-child{border:0}
 .att b{flex:1}
+.att b small{display:block;font-size:10.5px;color:var(--mute);font-weight:600;margin-top:1px}
+.att .ah2{font-size:10px;letter-spacing:.08em;color:var(--mute)}
+.att .ah2 b{font-size:10px}
+.att.wk span{min-width:46px}
 .att span{color:var(--mute);font-weight:600;min-width:64px;text-align:right}
 .hh{display:flex;justify-content:flex-end;gap:18px;font-size:10.5px;font-weight:800;letter-spacing:.1em;color:var(--mute);margin:16px 14px 6px}
 /* stage list · slides up from the bottom (owner 05/12/2026) */
@@ -425,8 +429,8 @@ function left(k){var D=(DONE&&DONE.d)||{},n=0;ORD.forEach(function(o){var need=k
 /* owner 05/12/2026: the ID card is a square widget · dark top, coloured bottom */
 function empBar(){var b=$('empb');if(!b)return;var c=curEmp(),sel=curSel(),ship=MODE==='awb',fo=ship?c:curFor(),sg=grpOf(sel||'');b.className='sq empb'+(c?' on':'')+(c&&ship?' ship':'');/* owner 05/12/2026: with Scan BOLISA selected the card shows Shipping */
   if(c){b.innerHTML='<span class="sqt"><span class="av">'+initials(EMP[c][0])+'</span><b>'+esc(EMP[c][0])+'</b><small>'+(inAt(c)?'Start '+inAt(c):'')+(fo&&fo!==c?(inAt(c)?' · ':'')+'for '+esc(EMP[fo][0]):'')+'</small></span>'
-    +'<span class="sqb"><span class="op">'+(ship?'Shipping':sg?esc(sg[0]):'Choose operation')+'</span></span><span class="ex">✕ End</span>'}
-  else b.innerHTML='<span class="sqt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="12" r="2.3"/><path d="M14 10h4M14 14h3"/></svg><b>Scan your<br>ID card</b></span><span class="sqb"><span class="op">Tap to start</span><span class="pl">ID</span></span>';
+    +'<span class="sqb"><span class="op">'+(ship?'Shipping':sg?esc(sg[0]):'Choose operation')+'</span></span><span class="ex">■ Stop</span>'}
+  else b.innerHTML='<span class="sqt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="12" r="2.3"/><path d="M14 10h4M14 14h3"/></svg><b>Scan<br>Start</b></span><span class="sqb"><span class="op">Supervisor ID card</span><span class="pl">ID</span></span>';
   var h=$('camemp');if(h)h.textContent=c?' · '+EMP[c][0]+(sg?' · '+sg[0]:''):'';if(typeof MODE!=='undefined')paintMode()}
 function skKey(key){for(var i=0;i<SK.length;i++)if(SK[i][0]===key)return SK[i];return null}
 function initials(n){return String(n).charAt(0).toUpperCase()}/* owner 05/12/2026: one letter only */
@@ -443,11 +447,11 @@ function stgOpen(){var c=curEmp();if(!c){note('bad','Scan your ID card first',nu
   function op(g){var mine=MG.indexOf(g)>=0,w=grpWho(g).map(function(id){var x=EMP['MT-EMP-'+id];return x?x[0]:id}).join(' / ');
     return '<option value="'+g[0]+'">'+esc((mine?'★ ':'')+g[0]+'  ('+g[1].join(' · ')+')'+(mine||isSup(c)||!w?'':'  —  '+w))+'</option>'}
   var first=sel||(MG[0]&&MG[0][0])||'';
-  $('stg').innerHTML='<div class="sh"><i class="grab"></i><div class="shh"><span class="spav">'+initials(e[0])+'</span><span class="shn"><b>'+esc(e[0])+'</b><small>'+(isSup(c)?'Supervisor · ':'')+esc(e[1])+' · '+T+' scans today</small></span><button type="button" class="shx" data-k="_end">✕ End</button></div>'
+  $('stg').innerHTML='<div class="sh"><i class="grab"></i><div class="shh"><span class="spav">'+initials(e[0])+'</span><span class="shn"><b>'+esc(e[0])+'</b><small>'+(isSup(c)?'Supervisor · ':'')+esc(e[1])+' · '+T+' scans today</small></span><button type="button" class="shx" data-k="_end">■ Stop</button></div>'
    +'<label class="shq" for="stgsel">Operation</label>'
    +'<div class="dd"><select id="stgsel">'+(first?'':'<option value="" selected disabled>Choose operation</option>')+GRP.map(op).join('')+'</select><span class="ddc">▾</span></div>'
    +(isSup(c)?'<label class="shq" for="stgwho">Worker</label><div class="dd"><select id="stgwho">'+Object.keys(EMP).map(function(id){return '<option value="'+id+'">'+esc(EMP[id][0]+(id===c?'  (me)':'')+' · '+EMP[id][1])+'</option>'}).join('')+'</select><span class="ddc">▾</span></div>':'')
-   +'<button type="button" class="shgo" data-k="_go">✓ Save</button><button type="button" class="shat" data-k="_att">⏱ Start / stop work · scan worker ID</button></div>';
+   +'<button type="button" class="shgo" data-k="_go">✓ Save</button></div>';
   if(first)$('stgsel').value=first;
   var wh=$('stgwho');if(wh){wh.value=(sel&&curFor())||defFor(c,first||'');if(!wh.value)wh.value=c}
   /* choosing does not open the camera · Save closes the list, then the worker taps «Scan operations» */
@@ -458,7 +462,8 @@ function stgPick(key,f,stay){var c=curEmp();if(!c)return;if(!canDo(c,key)){ntfAd
 function handleEmp(raw){var c=String(raw||'').trim().toUpperCase().replace(/\s+/g,'');
   if(!EMP[c]){beep(false);ntfAdd('bad','Unknown card',c+' is not registered in the app.');note('bad','Unknown card',null,c+' is not registered in the app.');return}
   /* owner 05/12/2026: only two phones (SUHAIL, MUHEEM) · their card logs in · every other worker's card is only the punch clock (first scan In, later scan Out) and never logs the supervisor out */
-  if(!isSup(c)){clock(c);return}
+  /* owner 05/12/2026: only SUHAIL and MUHEEM sign in (Scan Start / Stop) · other workers' cards are not used */
+  if(!isSup(c)){beep(false);note('bad','Supervisor card only',null,EMP[c][0]+' · only SUHAIL and MUHEEM scan their card on this phone.');return}
   beep(true);punch(c,'in');var same=c===curEmp();setEmp(c,same?curSel():null);if(!same&&typeof setMode==='function')setMode('');stop();home()}/* owner 05/12/2026: after the card nothing is chosen · the worker taps a tile himself, then the round button */
 /* the lock: true = may save */
 function empOk(p){if(!p||p.st==='RC')return true;var c=curEmp(),sel=curSel(),k=skOf(p.st);
@@ -892,7 +897,7 @@ $('adm').addEventListener('submit',function(ev){ev.preventDefault();var id=ev.ta
 function scanGo(m){if(m==='ops'&&curEmp()&&!grpOf(curSel()||'')){stgOpen();return}setSec(m);start()}
 var MODE=curEmp()?(ls('mode')||''):'';/* owner 05/12/2026: Wood check is not part of the selection · it opens the camera itself */
 /* owner 05/12/2026: nothing can be selected until the worker's ID card is scanned */
-function paintMode(){var lk=!curEmp(),h=document.querySelector('.hint');paintWood(lk);if(h)h.textContent=lk?'Scan your ID card first to unlock':MODE?'Tap the round scan button below to scan':'Select what to scan, then tap the round scan button';
+function paintMode(){var lk=!curEmp(),h=document.querySelector('.hint');paintWood(lk);if(h)h.textContent=lk?'Scan Start with the supervisor ID card to unlock':MODE?'Tap the round scan button below to scan':'Select what to scan, then tap the round scan button';
   [['scan','ops'],['awb','awb']].forEach(function(x){var b=$(x[0]);if(!b)return;var on=!lk&&MODE===x[1];b.classList.toggle('locked',lk);b.classList.toggle('pick',on);b.classList.toggle('dim',!on);
   var g=b.querySelector('.tgo');if(g)g.innerHTML='<span class="rd">'+(on?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'')+'</span>';if(lk&&g)g.innerHTML='<span class="rd lk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>'})}
 function paintWood(lk){var w=$('wood');if(!w)return;w.classList.toggle('locked',lk);var g=w.querySelector('.tgo');if(g)g.innerHTML=lk?'<span class="rd lk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>'}
@@ -907,7 +912,7 @@ function pickNudge(){beep(false);['scan','awb'].forEach(function(id){var b=$(id)
 $('nrec').addEventListener('click',function(){var l=$('logc');if(l)l.scrollIntoView({behavior:'smooth',block:'start'})});
 $('nhome').addEventListener('click',function(){var h=$('home');if(h)h.scrollTop=0});
 $('bell').addEventListener('click',ntfOpen);
-$('stg').addEventListener('click',function(ev){if(ev.target===$('stg')){stgClose();return}var t=ev.target.closest&&ev.target.closest('[data-k]');if(!t)return;var k=t.getAttribute('data-k');if(k==='_back'){stgClose();return}if(k==='_att'){stgClose();setSec('ops');start();return}if(k==='_go'){var s=$('stgsel'),w=$('stgwho');if(s&&s.value)stgPick(s.value,w?w.value:null,true);return}if(k==='_end'){setEmp(null);stgClose();return}stgPick(k)});
+$('stg').addEventListener('click',function(ev){if(ev.target===$('stg')){stgClose();return}var t=ev.target.closest&&ev.target.closest('[data-k]');if(!t)return;var k=t.getAttribute('data-k');if(k==='_back'){stgClose();return}if(k==='_go'){var s=$('stgsel'),w=$('stgwho');if(s&&s.value)stgPick(s.value,w?w.value:null,true);return}if(k==='_end'){punch(curEmp(),'out');setEmp(null);if(typeof setMode==='function')setMode('');stgClose();return}stgPick(k)});
 $('ntf').addEventListener('click',function(ev){var t=ev.target.closest&&ev.target.closest('[data-n]');if(!t)return;if(t.getAttribute('data-n')==='clr'){ls('ntf','[]');ntfOpen();return}$('ntf').hidden=true});
 (function(){var d=new Date(),D=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],e=$('tday');if(e)e.innerHTML=D[d.getDay()]+'<br>'+('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear()})();
 
@@ -933,23 +938,29 @@ try{if(window.ZXingWASM)ZXingWASM.prepareZXingModule({fireImmediately:true}).cat
 if(gas()&&google.script.url){google.script.url.getLocation(function(l){var c=l&&l.parameter&&l.parameter.c;if(c)handle(c)})}
 else{var q=new URLSearchParams(location.search).get('c');if(q){history.replaceState(null,'',location.pathname);handle(q)}}
 /* owner 05/12/2026: the Done today count is kept for every day · tap it to see how many scans were made each day (this phone, and all phones from the sheet) */
-var ROWS=[],ATTROWS=[];
+var ROWS=[],ATTROWS=[],READ_API=API||'https://script.google.com/macros/s/AKfycbwRmVnZL-xQihVj-hjFLhSJwSIeQfMCfi2r6xUy6h_TSddMUIK0ePBHJ2Zd2-_3ylOVKw/exec';
 function dmy(k){var a=k.split('-');return ('0'+a[2]).slice(-2)+'/'+('0'+a[1]).slice(-2)+'/'+a[0]}
 function attAll(){var A=JSON.parse(JSON.stringify(attL()));ATTROWS.forEach(function(r){var t=new Date(r.t);if(isNaN(t)||!EMP[r.card])return;var d=t.getFullYear()+'-'+(t.getMonth()+1)+'-'+t.getDate(),x=(A[d]=A[d]||{})[r.card]=A[d][r.card]||{},ms=+t;if(r.kind==='out'){if(!x.o||ms>x.o)x.o=ms}else{if(!x.i||ms<x.i)x.i=ms}});return A}
+/* owner 05/12/2026: who worked on what and when · from the scans themselves (first scan = started, last scan = latest), both phones */
+function dkey(t){var x=new Date(t);return x.getFullYear()+'-'+(x.getMonth()+1)+'-'+x.getDate()}
+function workRows(d){var W={},src=ROWS.length?ROWS.filter(function(r){return r.status==='done'&&r.w}).map(function(r){return {t:Date.parse(r.t),w:r.w,by:r.by,st:r.stage}}):slog().filter(function(x){return (x.s==='ok'||x.s==='queued')&&x.w}).map(function(x){var q=parse(x.c);return {t:x.t,w:x.w,by:x.by,st:q?q.st:''}});
+  src.forEach(function(r){if(!r.t||dkey(r.t)!==d||!EMP[r.w]||r.st==='RC')return;var x=W[r.w]=W[r.w]||{f:r.t,l:r.t,n:0,g:{},by:{}};x.n++;if(r.t<x.f)x.f=r.t;if(r.t>x.l)x.l=r.t;var k=skOf(r.st),g=k?grpOf(k[0]):null;x.g[g?g[0]:(k&&k[0]==='AWB'?'Shipping':r.st)]=1;if(r.by&&EMP[r.by])x.by[EMP[r.by][0]]=1});
+  var ks=Object.keys(W).sort(function(a,b){return W[a].f-W[b].f});if(!ks.length)return '';
+  return '<div class="att wk"><div class="ah2"><b>WORKER</b><span>FIRST</span><span>LAST</span><span>SCANS</span></div>'+ks.map(function(c){var x=W[c],by=Object.keys(x.by);return '<div><b>'+esc(EMP[c][0])+'<small>'+esc(Object.keys(x.g).join(' · '))+(by.length?' · by '+esc(by.join(', ')):'')+'</small></b><span>'+hhmm(x.f)+'</span><span>'+hhmm(x.l)+'</span><span>'+x.n+'</span></div>'}).join('')+'</div>'}
 function attRows(d){var R=attAll()[d]||{},ks=Object.keys(R).filter(function(c){return EMP[c]}).sort(function(a,b){return (R[a].i||0)-(R[b].i||0)});if(!ks.length)return '';
   return '<div class="att">'+ks.map(function(c){var r=R[c];return '<div><b>'+esc(EMP[c][0])+'</b><span>Start '+(r.i?hhmm(r.i):'—')+'</span><span>Stop '+(r.o?hhmm(r.o):'—')+'</span></div>'}).join('')+'</div>'}
-function histOpen(){var P={},A={},k,i,live=!testMode()&&ROWS.length;
+function histOpen(){var P={},A={},k,i,live=ROWS.length>0;
   try{Object.keys(attAll()).forEach(function(d){if(!(d in P))P[d]=+(ls('cnt.'+d)||0)})}catch(e){}
   try{for(i=0;i<localStorage.length;i++){k=localStorage.key(i);if(k&&k.indexOf('cnt.')===0)P[k.slice(4)]=+localStorage.getItem(k)||0}}catch(e){}
   if(live)ROWS.forEach(function(r){if(r.status!=='done')return;var t=new Date(r.t);if(isNaN(t))return;var d=t.getFullYear()+'-'+(t.getMonth()+1)+'-'+t.getDate();A[d]=(A[d]||0)+1});
   var days=Object.keys(P).concat(Object.keys(A)).filter(function(d,j,s){return s.indexOf(d)===j}).sort(function(a,b){return new Date(b.replace(/-/g,'/'))-new Date(a.replace(/-/g,'/'))}),W=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],td=today();
   $('hist').innerHTML='<div class="sp"><div class="spt"><button type="button" data-h="x">← Back</button><span>Scans &amp; work times</span><span style="width:60px"></span></div>'
-   +'<div class="hh"><span>THIS PHONE</span>'+(live?'<span>ALL PHONES</span>':'')+'</div>'
+   +'<div class="hh"><span>THIS PHONE</span>'+(live?'<span>BOTH PHONES</span>':'')+'</div>'
    +(days.length?days.map(function(d){var w=W[new Date(d.replace(/-/g,'/')).getDay()];return '<div class="hr'+(d===td?' td':'')+'"><span class="d"><b>'+dmy(d)+'</b><small>'+w+(d===td?' · today':'')+'</small></span>'
-     +'<span class="n"><b>'+(P[d]||0)+'</b><small>scans</small></span>'+(live?'<span class="n"><b>'+(A[d]||0)+'</b><small>scans</small></span>':'')+'</div>'+attRows(d)}).join(''):'<div class="spe">No scans yet</div>')
-   +(live?'':'<div class="spe" style="margin-top:10px">All phones totals show here when the app is saving to the sheet.</div>')+'</div>';
+     +'<span class="n"><b>'+(P[d]||0)+'</b><small>scans</small></span>'+(live?'<span class="n"><b>'+(A[d]||0)+'</b><small>scans</small></span>':'')+'</div>'+attRows(d)+workRows(d)}).join(''):'<div class="spe">No scans yet</div>')
+   +(live?'':'<div class="spe" style="margin-top:10px">Loading both phones from the sheet…</div>')+'</div>';
   $('hist').hidden=false;$('hist').scrollTop=0}
-$('tdq').addEventListener('click',function(){pull();histOpen()});
+$('tdq').addEventListener('click',function(){histOpen();Promise.all([fetch(READ_API+'?rows=1').then(function(r){return r.json()}).then(function(j){if(j&&j.ok&&j.rows)ROWS=j.rows}),fetch(READ_API+'?att=1').then(function(r){return r.json()}).then(function(a){if(a&&a.ok&&a.att)ATTROWS=a.att})].map(function(p){return p.catch(function(){})})).then(function(){if(!$('hist').hidden)histOpen()})});
 $('hist').addEventListener('click',function(ev){var t=ev.target.closest&&ev.target.closest('[data-h]');if(t)$('hist').hidden=true});
 })();
 </script>
@@ -973,7 +984,7 @@ $('hist').addEventListener('click',function(ev){var t=ev.target.closest&&ev.targ
   if(!standalone&&isIOS)ios.hidden=false;})();
 
 /* owner 05/12/2026: the app updates itself · on open and when it comes back to the screen it asks the server for the newest page; if it is newer it reloads at once */
-var BUILD='20261205152224';
+var BUILD='20261205152831';
 (function(){var busy=0;function chk(){if(busy||!navigator.onLine)return;busy=1;
   fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){busy=0;var m=/var BUILD='(\d+)'/.exec(t);
     if(m&&m[1]!==BUILD&&+m[1]>+BUILD){var q=new URLSearchParams(location.search);q.set('b',m[1]);location.replace(location.pathname+'?'+q.toString())}}).catch(function(){busy=0})}
