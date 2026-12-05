@@ -391,7 +391,7 @@ function empBar(){var b=$('empb');if(!b)return;var c=curEmp(),sel=curSel(),fo=cu
   else b.innerHTML='<span class="sqt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="12" r="2.3"/><path d="M14 10h4M14 14h3"/></svg><b>Scan your<br>ID card</b></span><span class="sqb"><span class="op">Tap to start</span><span class="pl">ID</span></span>';
   var h=$('camemp');if(h)h.textContent=c?' · '+EMP[c][0]+(sg?' · '+sg[0]:''):''}
 function skKey(key){for(var i=0;i<SK.length;i++)if(SK[i][0]===key)return SK[i];return null}
-function initials(n){var a=n.split(/[\s-]+/);return (a[0].charAt(0)+(a[1]?a[1].charAt(0):a[0].charAt(1))).toUpperCase()}
+function initials(n){return String(n).charAt(0).toUpperCase()}/* owner 05/12/2026: one letter only */
 /* the stage list right after the card (owner 03/12/2026: «يفتح له القائمة المراحل بالطول») */
 function wrongSec(sec,msg){ntfAdd('bad','Wrong section · '+sec,msg+' Nothing was saved.');note('bad','Wrong section',null,msg+' Nothing was saved.')}
 /* owner 05/12/2026: after the ID card a list slides up from the bottom (like a drop-down) · the worker's own stages first, then every other stage with who is in charge of it */
@@ -909,7 +909,7 @@ $('hist').addEventListener('click',function(ev){var t=ev.target.closest&&ev.targ
   if(!standalone&&isIOS)ios.hidden=false;})();
 
 /* owner 05/12/2026: the app updates itself · on open and when it comes back to the screen it asks the server for the newest page; if it is newer it reloads at once */
-var BUILD='20261205143141';
+var BUILD='20261205143911';
 (function(){var busy=0;function chk(){if(busy||!navigator.onLine)return;busy=1;
   fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){busy=0;var m=/var BUILD='(\d+)'/.exec(t);
     if(m&&m[1]!==BUILD&&+m[1]>+BUILD){var q=new URLSearchParams(location.search);q.set('b',m[1]);location.replace(location.pathname+'?'+q.toString())}}).catch(function(){busy=0})}
