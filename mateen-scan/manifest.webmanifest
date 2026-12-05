@@ -1,14 +1,14 @@
 {
   "name": "MATEEN SCAN",
   "short_name": "MATEEN SCAN",
-  "description": "مسح باركود مهام الإنتاج في مصنع متين",
+  "description": "Mateen factory production barcode scanning",
   "id": "./",
   "start_url": "./?app=1",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "lang": "ar",
-  "dir": "rtl",
+  "lang": "en",
+  "dir": "ltr",
   "background_color": "#F6F1E8",
   "theme_color": "#6E4B34",
   "icons": [
@@ -29,6 +29,12 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://kufiworld2021.github.io/claude-artifact-site/mateen-scan/manifest.webmanifest"
     }
   ]
 }
