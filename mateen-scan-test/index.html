@@ -307,7 +307,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .pgg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .pr{background:#fff;border-radius:16px;padding:10px 6px;text-align:center;border:1px solid var(--line)}
 .pr svg{width:56px;height:56px;display:block;margin:0 auto}
-.pr b{display:block;font-size:13px;margin-top:2px}.pr small{display:block;font-size:10px;color:var(--mute);line-height:1.2;min-height:24px}.pr em{display:block;font-style:normal;font-size:10px;color:var(--mute);font-weight:700}
+.pr b{display:block;font-size:13px;margin-top:2px}.pr small{display:block;font-size:10px;color:var(--mute);line-height:1.2;min-height:24px}.pr em{display:block;font-style:normal;font-size:11.5px;color:var(--walnut);font-weight:700;margin-top:3px}.pr em b{display:inline;font-size:14px;font-weight:800;margin:0}
 .spt .bk{width:42px;height:42px;min-height:42px;padding:0;border-radius:50%;background:#1E1A17;color:#fff;display:grid;place-items:center}
 .spt .bk svg{width:22px;height:22px}
 .spt button{min-height:40px;padding:0 6px;font-weight:700;color:var(--walnut)}
@@ -973,7 +973,7 @@ function histOpen(){var P={},A={},k,i,live=ROWS.length>0;
   $('hist').hidden=false;$('hist').scrollTop=0}
 /* owner 05/12/2026: «Stages» · a ring for every stage = share of the cycle's orders that finished it (both phones, from the sheet) */
 var PGR=[['Cutting',['C1','C2','C3']],['Drilling',['D1']],['Balancing',['B1','B2','B3']],['Shoreet',['S1','S2','S3']],['Extras',['BIT','IK','LD','ACC']],['Packing',['K1','K2','K3','PKG']],['Shipping',['AWB']]];
-function ring(p){var L=2*Math.PI*22,col=p>=75?'#6F7D5B':p>=40?'#C8742F':'#C9AF96';return '<svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="22" fill="none" stroke="#ECE6DC" stroke-width="6"/><circle cx="28" cy="28" r="22" fill="none" stroke="'+col+'" stroke-width="6" stroke-linecap="round" stroke-dasharray="'+(L*p/100).toFixed(1)+' '+L.toFixed(1)+'" transform="rotate(-90 28 28)"/><text x="28" y="32" text-anchor="middle" font-size="11.5" font-weight="800" fill="#3B2A1E">'+p+'%</text></svg>'}
+function ring(p){var L=2*Math.PI*22,col=p>=75?'#6F7D5B':p>=40?'#C8742F':'#C9AF96';return '<svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="22" fill="none" stroke="#ECE6DC" stroke-width="6"/>'+(p>0?'<circle cx="28" cy="28" r="22" fill="none" stroke="'+col+'" stroke-width="6" stroke-linecap="round" stroke-dasharray="'+(L*p/100).toFixed(1)+' '+L.toFixed(1)+'" transform="rotate(-90 28 28)"/>':'')+'<text x="28" y="32" text-anchor="middle" font-size="11.5" font-weight="800" fill="#3B2A1E">'+p+'%</text></svg>'}
 function progPaint(){var D={},n=0,d=0;
   ROWS.slice().sort(function(a,b){return Date.parse(a.t)-Date.parse(b.t)}).forEach(function(r){var m=D[r.order]=D[r.order]||{};if(r.status==='done')m[r.stage]=1;else delete m[r.stage]});
   if(!ROWS.length&&DONE&&DONE.d)D=DONE.d;
@@ -982,7 +982,7 @@ function progPaint(){var D={},n=0,d=0;
   var cy=ORD.map(function(o){return o.cy}).filter(function(c,i,s){return c&&s.indexOf(c)===i}).join(' · ');
   $('prg').innerHTML='<div class="sp"><div class="spt"><button type="button" data-g="x" class="bk" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><span>Stages</span><span style="width:42px"></span></div>'
    +'<div class="pgc"><div class="r"><b>'+esc(cy||'Cycle')+'</b><span>'+all+'%</span></div><div class="bar2"><i style="width:'+all+'%"></i></div><small>'+ORD.length+' orders · '+d+' / '+n+' stage scans'+(ROWS.length?'':' · loading…')+'</small></div>'
-   +PGR.map(function(g){return '<div class="sg2">'+g[0].toUpperCase()+'</div><div class="pgg">'+g[1].map(function(x){var k=skKey(x);if(!k)return '';var r=pc(k);return '<div class="pr">'+ring(r.p)+'<b>'+k[0]+'</b><small>'+esc(k[2])+'</small><em>'+r.ok+' / '+r.need+'</em></div>'}).join('')+'</div>'}).join('')+'</div>';
+   +PGR.map(function(g){return '<div class="sg2">'+g[0].toUpperCase()+'</div><div class="pgg">'+g[1].map(function(x){var k=skKey(x);if(!k)return '';var r=pc(k);return '<div class="pr">'+ring(r.p)+'<b>'+k[0]+'</b><small>'+esc(k[2])+'</small><em><b>'+r.ok+'</b> / '+r.need+' orders</em></div>'}).join('')+'</div>'}).join('')+'</div>';
   $('prg').hidden=false}
 function progOpen(){progPaint();$('prg').scrollTop=0;fetch(READ_API+'?rows=1').then(function(r){return r.json()}).then(function(j){if(j&&j.ok&&j.rows){ROWS=j.rows;if(!$('prg').hidden)progPaint()}}).catch(function(){})}
 $('prg').addEventListener('click',function(ev){var t=ev.target.closest&&ev.target.closest('[data-g]');if(t)$('prg').hidden=true});
@@ -1010,7 +1010,7 @@ $('hist').addEventListener('click',function(ev){var t=ev.target.closest&&ev.targ
   if(!standalone&&isIOS)ios.hidden=false;})();
 
 /* owner 05/12/2026: the app updates itself · on open and when it comes back to the screen it asks the server for the newest page; if it is newer it reloads at once */
-var BUILD='20261205153344';
+var BUILD='20261205153358';
 (function(){var busy=0;function chk(){if(busy||!navigator.onLine)return;busy=1;
   fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){busy=0;var m=/var BUILD='(\d+)'/.exec(t);
     if(m&&m[1]!==BUILD&&+m[1]>+BUILD){var q=new URLSearchParams(location.search);q.set('b',m[1]);location.replace(location.pathname+'?'+q.toString())}}).catch(function(){busy=0})}
