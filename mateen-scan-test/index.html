@@ -324,6 +324,11 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .awx small{display:block;font-size:10.5px;font-weight:700;opacity:.85}.awx b{font-size:18px;font-weight:800}.awx span{font-size:11px;font-weight:700;opacity:.85;margin-left:2px}
 .pr{cursor:pointer}
 .sg2.no{color:#C8742F}
+.awbc{cursor:pointer}
+.awp{border-color:#E41E26}
+.bxs{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.bx{font-style:normal;font-size:9.5px;font-weight:800;letter-spacing:.04em;padding:3px 6px;border-radius:6px;border:1.5px solid #E41E26;color:#E41E26}
+.bx.y{background:#E41E26;color:#fff}
 .sl{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:7px}
 .sl .dt2{width:22px;height:22px;border-radius:50%;border:2px solid #C8742F;display:grid;place-items:center;flex:none;font-size:12px;font-weight:800;color:#fff}
 .sl.ok .dt2{background:#2E8B57;border-color:#2E8B57}
@@ -1017,8 +1022,8 @@ function boxLabels(o){var W=o.ap.filter(function(s){return /^W\d$/.test(s)}),n=W
 function boxName(no,st){var o=null;for(var i=0;i<ORD.length;i++)if(ORD[i].no===no){o=ORD[i];break}var L=o?boxLabels(o):{};return L[st]||null}
 function awbCard(D){var on=0,need=0,bx=0,bd=0,B={},ORDR=['TAB','BODY','PKG','FULL'];ORD.forEach(function(o){var L=boxLabels(o),W=Object.keys(L);if(!W.length)return;need++;bx+=W.length;var k=0;W.forEach(function(s){var b=B[L[s]]=B[L[s]]||{d:0,n:0};b.n++;if(D[o.no]&&D[o.no][s]){b.d++;k++}});bd+=k;if(k===W.length)on++});
   var p=need?Math.round(on*100/need):0,ks=Object.keys(B).sort(function(a,b){return ORDR.indexOf(a)-ORDR.indexOf(b)});
-  return '<div class="sg2">SHIPPING</div><div class="awbc"><div class="awh"><img src="aramex-w.png" alt="aramex"><span>Airwaybills</span></div><div class="awm"><div class="awr">'+ring(p,1)+'</div><div class="awt"><em><b>'+on+'</b> / '+need+' orders</em><em><b>'+bd+'</b> / '+bx+' boxes</em></div></div>'
-   +'<div class="awx">'+ks.map(function(s){var b=B[s];return '<div><small>'+s+'</small><b>'+b.d+'</b><span>/ '+b.n+'</span></div>'}).join('')+'</div></div>'}
+  return '<div class="sg2">SHIPPING</div><div class="awbc" data-a2=""><div class="awh"><img src="aramex-w.png" alt="aramex"><span>Airwaybills</span></div><div class="awm"><div class="awr">'+ring(p,1)+'</div><div class="awt"><em><b>'+on+'</b> / '+need+' orders</em><em><b>'+bd+'</b> / '+bx+' boxes</em></div></div>'
+   +'<div class="awx">'+ks.map(function(s){var b=B[s];return '<div data-a2="'+s+'"><small>'+s+'</small><b>'+b.d+'</b><span>/ '+b.n+'</span></div>'}).join('')+'</div></div>'}
 function progOpen(){progPaint();$('prg').scrollTop=0;fetch(READ_API+'?rows=1').then(function(r){return r.json()}).then(function(j){if(j&&j.ok&&j.rows){ROWS=j.rows;if(!$('prg').hidden)progPaint()}}).catch(function(){})}
 $('prg').addEventListener('click',function(ev){var t=ev.target.closest&&ev.target.closest('[data-g]');if(t)$('prg').hidden=true});
 /* owner 05/12/2026: tap a stage → every order of the cycle for it · not done first, then done (with time and worker) */
@@ -1031,7 +1036,17 @@ function stageList(key){var k=skKey(key);if(!k)return;var N=[],Y=[];
    +'<div class="sg2 no">NOT DONE · '+N.length+'</div>'+(N.length?N.map(function(x){return row(x,0)}).join(''):'<div class="spe">All orders are done ✓</div>')
    +'<div class="sg2">DONE · '+Y.length+'</div>'+(Y.length?Y.sort(function(a,b){return ((b.i&&b.i.t)||0)-((a.i&&a.i.t)||0)}).map(function(x){return row(x,1)}).join(''):'<div class="spe">Nothing done yet</div>')+'</div>';
   $('psd').hidden=false;$('psd').scrollTop=0}
-$('prg').addEventListener('click',function(ev){var c=ev.target.closest&&ev.target.closest('[data-s]');if(c)stageList(c.getAttribute('data-s'))});
+/* owner 05/12/2026: tap the Aramex card (or TAB / BODY / PKG) → every order with each of its boxes, scanned or not */
+function awbList(f){var N=[],Y=[];
+  ORD.forEach(function(o){var L=boxLabels(o),W=Object.keys(L).filter(function(s){return !f||L[s]===f});if(!W.length)return;var B=W.map(function(s){var i=(PDI[o.no]||{})[s];return {s:s,l:L[s],ok:!!(PD[o.no]&&PD[o.no][s]),i:i}}),all=B.every(function(b){return b.ok});(all?Y:N).push({o:o,B:B})});
+  function row(x,done){var o=x.o,last=x.B.filter(function(b){return b.i}).sort(function(a,b){return b.i.t-a.i.t})[0];
+    return '<div class="sl'+(done?' ok':'')+'"><span class="dt2">'+(done?'✓':'')+'</span><span class="sn"><b>'+esc(o.no)+(/makk?ah|مكة/i.test(o.city)?'<i class="mk">MAKKAH DELIVERY</i>':'')+'</b><small>'+esc(o.sku+' · '+o.size+' · '+o.body+' · '+o.city)+'</small><span class="bxs">'+x.B.map(function(b){return '<i class="bx'+(b.ok?' y':'')+'">'+b.l+'</i>'}).join('')+'</span></span>'+(last?'<span class="sw2"><b>'+hhmm(last.i.t)+'</b><small>'+dm(last.i.t)+'</small></span>':'')+'</div>'}
+  $('psd').innerHTML='<div class="sp"><div class="spt"><button type="button" data-q="x" class="bk" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><span>Aramex · '+(f||'All boxes')+'</span><span style="width:42px"></span></div>'
+   +'<div class="pgc awp"><div class="r"><b>'+Y.length+' / '+(Y.length+N.length)+' orders done</b><span>'+((Y.length+N.length)?Math.round(Y.length*100/(Y.length+N.length)):0)+'%</span></div></div>'
+   +'<div class="sg2 no">NOT DONE · '+N.length+'</div>'+(N.length?N.map(function(x){return row(x,0)}).join(''):'<div class="spe">All boxes are scanned ✓</div>')
+   +'<div class="sg2">DONE · '+Y.length+'</div>'+(Y.length?Y.map(function(x){return row(x,1)}).join(''):'<div class="spe">Nothing scanned yet</div>')+'</div>';
+  $('psd').hidden=false;$('psd').scrollTop=0}
+$('prg').addEventListener('click',function(ev){var c=ev.target.closest&&ev.target.closest('[data-s]');if(c){stageList(c.getAttribute('data-s'));return}var a=ev.target.closest&&ev.target.closest('[data-a2]');if(a)awbList(a.getAttribute('data-a2'))});
 $('psd').addEventListener('click',function(ev){var c=ev.target.closest&&ev.target.closest('[data-q]');if(c)$('psd').hidden=true});
 $('tdq').addEventListener('click',function(){histOpen();Promise.all([fetch(READ_API+'?rows=1').then(function(r){return r.json()}).then(function(j){if(j&&j.ok&&j.rows)ROWS=j.rows}),fetch(READ_API+'?att=1').then(function(r){return r.json()}).then(function(a){if(a&&a.ok&&a.att)ATTROWS=a.att})].map(function(p){return p.catch(function(){})})).then(function(){if(!$('hist').hidden)histOpen()})});
 $('hist').addEventListener('click',function(ev){var t=ev.target.closest&&ev.target.closest('[data-h]');if(t)$('hist').hidden=true});
@@ -1057,7 +1072,7 @@ $('hist').addEventListener('click',function(ev){var t=ev.target.closest&&ev.targ
   if(!standalone&&isIOS)ios.hidden=false;})();
 
 /* owner 05/12/2026: the app updates itself · on open and when it comes back to the screen it asks the server for the newest page; if it is newer it reloads at once */
-var BUILD='20261205160513';
+var BUILD='20261205160651';
 (function(){var busy=0;function chk(){if(busy||!navigator.onLine)return;busy=1;
   fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){busy=0;var m=/var BUILD='(\d+)'/.exec(t);
     if(m&&m[1]!==BUILD&&+m[1]>+BUILD){var q=new URLSearchParams(location.search);q.set('b',m[1]);location.replace(location.pathname+'?'+q.toString())}}).catch(function(){busy=0})}
