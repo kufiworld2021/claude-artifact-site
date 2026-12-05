@@ -407,7 +407,7 @@ function forOf(p){return p&&/^W\d$/.test(p.st)?curEmp():curFor()}/* waybill boxe
 /* owner 05/12/2026: the ID card is the punch clock · the first card scan of the day is the start time (hour:minute), End is the leave time */
 function attL(){try{return JSON.parse(ls('att')||'{}')}catch(e){return {}}}
 function punch(c,kind){if(!c)return;var A=attL(),d=today(),r=(A[d]=A[d]||{})[c]=A[d][c]||{},now=Date.now();if(kind==='in'){if(r.i)return;r.i=now}else r.o=now;ls('att',JSON.stringify(A));sendAtt(c,kind,now)}
-var ATT_SYNC=false;/* turns on once the sheet has the «الحضور» tab */
+var ATT_SYNC=true;/* the sheet saves punches on its «الحضور» tab (Apps Script v2, 05/12/2026) */
 function sendAtt(c,kind,at){if(!ATT_SYNC||testMode()||gas())return;try{fetch(API,{method:'POST',body:JSON.stringify({action:'att',card:c,name:EMP[c][0],kind:kind,at:new Date(at).toISOString(),device:(curEmp()?curEmp()+' '+EMP[curEmp()][0]+' · ':'')+(navigator.userAgent||'').slice(0,50)})}).catch(function(){})}catch(e){}}
 function clock(c){var A=attL(),d=today(),r=(A[d]=A[d]||{})[c]=A[d][c]||{},now=Date.now(),n=EMP[c][0];
   if(!r.i){r.i=now;ls('att',JSON.stringify(A));sendAtt(c,'in',now);beep(true);note('ok','IN · '+n,null,'Start time '+hhmm(now)+' saved.','⏱');return}
@@ -522,7 +522,7 @@ function askUndo(code){doUndo(code,true)}   /* undo from the records: at once, t
 var DONE=null;try{DONE=JSON.parse(ls('done')||'null')}catch(e){}
 function pull(){if(testMode()||gas()||Date.now()-pulled<60000)return;pulled=Date.now();var at=Date.now();
   fetch(API+'?rows=1').then(function(r){return r.json()}).then(function(j){if(!j||!j.ok||!j.rows)return;var D={};
-    j.rows.forEach(function(r){if(r.status==='done')(D[r.order]=D[r.order]||{})[r.stage]=1});ROWS=j.rows;DONE={at:at,d:D};ls('done',JSON.stringify(DONE));heal(j.rows)}).catch(function(){pulled=0})}
+    j.rows.forEach(function(r){if(r.status==='done')(D[r.order]=D[r.order]||{})[r.stage]=1});ROWS=j.rows;DONE={at:at,d:D};fetch(API+'?att=1').then(function(r){return r.json()}).then(function(a){if(a&&a.ok&&a.att)ATTROWS=a.att}).catch(function(){});ls('done',JSON.stringify(DONE));heal(j.rows)}).catch(function(){pulled=0})}
 function prog(p){var ap=AP[p.no];if(!ap||!DONE||!DONE.d)return null;var D={},k,L=slog(),i,x,q,d=0,nx=null;for(k in (DONE.d[p.no]||{}))D[k]=1;
   for(i=L.length-1;i>=0;i--){x=L[i];q=parse(x.c);if(!q||q.no!==p.no||(x.m||'test')!=='live')continue;
     if(x.s==='queued')D[q.st]=1;else if(x.s==='undoq')delete D[q.st];else if(x.t>DONE.at){if(x.s==='ok')D[q.st]=1;else delete D[q.st]}}
@@ -933,12 +933,13 @@ try{if(window.ZXingWASM)ZXingWASM.prepareZXingModule({fireImmediately:true}).cat
 if(gas()&&google.script.url){google.script.url.getLocation(function(l){var c=l&&l.parameter&&l.parameter.c;if(c)handle(c)})}
 else{var q=new URLSearchParams(location.search).get('c');if(q){history.replaceState(null,'',location.pathname);handle(q)}}
 /* owner 05/12/2026: the Done today count is kept for every day · tap it to see how many scans were made each day (this phone, and all phones from the sheet) */
-var ROWS=[];
+var ROWS=[],ATTROWS=[];
 function dmy(k){var a=k.split('-');return ('0'+a[2]).slice(-2)+'/'+('0'+a[1]).slice(-2)+'/'+a[0]}
-function attRows(d){var R=attL()[d]||{},ks=Object.keys(R).filter(function(c){return EMP[c]}).sort(function(a,b){return (R[a].i||0)-(R[b].i||0)});if(!ks.length)return '';
+function attAll(){var A=JSON.parse(JSON.stringify(attL()));ATTROWS.forEach(function(r){var t=new Date(r.t);if(isNaN(t)||!EMP[r.card])return;var d=t.getFullYear()+'-'+(t.getMonth()+1)+'-'+t.getDate(),x=(A[d]=A[d]||{})[r.card]=A[d][r.card]||{},ms=+t;if(r.kind==='out'){if(!x.o||ms>x.o)x.o=ms}else{if(!x.i||ms<x.i)x.i=ms}});return A}
+function attRows(d){var R=attAll()[d]||{},ks=Object.keys(R).filter(function(c){return EMP[c]}).sort(function(a,b){return (R[a].i||0)-(R[b].i||0)});if(!ks.length)return '';
   return '<div class="att">'+ks.map(function(c){var r=R[c];return '<div><b>'+esc(EMP[c][0])+'</b><span>In '+(r.i?hhmm(r.i):'—')+'</span><span>Out '+(r.o?hhmm(r.o):'—')+'</span></div>'}).join('')+'</div>'}
 function histOpen(){var P={},A={},k,i,live=!testMode()&&ROWS.length;
-  try{Object.keys(attL()).forEach(function(d){if(!(d in P))P[d]=+(ls('cnt.'+d)||0)})}catch(e){}
+  try{Object.keys(attAll()).forEach(function(d){if(!(d in P))P[d]=+(ls('cnt.'+d)||0)})}catch(e){}
   try{for(i=0;i<localStorage.length;i++){k=localStorage.key(i);if(k&&k.indexOf('cnt.')===0)P[k.slice(4)]=+localStorage.getItem(k)||0}}catch(e){}
   if(live)ROWS.forEach(function(r){if(r.status!=='done')return;var t=new Date(r.t);if(isNaN(t))return;var d=t.getFullYear()+'-'+(t.getMonth()+1)+'-'+t.getDate();A[d]=(A[d]||0)+1});
   var days=Object.keys(P).concat(Object.keys(A)).filter(function(d,j,s){return s.indexOf(d)===j}).sort(function(a,b){return new Date(b.replace(/-/g,'/'))-new Date(a.replace(/-/g,'/'))}),W=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],td=today();
@@ -972,7 +973,7 @@ $('hist').addEventListener('click',function(ev){var t=ev.target.closest&&ev.targ
   if(!standalone&&isIOS)ios.hidden=false;})();
 
 /* owner 05/12/2026: the app updates itself · on open and when it comes back to the screen it asks the server for the newest page; if it is newer it reloads at once */
-var BUILD='20261205151710';
+var BUILD='20261205152147';
 (function(){var busy=0;function chk(){if(busy||!navigator.onLine)return;busy=1;
   fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){busy=0;var m=/var BUILD='(\d+)'/.exec(t);
     if(m&&m[1]!==BUILD&&+m[1]>+BUILD){var q=new URLSearchParams(location.search);q.set('b',m[1]);location.replace(location.pathname+'?'+q.toString())}}).catch(function(){busy=0})}
