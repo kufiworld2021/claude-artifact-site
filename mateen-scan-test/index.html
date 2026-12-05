@@ -219,6 +219,10 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .shn small{display:block;font-size:11.5px;color:var(--mute)}
 .shx{margin-left:auto;min-height:38px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--walnut);font-weight:700;font-size:13px}
 .shq{padding:8px 18px 6px;font-size:13px;font-weight:700;color:var(--walnut)}
+.dd{position:relative;margin:2px 16px 0}
+.dd select{width:100%;appearance:none;-webkit-appearance:none;font:inherit;font-size:16px;font-weight:700;color:var(--walnut);background:#fff;border:2px solid var(--walnut);border-radius:14px;padding:14px 44px 14px 14px}
+.ddc{position:absolute;right:16px;top:50%;transform:translateY(-50%);color:var(--walnut);font-size:18px;pointer-events:none}
+.shgo{display:block;width:calc(100% - 32px);margin:14px 16px 18px;min-height:54px;border-radius:16px;background:var(--walnut);color:#fff;font-weight:800;font-size:16px}
 .shl{overflow-y:auto;margin:0 12px 14px;background:#fff;border:1px solid var(--line);border-radius:16px}
 .sg{position:sticky;top:0;z-index:1;background:#F3ECE1;font-size:10.5px;font-weight:800;letter-spacing:.1em;color:var(--mute);padding:7px 12px}
 .so{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-bottom:1px solid #F1EADF;text-align:left;background:#fff}
@@ -355,13 +359,17 @@ function wrongSec(sec,msg){ntfAdd('bad','Wrong section · '+sec,msg+' Nothing wa
 function stgOpen(){var c=curEmp();if(!c){note('bad','Scan your ID card first',null,'Scan the ID card, then choose your stage.');return}
   if(!$('cam').hidden){fromCam=false;stop()}home();var e=EMP[c],sel=curSel(),M=mine(c),O=SK.filter(function(k){return M.indexOf(k)<0}),T=slog().filter(function(x){return x.w===c&&new Date(x.t).toDateString()===new Date().toDateString()&&(x.s==='ok'||x.s==='queued')}).length;
   function arOf(k){return k[0]==='AWB'?'البوليصة':(STG[k[1][0]]?STG[k[1][0]][1]:'')}
-  function it(k,mineRow){var n=left(k),w=whoOf(k[0]);return '<button type="button" class="so'+(sel===k[0]?' on':'')+'" data-k="'+k[0]+'"><span class="cd">'+k[0]+'</span><span class="nm"><b>'+esc(k[2])+'</b><small class="ar">'+esc(arOf(k))+'</small></span>'
-    +'<span class="rt"><em>'+(n?n+' left':'✓ done')+'</em><small>'+(mineRow?'★ yours':(w?'👤 '+esc(w):'open'))+'</small></span></button>'}
+  function op(k,mineRow){var w=whoOf(k[0]);return '<option value="'+k[0]+'"'+(sel===k[0]?' selected':'')+'>'+esc(k[0]+' · '+arOf(k)+' · '+k[2]+(mineRow?'':(w?'  —  '+w:'')))+'</option>'}
+  var first=sel||(M[0]&&M[0][0])||'';
   $('stg').innerHTML='<div class="sh"><i class="grab"></i><div class="shh"><span class="spav">'+initials(e[0])+'</span><span class="shn"><b>'+esc(e[0])+'</b><small>'+esc(e[1])+' · '+T+' scans today</small></span><button type="button" class="shx" data-k="_end">✕ End</button></div>'
-   +'<div class="shq">Choose your stage · <span class="ar">اختر المرحلة</span></div>'
-   +'<div class="shl">'+(M.length?'<div class="sg">★ YOUR STAGES · <span class="ar">مسؤوليتك</span></div>'+M.map(function(k){return it(k,1)}).join(''):'')
-   +'<div class="sg">ALL STAGES · <span class="ar">كل المراحل</span></div>'+O.map(function(k){return it(k,0)}).join('')+'</div></div>';
-  $('stg').hidden=false;var on=$('stg').querySelector('.so.on');if(on)on.scrollIntoView({block:'center'})}
+   +'<label class="shq" for="stgsel">Stage · <span class="ar">المرحلة</span></label>'
+   +'<div class="dd"><select id="stgsel">'+(first?'':'<option value="" selected disabled>Choose stage · اختر المرحلة</option>')
+   +(M.length?'<optgroup label="★ My stages · مراحلي">'+M.map(function(k){return op(k,1)}).join('')+'</optgroup>':'')
+   +'<optgroup label="All stages · كل المراحل">'+O.map(function(k){return op(k,0)}).join('')+'</optgroup></select><span class="ddc">▾</span></div>'
+   +'<button type="button" class="shgo" data-k="_go">⌖ Start scanning · <span class="ar">ابدأ المسح</span></button></div>';
+  if(first)$('stgsel').value=first;
+  $('stgsel').addEventListener('change',function(){if(this.value)stgPick(this.value)});
+  $('stg').hidden=false}
 function stgClose(){$('stg').hidden=true}
 function stgPick(key){var c=curEmp();if(!c)return;if(!canDo(c,key)){ntfAdd('bad','Not your stage',key+' belongs to '+whoOf(key));return}setEmp(c,key);stgClose();setSec(key==='AWB'?'awb':'ops');start()}
 function handleEmp(raw){var c=String(raw||'').trim().toUpperCase().replace(/\s+/g,'');
@@ -797,7 +805,7 @@ $('nfab').addEventListener('click',function(){var s=curSel();setSec(s==='AWB'?'a
 $('nrec').addEventListener('click',function(){var l=$('logc');if(l)l.scrollIntoView({behavior:'smooth',block:'start'})});
 $('nhome').addEventListener('click',function(){var h=$('home');if(h)h.scrollTop=0});
 $('bell').addEventListener('click',ntfOpen);
-$('stg').addEventListener('click',function(ev){if(ev.target===$('stg')){stgClose();return}var t=ev.target.closest&&ev.target.closest('[data-k]');if(!t)return;var k=t.getAttribute('data-k');if(k==='_back'){stgClose();return}if(k==='_end'){setEmp(null);stgClose();return}stgPick(k)});
+$('stg').addEventListener('click',function(ev){if(ev.target===$('stg')){stgClose();return}var t=ev.target.closest&&ev.target.closest('[data-k]');if(!t)return;var k=t.getAttribute('data-k');if(k==='_back'){stgClose();return}if(k==='_go'){var s=$('stgsel');if(s&&s.value)stgPick(s.value);return}if(k==='_end'){setEmp(null);stgClose();return}stgPick(k)});
 $('ntf').addEventListener('click',function(ev){var t=ev.target.closest&&ev.target.closest('[data-n]');if(!t)return;if(t.getAttribute('data-n')==='clr'){ls('ntf','[]');ntfOpen();return}$('ntf').hidden=true});
 (function(){var d=new Date(),D=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],e=$('tday');if(e)e.innerHTML=D[d.getDay()]+'<br>'+('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear()})();
 
