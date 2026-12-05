@@ -368,10 +368,10 @@ function stgOpen(){var c=curEmp();if(!c){note('bad','Scan your ID card first',nu
     function op(k,mineRow){var w=whoOf(k[0]);return '<option value="'+k[0]+'"'+(sel===k[0]?' selected':'')+'>'+esc((mineRow?'★ ':'')+k[0]+' · '+k[2]+(mineRow||isSup(c)?'':(w?'  —  '+w:'')))+'</option>'}
   var first=sel||(M[0]&&M[0][0])||'';
   $('stg').innerHTML='<div class="sh"><i class="grab"></i><div class="shh"><span class="spav">'+initials(e[0])+'</span><span class="shn"><b>'+esc(e[0])+'</b><small>'+(isSup(c)?'Supervisor · ':'')+esc(e[1])+' · '+T+' scans today</small></span><button type="button" class="shx" data-k="_end">✕ End</button></div>'
-   +'<label class="shq" for="stgsel">Stage</label>'
-   +'<div class="dd"><select id="stgsel">'+(first?'':'<option value="" selected disabled>Choose stage</option>')
+   +'<label class="shq" for="stgsel">Operation</label>'
+   +'<div class="dd"><select id="stgsel">'+(first?'':'<option value="" selected disabled>Choose operation</option>')
    +GRP.map(function(g){return '<optgroup label="'+g[0]+'">'+g[1].map(function(x){var k=skKey(x);return k?op(k,M.indexOf(k)>=0):''}).join('')+'</optgroup>'}).join('')+'</select><span class="ddc">▾</span></div>'
-   +(isSup(c)?'<label class="shq" for="stgwho">Worker in charge</label><div class="dd"><select id="stgwho">'+Object.keys(EMP).map(function(id){return '<option value="'+id+'">'+esc(EMP[id][0]+(id===c?'  (me)':'')+' · '+EMP[id][1])+'</option>'}).join('')+'</select><span class="ddc">▾</span></div>':'')
+   +(isSup(c)?'<label class="shq" for="stgwho">Worker</label><div class="dd"><select id="stgwho">'+Object.keys(EMP).map(function(id){return '<option value="'+id+'">'+esc(EMP[id][0]+(id===c?'  (me)':'')+' · '+EMP[id][1])+'</option>'}).join('')+'</select><span class="ddc">▾</span></div>':'')
    +'<button type="button" class="shgo" data-k="_go">⌖ Start scanning</button></div>';
   if(first)$('stgsel').value=first;
   var wh=$('stgwho');if(wh){wh.value=(sel&&curFor())||defFor(c,first||'');if(!wh.value)wh.value=c}
