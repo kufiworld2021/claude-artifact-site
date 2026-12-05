@@ -198,6 +198,24 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .tt b{display:block;font-size:17px;font-weight:700;color:var(--ink)}.tt em{display:block;font-style:normal;font-size:12px;color:var(--mute);margin-top:2px}
 .tgo{margin-left:auto;width:auto;height:auto;background:none;color:var(--walnut);font-size:22px}
 .tile.main{background:var(--walnut);border-color:var(--walnut)}.tile.main .ti{background:rgba(255,255,255,.14);color:#fff}.tile.main .tt b,.tile.main .tgo{color:#fff}.tile.main .tt em{color:rgba(255,255,255,.72)}
+/* square widgets (owner 05/12/2026) */
+.wg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.sq{position:relative;aspect-ratio:1/1;border-radius:26px;overflow:hidden;border:0;padding:0;text-align:left;font:inherit;display:block;width:100%;box-shadow:0 10px 22px rgba(40,25,15,.14)}
+.sq .sqt{position:absolute;left:0;right:0;top:0;height:66%;border-radius:26px;background:#1E1A17;color:#fff;padding:14px 14px 12px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;box-shadow:0 6px 14px rgba(0,0,0,.25)}
+.sq .sqb{position:absolute;left:0;right:0;bottom:0;height:34%;padding:0 12px 0 14px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.sq .sqt b{font-size:21px;font-weight:800;line-height:1.1;letter-spacing:.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sq .sqt small{font-size:11.5px;color:rgba(255,255,255,.65);font-weight:600}
+.sq .sqt svg{width:30px;height:30px;color:#F2B47A;margin-bottom:auto}
+.sq .op{font-size:15px;font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sq .pl{flex:none;font-size:11px;font-weight:800;padding:5px 9px;border-radius:99px;background:rgba(255,255,255,.35)}
+.empb.sq{background:#C8742F;color:#2A1606;margin:0;border:0;min-height:0;gap:0}
+.empb.sq.on{border:0}
+.empb.sq.on{background:#8BD35B;color:#1E3A0E}
+.empb .av{width:34px;height:34px;border-radius:11px;background:#F2B47A;color:#1E1A17;display:grid;place-items:center;font-weight:800;font-size:13px;margin-bottom:auto}
+.empb .ex{position:absolute;top:10px;right:10px;font-size:11px;font-weight:800;padding:5px 9px;border-radius:99px;background:rgba(255,255,255,.14);color:#fff}
+.sq.today{background:var(--sand);color:var(--walnut)}
+.sq.today .sqt b{font-size:46px;line-height:1}
+.sq.today .dt{font-size:12.5px;font-weight:700;line-height:1.25;text-align:left;color:var(--walnut)}
 /* owner 05/12/2026: Scan BOLISA is Aramex red */
 #awb{background:#D7262E;border-color:#D7262E;box-shadow:0 8px 18px rgba(215,38,46,.25)}
 #awb .ti{background:rgba(255,255,255,.16);color:#fff}
@@ -282,8 +300,8 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 <div class="app" id="app">
 <div class="view home" id="home">
   <div class="hd"><div class="brow"><img class="logo" src="app-logo-128.png" alt=""><span class="bt"><b>MATEEN SCAN</b><small id="cyc">Cycles NOV.08 · NOV.09 · NOV.10</small></span><button type="button" class="bell" id="bell" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><i id="bellc" hidden>0</i></button></div>
-    <div class="cntw"><div><b id="cnt">0</b><small>DONE TODAY</small></div><div class="dt" id="tday"></div></div>
-    <button type="button" class="empb" id="empb"></button></div>
+    <div class="wg"><button type="button" class="sq empb" id="empb"></button>
+      <div class="sq today"><div class="sqt"><b id="cnt">0</b><small>Done today</small></div><div class="sqb"><span class="dt" id="tday"></span></div></div></div></div>
   <div class="tiles">
     <button type="button" class="tile main" id="scan"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V6a3 3 0 0 1 3-3h2M16 3h2a3 3 0 0 1 3 3v2M21 16v2a3 3 0 0 1-3 3h-2M8 21H6a3 3 0 0 1-3-3v-2M3 12h18"/></svg></span><span class="tt"><b>Scan Operations</b><em>Operation Barcodes</em></span><span class="tgo">→</span></button>
     <button type="button" class="tile" id="awb"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 8V6a3 3 0 0 1 3-3h2M16 3h2a3 3 0 0 1 3 3v2M21 16v2a3 3 0 0 1-3 3h-2M8 21H6a3 3 0 0 1-3-3v-2"/><path d="M7.5 8v8M12 8v8M16.5 8v8" stroke-width="1.8"/></svg></span><span class="tt"><b>Scan BOLISA</b><em>Aramex Airwaybills</em></span><span class="tgo">→</span></button>
@@ -357,11 +375,12 @@ function openSK(){var m=asg();return SK.filter(function(k){return !(m[k[0]]||[])
 function canDo(c,key){return true}
 function whoOf(key){return (asg()[key]||[]).map(function(id){var e=EMP['MT-EMP-'+id];return e?e[0]:id}).join(' / ')}
 function left(k){var D=(DONE&&DONE.d)||{},n=0;ORD.forEach(function(o){var need=k[1].filter(function(st){return o.ap.indexOf(st)>=0});if(!need.length)return;if(need.some(function(st){return !(D[o.no]&&D[o.no][st])}))n++});return n}
-function empBar(){var b=$('empb');if(!b)return;var c=curEmp(),sel=curSel();b.className='empb'+(c?' on':'');b.textContent='';
-  var i=el('span','ei'),t=el('span','et');i.textContent=c?'👷':'🪪';b.appendChild(i);
-  if(c){var fo=curFor();var sg=grpOf(sel||'');t.textContent=EMP[c][0]+(sel?' · '+(sg?sg[0]:sel)+(fo!==c?' · for '+EMP[fo][0]:''):' · choose your operation');b.appendChild(t);var x=el('span','ex');x.textContent='✕ End';b.appendChild(x)}
-  else{t.textContent='Scan your ID card to start';b.appendChild(t)}
-  var h=$('camemp');if(h)h.textContent=c?' · '+EMP[c][0]+(sel?' · '+sel:''):''}
+/* owner 05/12/2026: the ID card is a square widget · dark top, coloured bottom */
+function empBar(){var b=$('empb');if(!b)return;var c=curEmp(),sel=curSel(),fo=curFor(),sg=grpOf(sel||'');b.className='sq empb'+(c?' on':'');
+  if(c){b.innerHTML='<span class="sqt"><span class="av">'+initials(EMP[c][0])+'</span><b>'+esc(EMP[c][0])+'</b><small>'+(fo&&fo!==c?'for '+esc(EMP[fo][0]):(isSup(c)?'Supervisor':esc(EMP[c][1])))+'</small></span>'
+    +'<span class="sqb"><span class="op">'+(sg?esc(sg[0]):'Choose operation')+'</span></span><span class="ex">✕ End</span>'}
+  else b.innerHTML='<span class="sqt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="12" r="2.3"/><path d="M14 10h4M14 14h3"/></svg><b>Scan your<br>ID card</b></span><span class="sqb"><span class="op">Tap to start</span><span class="pl">ID</span></span>';
+  var h=$('camemp');if(h)h.textContent=c?' · '+EMP[c][0]+(sg?' · '+sg[0]:''):''}
 function skKey(key){for(var i=0;i<SK.length;i++)if(SK[i][0]===key)return SK[i];return null}
 function initials(n){var a=n.split(/[\s-]+/);return (a[0].charAt(0)+(a[1]?a[1].charAt(0):a[0].charAt(1))).toUpperCase()}
 /* the stage list right after the card (owner 03/12/2026: «يفتح له القائمة المراحل بالطول») */
@@ -866,7 +885,7 @@ else{var q=new URLSearchParams(location.search).get('c');if(q){history.replaceSt
   if(!standalone&&isIOS)ios.hidden=false;})();
 
 /* owner 05/12/2026: the app updates itself · on open and when it comes back to the screen it asks the server for the newest page; if it is newer it reloads at once */
-var BUILD='20261205142301';
+var BUILD='20261205142546';
 (function(){var busy=0;function chk(){if(busy||!navigator.onLine)return;busy=1;
   fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){busy=0;var m=/var BUILD='(\d+)'/.exec(t);
     if(m&&m[1]!==BUILD&&+m[1]>+BUILD){var q=new URLSearchParams(location.search);q.set('b',m[1]);location.replace(location.pathname+'?'+q.toString())}}).catch(function(){busy=0})}
